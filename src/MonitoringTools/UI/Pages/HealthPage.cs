@@ -288,7 +288,7 @@ namespace MonitoringTools.UI
                 bar.Foreground = Ui.Res(low ? "B.Danger" : d.FreePercent < 20 ? "B.Amber" : "B.Mint");
                 bar.Value = Math.Clamp(1000 - d.FreePercent * 10, 0, 1000);
                 info.Children.Add(bar);
-                info.Children.Add(new TextBlock { Text = $"{StorageCleanup.Size(d.FreeBytes)} free of {StorageCleanup.Size(d.TotalBytes)} ({d.FreePercent:0.0}% free)", FontSize = 12, Foreground = Ui.Res("B.TextSoft"), FontFamily = Ui.Font("F.Body") });
+                info.Children.Add(new TextBlock { Text = $"{StorageCleanup.Size(d.FreeBytes)} free of {StorageCleanup.Size(d.TotalBytes)} ({d.FreePercent:0.0}% free)", TextWrapping = TextWrapping.Wrap, FontSize = 12, Foreground = Ui.Res("B.TextSoft"), FontFamily = Ui.Font("F.Body") });
                 Grid.SetColumn(info, 1);
                 g.Children.Add(info);
                 row.Content = g;
