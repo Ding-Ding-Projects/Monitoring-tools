@@ -65,6 +65,16 @@ namespace MonitoringTools.UI
                     App.Current.Shutdown(0);
                     return;
                 }
+                if (Environment.GetEnvironmentVariable("MT_SHOTS_ONLY") == "cleandrop")   // quick loop for the clean-up reminder and the path drop helper
+                {
+                    var ccc = new ControlCentreWindow { Width = 1180, Height = 820 };
+                    ccc.Show(); await Task.Delay(1200);
+                    await CleanDropScenes(ccc);
+                    ccc.Close();
+                    File.WriteAllText(Path.Combine(_dir, "index.json"), JsonSerializer.Serialize(Index, new JsonSerializerOptions { WriteIndented = true }));
+                    App.Current.Shutdown(0);
+                    return;
+                }
                 if (Environment.GetEnvironmentVariable("MT_SHOTS_ONLY") == "health")   // quick loop for the Storage and health page and its warnings
                 {
                     var hcc = new ControlCentreWindow { Width = 1180, Height = 820 };
@@ -212,6 +222,7 @@ namespace MonitoringTools.UI
                 await InstallCardSceneAsync(cc);
                 await VirtualDiskScenes(cc);
                 await HealthScenes(cc);
+                await CleanDropScenes(cc);
                 cc.Close();
 
                 var gate = new ConfirmWindow("Uninstall Monitoring Tools?", "This stops the background service, removes it from start-up and deletes the program.", "Uninstall", danger: true);

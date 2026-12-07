@@ -29,6 +29,7 @@ namespace MonitoringTools.UI
             root.Children.Add(ModesSchoolCard());
             root.Children.Add(ModesAdhdCard());
             if (!Modes.Blocks(ModeFeature.DimSum)) root.Children.Add(ModesDimSumCard());
+            root.Children.Add(ModesCleanMessCard());
             var refreshRules = new List<Action>();
             root.Children.Add(ModesScheduleCard(refreshRules));
             root.Children.Add(ModesExternalCard(externalStatus, PaintExternal));
@@ -503,6 +504,7 @@ namespace MonitoringTools.UI
                 var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "JSON files (*.json)|*.json", CheckFileExists = true };
                 if (dlg.ShowDialog() == true) path.Text = dlg.FileName;
             }));
+            row.Children.Add(PathDropHelper.For(path, PathKind.File, ".json"));
             sp.Children.Add(row);
 
             var follow = new WrapPanel();

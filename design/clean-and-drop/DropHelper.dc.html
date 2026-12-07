@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clean and drop · drop helper states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Roboto';src:url('./fonts/roboto-latin-1404ca34.woff2') format('woff2');font-weight:100 900;font-style:normal}
+@font-face{font-family:'Roboto Mono';src:url('./fonts/roboto-mono-latin-b81cd551.woff2') format('woff2');font-weight:100 700;font-style:normal}
+body{margin:0;background:#0A0F0D}
+*{box-sizing:border-box}
+.root{color-scheme:dark;--primary:var(--accent);--on-primary:color-mix(in srgb,var(--accent) 16%,#000);--primary-container:color-mix(in srgb,var(--accent) 30%,#0F1512);--on-primary-container:color-mix(in srgb,var(--accent) 52%,#fff);--secondary-container:#354B41;--on-secondary-container:#CFE9DB;--tertiary-container:#244C5D;--on-tertiary-container:#C2E8FD;--ground:#0A0F0D;--surface:#0F1512;--low:#171D1A;--container:#1B211E;--high:#262B28;--highest:#303633;--on-surface:#DEE4DF;--on-variant:#BFC9C2;--outline:#89938C;--outline-variant:#404943;--amber:#FFB95F;--amber-wash:#3B2A12;--on-amber-wash:#FFDDB8;--danger:#FFB4AB;--danger-wash:#93000A;--on-danger-wash:#FFDAD6;--violet:#CFBCFF;--violet-wash:#2B2640;--shadow:0 18px 40px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35)}
+.root.light{color-scheme:light;--primary:color-mix(in srgb,var(--accent) 46%,#000);--on-primary:#FFFFFF;--primary-container:color-mix(in srgb,var(--accent) 40%,#fff);--on-primary-container:color-mix(in srgb,var(--accent) 20%,#000);--secondary-container:#CFE9DB;--on-secondary-container:#09201A;--tertiary-container:#C2E8FD;--on-tertiary-container:#001F2A;--ground:#E9EFEA;--surface:#F5FBF6;--low:#EFF5F0;--container:#E9EFEA;--high:#FFFFFF;--highest:#DEE4DF;--on-surface:#171D1A;--on-variant:#404943;--outline:#5F6862;--outline-variant:#BFC9C2;--amber:#855300;--amber-wash:#FFDDB8;--on-amber-wash:#2A1700;--danger:#BA1A1A;--danger-wash:#FFDAD6;--on-danger-wash:#410002;--violet:#5B4A8E;--violet-wash:#E8DEFF;--shadow:0 18px 40px rgba(23,29,26,.16),0 2px 6px rgba(23,29,26,.12)}
+.root{background:var(--surface);color:var(--on-surface);font-family:'Roboto','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased;width:max-content;min-width:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.i{flex:none;display:inline-block;vertical-align:middle;fill:currentColor}
+.mono{font-family:'Roboto Mono',Consolas,monospace}
+.board{padding:40px 48px 56px}
+.bh{display:flex;align-items:flex-start;gap:16px;margin-bottom:32px}
+.bh .no{width:40px;height:40px;border-radius:20px;background:var(--secondary-container);color:var(--on-secondary-container);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:16px;flex:none}
+.bh h1{margin:0;font-size:28px;line-height:36px;font-weight:400}
+.bh p{margin:4px 0 0;max-width:900px;color:var(--on-variant);font-size:14px;line-height:21px}
+.bh .sp{flex:1}
+.cell{display:flex;flex-direction:column;gap:14px;min-width:0}
+.cap{display:flex;gap:10px;align-items:flex-start}
+.cap .k{width:24px;height:24px;border-radius:12px;background:var(--secondary-container);color:var(--on-secondary-container);font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.cap b{display:block;font-weight:500;font-size:14px;line-height:20px}
+.cap span{display:block;color:var(--on-variant);font-size:12.5px;line-height:18px;margin-top:2px}
+.kbd{font-family:'Roboto Mono',monospace;font-size:11.5px;line-height:1;padding:3px 6px;border-radius:6px;border:1px solid var(--outline-variant);color:var(--on-variant);background:var(--low);white-space:nowrap}
+.muted{color:var(--on-variant)}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1;min-width:0}
+/* buttons */
+.btn{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;line-height:1;white-space:nowrap;background:var(--secondary-container);color:var(--on-secondary-container);transition:background-color .2s cubic-bezier(.2,0,0,1),box-shadow .2s,transform .35s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.btn:hover{background:color-mix(in srgb,var(--on-secondary-container) 10%,var(--secondary-container))}
+.btn:active{transform:scale(.96)}
+.btn.p{background:var(--primary);color:var(--on-primary);padding:0 22px 0 18px}
+.btn.p:hover{background:color-mix(in srgb,var(--on-primary) 10%,var(--primary));box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.btn.g{background:transparent;color:var(--primary);padding:0 14px}
+.btn.g:hover{background:color-mix(in srgb,var(--primary) 10%,transparent)}
+.btn.d{background:var(--danger-wash);color:var(--on-danger-wash)}
+.btn.o{background:transparent;border:1px solid var(--outline-variant);color:var(--primary)}
+.btn.o:hover{background:color-mix(in srgb,var(--primary) 8%,transparent)}
+.btn.sm{height:32px;padding:0 14px;font-size:13px}
+.btn[disabled]{opacity:.38;pointer-events:none}
+.btn:focus-visible,.chip:focus-visible,.ibtn:focus-visible,.drv:focus-visible,.key:focus-visible,.cb:focus-visible,.swb:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--primary)}
+.btn.focus{box-shadow:0 0 0 2px var(--high),0 0 0 4px var(--primary)}
+.ibtn{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:var(--on-variant);flex:none;transition:background-color .2s}
+.ibtn:hover{background:color-mix(in srgb,var(--on-variant) 12%,transparent)}
+.chip{height:32px;padding:0 12px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;line-height:1;border:1px solid var(--outline-variant);color:var(--on-variant);white-space:nowrap;transition:background-color .22s cubic-bezier(.2,0,0,1),color .22s,border-color .22s}
+.chip:hover{background:color-mix(in srgb,var(--on-variant) 8%,transparent)}
+.chip.on{background:var(--secondary-container);color:var(--on-secondary-container);border-color:transparent}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:500;line-height:1;background:var(--secondary-container);color:var(--on-secondary-container);white-space:nowrap}
+.pill.ok{background:var(--primary-container);color:var(--on-primary-container)}
+.pill.warn{background:var(--amber-wash);color:var(--amber)}
+.pill.bad{background:var(--danger-wash);color:var(--on-danger-wash)}
+.pill.vio{background:var(--violet-wash);color:var(--violet)}
+.pill.line{background:transparent;border:1px solid var(--outline-variant);color:var(--on-variant)}
+/* cards */
+.card{background:var(--container);border:1px solid var(--outline-variant);border-radius:24px;padding:20px 22px}
+.card .ch{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.card .ch .t{font-size:18px;line-height:24px;font-weight:500}
+.card .ch .s{font-size:12.5px;line-height:18px;color:var(--on-variant);margin-top:2px}
+.bar{height:8px;border-radius:4px;background:var(--highest);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--primary);transition:width .5s cubic-bezier(.2,0,0,1)}
+.banner{border-radius:16px;padding:12px 14px;display:flex;gap:12px;font-size:12.5px;line-height:18px;align-items:flex-start;color:var(--on-surface)}
+.banner.danger{background:var(--danger-wash);color:var(--on-danger-wash)}
+.banner.danger .i{color:var(--danger)}
+.root:not(.light) .banner.danger{background:color-mix(in srgb,var(--danger-wash) 55%,var(--high))}
+.root:not(.light) .banner.danger .i{color:var(--danger)}
+.banner.amber{background:var(--amber-wash);color:var(--on-amber-wash)}
+.banner.amber .i{color:var(--amber)}
+.banner.info{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.banner.ok{background:var(--primary-container);color:var(--on-primary-container)}
+.banner.vio{background:var(--violet-wash);color:var(--on-surface)}
+.banner.vio .i{color:var(--violet)}
+.sw{width:52px;height:32px;border-radius:16px;border:2px solid var(--outline);background:var(--highest);position:relative;flex:none;display:inline-block;transition:background-color .25s cubic-bezier(.2,0,0,1),border-color .25s}
+.sw::after{content:"";position:absolute;top:50%;left:6px;width:16px;height:16px;border-radius:8px;background:var(--outline);transform:translateY(-50%);transition:left .3s cubic-bezier(.34,1.56,.64,1),width .3s,height .3s,background-color .25s}
+.sw.on{background:var(--primary);border-color:var(--primary)}
+.sw.on::after{left:24px;width:22px;height:22px;border-radius:11px;background:var(--on-primary)}
+.swb{border-radius:18px;display:inline-flex}
+/* motion */
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes rise40{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes heat{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.95;transform:scale(1.08)}}
+@keyframes fillw{from{width:0}}
+@keyframes flow{from{background-position:0 0}to{background-position:40px 0}}
+@keyframes sweep{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes draw{from{stroke-dashoffset:var(--len,800)}to{stroke-dashoffset:0}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes breathe{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c,var(--primary)) 55%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes leaveloop{0%,8%{opacity:0;transform:translateY(16px)}18%,62%{opacity:1;transform:none}70%,100%{opacity:0;transform:translateY(10px) scale(.98)}}
+@keyframes leave{to{opacity:0;transform:translateY(10px) scale(.98)}}
+.rise{animation:rise .48s cubic-bezier(.34,1.36,.64,1) both}
+.rise40{animation:rise40 .38s cubic-bezier(.05,.7,.1,1) both}
+.fill{animation:fillw .9s cubic-bezier(.05,.7,.1,1) both}
+.flowbar{background-image:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--on-primary) 22%,transparent) 0 10px,transparent 10px 20px);background-size:40px 100%;animation:flow .9s linear infinite}
+.draw{stroke-dasharray:var(--len,800);animation:draw 1.4s cubic-bezier(.2,0,0,1) both}
+.shim{background:linear-gradient(90deg,var(--highest) 0,color-mix(in srgb,var(--on-surface) 14%,var(--highest)) 50%,var(--highest) 100%);background-size:400px 100%;animation:shimmer 1.2s linear infinite}
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.root{font-family:'Roboto','Microsoft JhengHei UI','Microsoft JhengHei','Noto Sans HK','Segoe UI',system-ui,sans-serif}
+.yue{font-family:'Microsoft JhengHei UI','Microsoft JhengHei','Noto Sans HK','Roboto',sans-serif}
+.note{font-size:12.5px;line-height:18px;color:var(--on-variant)}
+.list{display:flex;flex-direction:column}
+.li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--outline-variant)}
+.li:first-child{border-top:0}
+.li .lic{width:32px;height:32px;border-radius:10px;background:var(--high);color:var(--on-variant);display:flex;align-items:center;justify-content:center;flex:none}
+.li .lic.ok{background:var(--primary-container);color:var(--on-primary-container)}
+.li b{display:block;font-size:13.5px;line-height:19px;font-weight:500}
+.li span.d{display:block;font-size:12.5px;line-height:18px;color:var(--on-variant);margin-top:1px}
+/* desktop scene */
+.desk{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--outline-variant);background:radial-gradient(110% 90% at 18% 8%,#1F3D34 0,#12241E 42%,#09110E 100%)}
+.desk::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 85% 20%,color-mix(in srgb,var(--accent) 10%,transparent),transparent);pointer-events:none}
+.appwin{position:absolute;border-radius:12px;background:#1B211E;border:1px solid #3A423E;box-shadow:0 12px 30px rgba(0,0,0,.45);overflow:hidden}
+.appwin .wt{height:34px;display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;font-size:12px;color:#DEE4DF;background:#232A26;border-bottom:1px solid #353D39}
+.appwin .wt .ctl{display:flex;gap:2px;margin-left:auto;color:#BFC9C2}
+.appwin .wt .ctl span{width:34px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:6px}
+.appwin .doc{padding:14px 16px;font-family:'Roboto Mono',monospace;font-size:12.5px;line-height:21px;color:#BFC9C2}
+.caret{display:inline-block;width:2px;height:15px;background:var(--primary);vertical-align:-3px;margin-left:1px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.ph{display:block;height:8px;border-radius:4px;background:#2E3632;margin:8px 0 13px}
+.taskbar{position:absolute;left:0;right:0;bottom:0;height:48px;background:rgba(14,19,17,.94);border-top:1px solid #2A322E;display:flex;align-items:center;justify-content:center;gap:4px;backdrop-filter:blur(8px)}
+.taskbar .tbi{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#BFC9C2;position:relative}
+.taskbar .tbi.act{background:rgba(255,255,255,.06)}
+.taskbar .tbi.act::after{content:"";position:absolute;bottom:3px;left:16px;width:8px;height:3px;border-radius:2px;background:var(--primary)}
+.taskbar .tray{position:absolute;right:10px;top:0;bottom:0;display:flex;align-items:center;gap:12px;color:#DEE4DF;font-size:12px}
+.taskbar .clock{text-align:right;line-height:16px;font-variant-numeric:tabular-nums}
+.stack{position:absolute;right:14px;bottom:62px;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.focuspill{position:absolute;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;background:color-mix(in srgb,var(--primary) 18%,#101614);color:var(--on-primary-container);font-size:12px;font-weight:500;border:1px solid color-mix(in srgb,var(--primary) 40%,transparent)}
+/* toast */
+.toast{width:380px;border-radius:24px;background:var(--container);border:1px solid var(--outline-variant);box-shadow:var(--shadow);position:relative;overflow:hidden;padding:14px 12px 14px 20px;text-align:left}
+.toast::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--primary)}
+.toast .th{display:flex;gap:10px;align-items:flex-start}
+.toast .hic{width:28px;height:28px;border-radius:14px;background:var(--primary-container);color:var(--on-primary-container);display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.toast .ttl{font-size:16px;line-height:22px;font-weight:500}
+.toast .ttl2{font-size:14px;line-height:20px;font-weight:500;color:var(--on-variant)}
+.toast .tm{font-size:12px;line-height:16px;color:var(--on-variant);margin-top:1px;font-variant-numeric:tabular-nums}
+.toast .x{width:32px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:var(--on-variant);flex:none;margin:-4px 0 0 auto}
+.toast .tb{display:flex;gap:12px;align-items:center;margin-top:10px;padding-right:8px}
+.toast .reason{margin:0;font-size:14px;line-height:20px;color:var(--on-surface)}
+.toast .reason2{margin:4px 0 0;font-size:13.5px;line-height:20px;color:var(--on-variant)}
+.toast .tact{display:flex;align-items:center;gap:2px;margin-top:12px}
+.toast .tact .btn.g{color:var(--on-surface);padding:0 10px}
+.toast .tact .btn.g .i{color:var(--on-variant)}
+.toast .tact .btn.p{padding:0 16px 0 12px}
+.toast .tact .btn.two{height:auto;min-height:40px;padding:5px 12px;flex-direction:column;gap:1px;line-height:1.15}
+.toast .tact .btn.two small{font-size:11.5px;font-weight:400;opacity:.85}
+.toast .timer{position:absolute;left:4px;right:0;bottom:0;height:3px}
+.toast .timer i{display:block;height:100%;background:color-mix(in srgb,var(--primary) 70%,transparent);transform-origin:left;animation:timer 20s linear both}
+@keyframes timer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.toast.enter{animation:tin .28s cubic-bezier(0,0,0,1) both}
+@keyframes tin{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+.toast.ghostt{width:360px;opacity:.5;transform:scale(.96);transform-origin:right bottom;padding:12px 16px 12px 20px;margin-bottom:-6px}
+.art{width:56px;height:56px;flex:none;overflow:visible}
+.art .grain{transform-box:fill-box;transform-origin:center;transform:rotate(30deg);animation:turn 1.2s cubic-bezier(.65,0,.35,1) 3}
+.art .broom{transform-box:view-box;transform-origin:34px 4px;animation:sweepb .8s ease-in-out 8 alternate}
+.art .dust{opacity:0;animation:dust .8s ease-out 8}
+.loop .grain,.loop .broom,.loop .dust{animation-iteration-count:infinite}
+.toast.ghostt::before{background:var(--outline-variant)}
+@keyframes turn{from{transform:rotate(30deg)}to{transform:rotate(210deg)}}
+@keyframes sweepb{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes dust{0%{opacity:.9;transform:none}100%{opacity:0;transform:translate(-6px,-3px)}}
+.snack{width:380px;border-radius:16px;background:var(--highest);color:var(--on-surface);box-shadow:var(--shadow);padding:12px 8px 12px 16px;display:flex;align-items:center;gap:10px;font-size:13.5px;line-height:19px}
+.snack .btn.g{flex:none}
+/* window frame */
+.win{border-radius:16px;background:var(--surface);border:1px solid var(--outline-variant);box-shadow:var(--shadow);overflow:hidden;position:relative}
+.win .wt{height:40px;display:flex;align-items:center;gap:10px;padding:0 6px 0 16px;font-size:12.5px;color:var(--on-variant);border-bottom:1px solid var(--outline-variant);background:var(--low)}
+.win .wt .ctl{margin-left:auto;display:flex;gap:2px}
+.win .wt .ctl span{width:40px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:6px}
+.nav{width:212px;flex:none;padding:12px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--outline-variant);background:var(--low)}
+.nav .ni{height:44px;border-radius:22px;display:flex;align-items:center;gap:12px;padding:0 16px;font-size:14px;font-weight:500;color:var(--on-variant)}
+.nav .ni.on{background:var(--secondary-container);color:var(--on-secondary-container)}
+.pgh{font-size:22px;line-height:28px;margin:0 0 4px}
+.lbl{font-size:12.5px;color:var(--on-variant);margin:16px 0 8px;font-weight:500}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip[disabled]{opacity:.38}
+.swrow{display:flex;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--outline-variant);border-bottom:1px solid var(--outline-variant);margin-top:14px}
+.reasonbox{margin-top:12px;border-radius:16px;background:var(--high);padding:12px 14px;display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:20px}
+.reasonbox .i{color:var(--primary);margin-top:1px}
+.dim{opacity:.42;pointer-events:none}
+/* path fields and the drop helper */
+.prow{display:flex;gap:8px;align-items:center}
+.fld{position:relative;flex:1;min-width:0;height:48px;border:1px solid var(--outline);border-radius:8px;display:flex;align-items:center;padding:0 14px;font-family:'Roboto Mono',monospace;font-size:13px;color:var(--on-surface);white-space:nowrap;transition:border-color .2s,box-shadow .2s}
+.fld .fl{position:absolute;top:-9px;left:10px;padding:0 4px;background:var(--fbg,var(--container));font-family:'Roboto',sans-serif;font-size:12px;line-height:16px;color:var(--on-variant)}
+.fld .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.fld.empty .v{color:var(--outline);font-family:'Roboto',sans-serif;font-size:13.5px}
+.fld.set{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+.fld.set .fl{color:var(--primary)}
+.browse{flex:none}
+.drop{flex:none;min-width:160px;max-width:330px;min-height:48px;border-radius:12px;border:1.5px dashed var(--outline);display:flex;align-items:center;gap:8px;padding:6px 14px 6px 12px;color:var(--on-variant);font-size:13px;font-weight:500;line-height:17px;text-align:left;background:var(--surface);transition:transform .18s cubic-bezier(.34,1.56,.64,1),background-color .18s,border-color .18s,box-shadow .18s,color .18s}
+.drop .i{color:var(--outline)}
+.drop.over{border-style:solid;border-color:var(--primary);background:color-mix(in srgb,var(--primary) 16%,var(--surface));color:var(--on-surface);transform:scale(1.04);box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.drop.over .i{color:var(--primary)}
+.drop.ok{border-style:solid;border-color:var(--primary);background:color-mix(in srgb,var(--primary) 16%,var(--surface));color:var(--on-surface)}
+.drop.ok .i{color:var(--primary)}
+.drop.bad{border-style:solid;border-color:var(--danger);background:color-mix(in srgb,var(--danger-wash) 55%,var(--surface));color:var(--on-surface)}
+.drop.bad .i{color:var(--danger)}
+.drop.ok.anim{animation:okpulse .6s cubic-bezier(.2,0,0,1)}
+.drop.bad.anim{animation:shake .24s linear}
+@keyframes okpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.dragghost{position:absolute;display:flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 10px;border-radius:10px;background:var(--highest);color:var(--on-surface);font-size:12.5px;box-shadow:var(--shadow);pointer-events:none;white-space:nowrap}
+.dragghost .cur{position:absolute;left:-8px;top:-10px;color:#fff;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.dragghost .copy{position:absolute;right:-10px;bottom:-12px;height:20px;padding:0 7px;border-radius:10px;background:var(--primary);color:var(--on-primary);font-size:11px;font-weight:500;display:flex;align-items:center;gap:3px}
+.sname{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--on-variant);letter-spacing:.2px;text-transform:uppercase;margin-bottom:12px}
+.sname .dot{width:8px;height:8px;border-radius:4px;background:var(--outline)}
+.stcard{background:var(--container);border:1px solid var(--outline-variant);border-radius:24px;padding:18px 20px 20px;--fbg:var(--container)}
+.stcard.sel{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.saywrap{margin-top:12px;display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:18px;color:var(--on-variant)}
+.kindchip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:11px;font-size:11.5px;font-weight:500;background:var(--high);color:var(--on-variant);white-space:nowrap}
+/* motion tiles */
+.mt{background:var(--container);border:1px solid var(--outline-variant);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.mt .stage{height:220px;background:var(--low);border-bottom:1px solid var(--outline-variant);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.mt .meta{padding:16px 18px 18px}
+.mt .meta h3{margin:0;font-size:16px;line-height:22px;font-weight:500;display:flex;align-items:center;gap:8px}
+.mt .meta .tm{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.mt .meta p{margin:10px 0 0;font-size:12.5px;line-height:18px;color:var(--on-variant)}
+.mt .meta p b{color:var(--on-surface);font-weight:500}
+@keyframes tloop{0%,6%{opacity:0;transform:translateX(40px)}14%,80%{opacity:1;transform:none}90%,100%{opacity:0;transform:translateX(16px)}}
+@keyframes liftloop{0%,20%{transform:none;box-shadow:none;border-style:dashed;border-color:var(--outline);background:var(--surface)}30%,70%{transform:scale(1.04);box-shadow:0 10px 24px rgba(0,0,0,.4);border-style:solid;border-color:var(--primary);background:color-mix(in srgb,var(--primary) 16%,var(--surface))}80%,100%{transform:none;box-shadow:none;border-style:dashed;border-color:var(--outline);background:var(--surface)}}
+@keyframes pulseloop{0%,30%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 0%,transparent)}32%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 55%,transparent)}55%,100%{box-shadow:0 0 0 14px transparent}}
+@keyframes shakeloop{0%,40%{transform:none}43%{transform:translateX(-5px)}46%{transform:translateX(5px)}49%{transform:translateX(-3px)}52%,100%{transform:none}}
+@keyframes ghostmove{0%,10%{transform:translate(-120px,-70px);opacity:0}25%{opacity:1}45%,70%{transform:translate(0,0);opacity:1}80%,100%{transform:translate(0,0);opacity:0}}
+</style>
+</helmet>
+<div class="root {{themeClass}} {{motionCls}}" style="--accent:{{accent}}">
+<div class="board" id="board">
+<header class="bh"><span class="no" aria-hidden="true">4</span><div><h1>A drop helper right beside every path box</h1><p>Drop one folder, or one file of the right kind, to fill the box. Browse and typing stay. A wrong drop is refused with the reason and the box keeps its value.</p></div><span class="sp"></span></header>
+
+<div style="display:flex;gap:48px;align-items:flex-start">
+  <div class="cell" style="width:820px;flex:none"><div class="cap"><span class="k">A</span><div><b>Live: the Tools page path box</b><span>Use the buttons to drag a folder, drop it, or drop a file by mistake. The helper sits right beside the box and its Browse button.</span></div></div>
+    <div class="card" style="padding:28px 28px 24px;position:relative">
+      <div class="row" style="gap:10px;margin-bottom:6px"><span style="font-size:18px;font-weight:500">Publish a folder</span><span class="pill line">Tools</span></div>
+      <div class="note" style="margin-bottom:22px">Choose the folder to publish. Type a path, use Browse, or drop a folder on the helper.</div>
+      <div class="prow"><div class="fld {{fldCls}}"><span class="fl">Folder to publish</span><span class="v">{{value}}</span></div><button class="btn o sm browse" style="height:40px">Browse…</button><button class="drop {{dropCls}}" onClick="{{cycle}}" aria-label="{{dropText}}"><sc-if value="{{icIdle}}"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-folder_open"/></svg></sc-if><sc-if value="{{icOver}}"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-drive_folder_upload"/></svg></sc-if><sc-if value="{{icOk}}"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-check_circle"/></svg></sc-if><sc-if value="{{icBad}}"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-block"/></svg></sc-if><span aria-live="polite">{{dropText}}</span></button></div>
+      <sc-if value="{{ghost}}"><div class="dragghost" style="right:96px;top:150px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-folder"/></svg><span>{{ghostName}}</span><span class="cur"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-near_me"/></svg></span><span class="copy"><svg class="i " width="12" height="12" aria-hidden="true"><use href="#i-add"/></svg>Copy</span></div></sc-if>
+      <div class="row" style="gap:8px;margin-top:{{gap}}px;flex-wrap:wrap">
+        <button class="btn sm" onClick="{{toOver}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-pan_tool"/></svg>Drag a folder over</button>
+        <button class="btn sm" onClick="{{toOk}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-folder"/></svg>Drop the folder</button>
+        <button class="btn sm" onClick="{{toBad}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-description"/></svg>Drop a file instead</button>
+        <button class="btn g sm" onClick="{{toIdle}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-restart_alt"/></svg>Start over</button>
+      </div>
+      <div class="note" style="margin-top:14px">{{caption}}</div>
+    </div></div>
+  <div class="cell" style="width:476px;flex:none"><div class="cap"><span class="k">B</span><div><b>Rules</b><span>The helper adds a quick route; it never replaces the others.</span></div></div>
+    <div class="card" style="padding:4px 18px"><div class="list">
+      <div class="li"><span class="lic ok"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-keyboard"/></svg></span><div><b>Typing and Browse stay</b><span class="d">Browse remains the keyboard and screen reader route; the box stays typeable.</span></div></div>
+      <div class="li"><span class="lic ok"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-folder"/></svg></span><div><b>Exactly one item of the right kind</b><span class="d">A folder box takes one folder; a file box takes one file with an allowed extension.</span></div></div>
+      <div class="li"><span class="lic ok"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-block"/></svg></span><div><b>A wrong drop changes nothing</b><span class="d">The reason replaces the label, the box keeps its old value, and the helper settles back after 6 seconds.</span></div></div>
+      <div class="li"><span class="lic ok"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-record_voice_over"/></svg></span><div><b>Every state in words</b><span class="d">Colour, icon and text change together; the result is announced politely.</span></div></div>
+      <div class="li"><span class="lic ok"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-layers"/></svg></span><div><b>Takes priority over the window drop</b><span class="d">While the pointer is over a helper, the whole-window wording-file drop steps aside.</span></div></div>
+    </div></div></div>
+</div>
+<div class="cell" style="margin-top:36px"><div class="cap"><span class="k">C</span><div><b>All four states</b><span>Idle, dragging over, accepted and refused, shown side by side. The state Tweak picks which one the live box above shows.</span></div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;width:1344px">
+    <div class="stcard {{selCls_idle}}"><div class="sname"><span class="dot" style="background:var(--outline)"></span>Idle</div>
+<div class="prow"><div class="fld  "><span class="fl">Folder to publish</span><span class="v">D:\Sites\old-site</span></div><button class="btn o sm browse" style="height:40px">Browse…</button><button class="drop " aria-label="Drop a folder"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-folder_open"/></svg><span>Drop a folder</span></button></div>
+<div class="saywrap"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-record_voice_over"/></svg><span>Read as "Drop a folder for Folder to publish". Dashed outline, muted.</span></div></div>
+    <div class="stcard {{selCls_dragging}}"><div class="sname"><span class="dot" style="background:var(--primary)"></span>Dragging over</div>
+<div class="prow"><div class="fld  "><span class="fl">Folder to publish</span><span class="v">D:\Sites\old-site</span></div><button class="btn o sm browse" style="height:40px">Browse…</button><button class="drop over" aria-label="Release to set the path"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-drive_folder_upload"/></svg><span>Release to set the path</span></button></div>
+<div class="saywrap"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-record_voice_over"/></svg><span>Lifts and fills with the accent while something is held over it.</span></div></div>
+    <div class="stcard {{selCls_accepted}}"><div class="sname"><span class="dot" style="background:var(--primary)"></span>Accepted</div>
+<div class="prow"><div class="fld set "><span class="fl">Folder to publish</span><span class="v">D:\Projects\site</span></div><button class="btn o sm browse" style="height:40px">Browse…</button><button class="drop ok" aria-label="Set to D:\Projects\site"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-check_circle"/></svg><span>Set to D:\Projects\site</span></button></div>
+<div class="saywrap"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-record_voice_over"/></svg><span>Announced: "Set to D:\Projects\site". The box takes the path.</span></div></div>
+    <div class="stcard {{selCls_refused}}"><div class="sname"><span class="dot" style="background:var(--danger)"></span>Refused</div>
+<div class="prow"><div class="fld  "><span class="fl">Folder to publish</span><span class="v">D:\Sites\old-site</span></div><button class="btn o sm browse" style="height:40px">Browse…</button><button class="drop bad" aria-label="Refused: that is a file, not a folder. The box keeps its old value."><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-block"/></svg><span>Refused: that is a file, not a folder. The box keeps its old value.</span></button></div>
+<div class="saywrap"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-record_voice_over"/></svg><span>Announced with the reason. A short shake; none under reduced motion.</span></div></div>
+  </div></div>
+<div class="cell" style="margin-top:36px;width:1344px"><div class="cap"><span class="k">D</span><div><b>Every refusal message</b><span>The helper shows exactly one of these, then settles back.</span></div></div>
+  <div class="card" style="padding:4px 20px"><div class="list">
+    <div class="li" style="gap:20px;align-items:center"><span class="note" style="width:180px;flex:none">Two or more items</span><span style="color:var(--danger);display:flex"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-block"/></svg></span><span style="flex:1;font-size:13.5px">Drop one item at a time. The box keeps its old value.</span></div><div class="li" style="gap:20px;align-items:center"><span class="note" style="width:180px;flex:none">A file on a folder box</span><span style="color:var(--danger);display:flex"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-block"/></svg></span><span style="flex:1;font-size:13.5px">Refused: that is a file, not a folder. The box keeps its old value.</span></div><div class="li" style="gap:20px;align-items:center"><span class="note" style="width:180px;flex:none">A folder on a file box</span><span style="color:var(--danger);display:flex"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-block"/></svg></span><span style="flex:1;font-size:13.5px">Refused: that is a folder, not a file. The box keeps its old value.</span></div><div class="li" style="gap:20px;align-items:center"><span class="note" style="width:180px;flex:none">A wrong extension</span><span style="color:var(--danger);display:flex"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-block"/></svg></span><span style="flex:1;font-size:13.5px">Refused: this box takes .json files. The box keeps its old value.</span></div><div class="li" style="gap:20px;align-items:center"><span class="note" style="width:180px;flex:none">A path that is gone</span><span style="color:var(--danger);display:flex"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-block"/></svg></span><span style="flex:1;font-size:13.5px">Refused: that path does not exist. The box keeps its old value.</span></div><div class="li" style="gap:20px;align-items:center"><span class="note" style="width:180px;flex:none">Text or a link</span><span style="color:var(--danger);display:flex"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-block"/></svg></span><span style="flex:1;font-size:13.5px">Refused: only files and folders can be dropped here. The box keeps its old value.</span></div>
+  </div></div></div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-folder_open" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-8l-1.41-1.41C10.21 4.21 9.7 4 9.17 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-1 12H5c-.55 0-1-.45-1-1V9c0-.55.45-1 1-1h14c.55 0 1 .45 1 1v8c0 .55-.45 1-1 1z"/></symbol><symbol id="i-drive_folder_upload" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-8l-1.41-1.41C10.21 4.21 9.7 4 9.17 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-7 7v3c0 .55-.45 1-1 1s-1-.45-1-1v-3H9.21c-.45 0-.67-.54-.35-.85l2.8-2.79c.2-.2.51-.19.71 0l2.79 2.79c.3.31.08.85-.36.85H13z"/></symbol><symbol id="i-check_circle" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM9.29 16.29 5.7 12.7a.996.996 0 1 1 1.41-1.41L10 14.17l6.88-6.88a.996.996 0 1 1 1.41 1.41l-7.59 7.59a.996.996 0 0 1-1.41 0z"/></symbol><symbol id="i-block" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9A7.902 7.902 0 0 1 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1A7.902 7.902 0 0 1 20 12c0 4.42-3.58 8-8 8z"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="currentColor"><path d="M10.59 4.59C10.21 4.21 9.7 4 9.17 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-1.41-1.41z"/></symbol><symbol id="i-near_me" viewBox="0 0 24 24" fill="currentColor"><path d="M18.75 3.94 4.07 10.08c-.83.35-.81 1.53.02 1.85L9.43 14a1 1 0 0 1 .57.57l2.06 5.33c.32.84 1.51.86 1.86.03l6.15-14.67c.33-.83-.5-1.66-1.32-1.32z"/></symbol><symbol id="i-add" viewBox="0 0 24 24" fill="currentColor"><path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z"/></symbol><symbol id="i-pan_tool" viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 4c-.83 0-1.5.67-1.5 1.5v5c0 .28-.22.5-.5.5s-.5-.22-.5-.5v-8c0-.83-.67-1.5-1.5-1.5S16 1.67 16 2.5v8c0 .28-.22.5-.5.5s-.5-.22-.5-.5v-9c0-.83-.67-1.5-1.5-1.5S12 .67 12 1.5v8.99c0 .28-.22.5-.5.5s-.5-.22-.5-.5V4.5c0-.83-.67-1.5-1.5-1.5S8 3.67 8 4.5v11.41l-4.12-2.35c-.58-.33-1.3-.24-1.78.22-.6.58-.62 1.54-.03 2.13l6.78 6.89c.75.77 1.77 1.2 2.85 1.2H19c2.21 0 4-1.79 4-4V5.5c0-.83-.67-1.5-1.5-1.5z"/></symbol><symbol id="i-description" viewBox="0 0 24 24" fill="currentColor"><path d="M14.59 2.59c-.38-.38-.89-.59-1.42-.59H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8.83c0-.53-.21-1.04-.59-1.41l-4.82-4.83zM15 18H9c-.55 0-1-.45-1-1s.45-1 1-1h6c.55 0 1 .45 1 1s-.45 1-1 1zm0-4H9c-.55 0-1-.45-1-1s.45-1 1-1h6c.55 0 1 .45 1 1s-.45 1-1 1zm-2-6V3.5L18.5 9H14c-.55 0-1-.45-1-1z"/></symbol><symbol id="i-restart_alt" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V3.21c0-.45-.54-.67-.85-.35l-2.8 2.79c-.2.2-.2.51 0 .71l2.79 2.79c.32.31.86.09.86-.36V7c3.31 0 6 2.69 6 6 0 2.72-1.83 5.02-4.31 5.75-.42.12-.69.52-.69.95 0 .65.62 1.16 1.25.97A7.991 7.991 0 0 0 20 13c0-4.42-3.58-8-8-8zm-6 8c0-1.34.44-2.58 1.19-3.59.3-.4.26-.95-.09-1.31-.42-.42-1.14-.38-1.5.1a7.991 7.991 0 0 0 4.15 12.47c.63.19 1.25-.32 1.25-.97 0-.43-.27-.83-.69-.95C7.83 18.02 6 15.72 6 13z"/></symbol><symbol id="i-keyboard" viewBox="0 0 24 24" fill="currentColor"><path d="M20 5H4c-1.1 0-1.99.9-1.99 2L2 17c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm8 7H9c-.55 0-1-.45-1-1s.45-1 1-1h6c.55 0 1 .45 1 1s-.45 1-1 1zm1-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z"/></symbol><symbol id="i-record_voice_over" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="9" r="4"/><path d="M9 15c-2.67 0-8 1.34-8 4v1c0 .55.45 1 1 1h14c.55 0 1-.45 1-1v-1c0-2.66-5.33-4-8-4zm6.47-7.23c.32.79.32 1.67 0 2.46-.19.47-.11 1 .25 1.36l.03.03c.58.58 1.57.46 1.95-.27.76-1.45.76-3.15-.02-4.66-.38-.74-1.38-.88-1.97-.29l-.01.01c-.34.35-.42.89-.23 1.36zm3.71-4.88c-.4.4-.46 1.02-.13 1.48 1.97 2.74 1.96 6.41-.03 9.25-.32.45-.25 1.07.14 1.46l.03.03c.49.49 1.32.45 1.74-.1 2.75-3.54 2.76-8.37 0-12.02-.42-.55-1.26-.59-1.75-.1z"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="currentColor"><path d="M12.6 18.06c-.36.28-.87.28-1.23 0l-6.15-4.78a.991.991 0 0 0-1.22 0 .997.997 0 0 0 0 1.57l6.76 5.26c.72.56 1.73.56 2.46 0l6.76-5.26c.51-.4.51-1.17 0-1.57l-.01-.01a.991.991 0 0 0-1.22 0l-6.15 4.79zm.63-3.02 6.76-5.26c.51-.4.51-1.18 0-1.58l-6.76-5.26c-.72-.56-1.73-.56-2.46 0L4.01 8.21c-.51.4-.51 1.18 0 1.58l6.76 5.26c.72.56 1.74.56 2.46-.01z"/></symbol></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6FDBB4","options":["#6FDBB4","#8AB4FF","#FFB870","#CFBCFF"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"state":{"editor":"enum","options":["idle","dragging","accepted","refused"],"default":"idle","section":"State"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { s: null }; }
+  base() { const p = this.props; return { accent: p.accent || "#6FDBB4", motionCls: p.motion === false ? "still" : "", themeClass: "" }; }
+  renderVals() {
+    const p = this.props;
+    const s = this.state.s || p.state || "idle";
+    const S = {"idle":{"cls":"","icon":"folder_open","text":"Drop a folder","value":"D:\\Sites\\old-site","set":false},"dragging":{"cls":"over","icon":"drive_folder_upload","text":"Release to set the path","value":"D:\\Sites\\old-site","set":false},"accepted":{"cls":"ok anim","icon":"check_circle","text":"Set to D:\\Projects\\site","value":"D:\\Projects\\site","set":true},"refused":{"cls":"bad anim","icon":"block","text":"Refused: that is a file, not a folder. The box keeps its old value.","value":"D:\\Sites\\old-site","set":false}};
+    const cur = S[s] || S.idle;
+    const caps = { idle: "Waiting. The helper is dashed and quiet until something is dragged.", dragging: "A folder is held over the helper: it lifts, fills with the accent and says what releasing will do.", accepted: "Released: the box now holds the folder and the helper confirms in words.", refused: "A file was dropped on a folder box: refused with the reason, and the box kept its old value." };
+    const sel = {}; ["idle", "dragging", "accepted", "refused"].forEach(k => sel["selCls_" + k] = k === s ? "sel" : "");
+    return Object.assign(this.base(), sel, {
+      value: cur.value, fldCls: cur.set ? "set" : "", dropCls: cur.cls, dropText: cur.text,
+      icIdle: s === "idle", icOver: s === "dragging", icOk: s === "accepted", icBad: s === "refused",
+      ghost: s === "dragging", ghostName: "site", gap: s === "dragging" ? 72 : 28,
+      caption: caps[s],
+      cycle: () => this.setState({ s: { idle: "dragging", dragging: "accepted", accepted: "refused", refused: "idle" }[s] }),
+      toOver: () => this.setState({ s: "dragging" }), toOk: () => this.setState({ s: "accepted" }), toBad: () => this.setState({ s: "refused" }), toIdle: () => this.setState({ s: "idle" }),
+    });
+  }
+}
+</script>
+</body>
+</html>

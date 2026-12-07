@@ -266,11 +266,14 @@ namespace MonitoringTools.UI
             AutomationProperties.SetName(nameBox, "Repository name");
             var folderRow = new WrapPanel();
             folderRow.Children.Add(folderBox);
+            var folderDrop = PathDropHelper.For(folderBox, PathKind.Folder);
+            folderDrop.Accepted += p => { if (string.IsNullOrWhiteSpace(nameBox.Text)) nameBox.Text = Path.GetFileName(p.TrimEnd('\\', '/')); };
             folderRow.Children.Add(Ui.Button("Browse…", () =>
             {
                 var dlg = new OpenFolderDialog { Title = "Choose the folder to publish" };
                 if (dlg.ShowDialog() == true) { folderBox.Text = dlg.FolderName; if (string.IsNullOrWhiteSpace(nameBox.Text)) nameBox.Text = Path.GetFileName(dlg.FolderName.TrimEnd('\\', '/')); }
             }));
+            folderRow.Children.Add(folderDrop);
             if (!string.IsNullOrWhiteSpace(s.IpHistoryRepo) && Directory.Exists(s.IpHistoryRepo))
                 folderRow.Children.Add(Ui.Button("Use the IP history repository", () => { folderBox.Text = s.IpHistoryRepo; nameBox.Text = Path.GetFileName(s.IpHistoryRepo.TrimEnd('\\', '/')); }, "Btn.Ghost", Icons.Git));
             sp.Children.Add(folderRow);
@@ -448,6 +451,7 @@ namespace MonitoringTools.UI
                 var dlg = new OpenFileDialog { Title = "Choose an editor program", Filter = "Programs|*.exe;*.cmd;*.bat|All files|*.*" };
                 if (dlg.ShowDialog() == true) customBox.Text = dlg.FileName;
             }));
+            customRow.Children.Add(PathDropHelper.For(customBox, PathKind.File, ".exe", ".cmd", ".bat"));
             customRow.Children.Add(Ui.Button("Save custom program", () =>
             {
                 s.CustomEditorPath = customBox.Text.Trim().Trim('"'); Settings.Save();

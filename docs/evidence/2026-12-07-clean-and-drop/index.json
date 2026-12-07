@@ -1,0 +1,44 @@
+[
+  {
+    "file": "cleanmess-settings.png",
+    "caption": "Modes: the clean-up reminder card, with the full reason, the interval and the preview button",
+    "width": 2360,
+    "height": 1640
+  },
+  {
+    "file": "cleanmess-toast.png",
+    "caption": "The clean-up reminder toast: it never takes the keyboard and always gives the reason",
+    "width": 872,
+    "height": 620
+  },
+  {
+    "file": "cleanmess-toast-cantonese.png",
+    "caption": "The clean-up reminder toast in Cantonese",
+    "width": 872,
+    "height": 592
+  },
+  {
+    "file": "drop-helper-idle.png",
+    "caption": "Modes: the settings file box with its drop helper beside the Browse button (idle)",
+    "width": 2360,
+    "height": 1640
+  },
+  {
+    "file": "drop-helper-over.png",
+    "caption": "Modes: a file dragged over the drop helper beside the settings file box",
+    "width": 2360,
+    "height": 1640
+  },
+  {
+    "file": "drop-helper-refused.png",
+    "caption": "Modes: a folder dropped on the settings file box is refused with the reason, and the box keeps its value",
+    "width": 2360,
+    "height": 1640
+  },
+  {
+    "file": "drop-helper-accepted.png",
+    "caption": "Modes: a .json file dropped on the helper fills the settings file box",
+    "width": 2360,
+    "height": 1640
+  }
+]

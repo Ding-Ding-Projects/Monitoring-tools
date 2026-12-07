@@ -38,10 +38,12 @@ namespace MonitoringTools.UI
             w.AllowDrop = true;
             w.PreviewDragOver += (s, e) =>
             {
+                if (PathDropHelper.IsInside(e.OriginalSource)) return;   // a path box's own drop helper takes it
                 if (JsonFile(e.Data) != null) { e.Effects = DragDropEffects.Copy; e.Handled = true; }
             };
             w.PreviewDrop += (s, e) =>
             {
+                if (PathDropHelper.IsInside(e.OriginalSource)) return;   // a path box's own drop helper takes it
                 var file = JsonFile(e.Data);
                 if (file == null) return;   // not ours: leave other drops alone
                 e.Handled = true;

@@ -43,6 +43,9 @@ finished (a dropped item would be struck through or moved to the last section wi
 ## In progress
 
 - [ ] Storage and health: processor too hot, processor overloaded, memory overloaded and low disk space warnings as dialogs, and a manager with live readings, limits, every drive, per-drive clean-up and the largest folders (built and checked locally on 2026-12-07: 6 self-tests passed, hidden-desktop captures inspected; not yet in a release)
+- [ ] Clean-up reminder ("Did you clean the mess yet?") and a drop helper beside every folder and file path box (built and checked locally on 2026-12-07: 7 self-tests passed, a removed helper turned the box checks red, hidden-desktop captures inspected; not yet in a release)
+- [ ] Publish the design boards in `design/clean-and-drop` to the hosted design canvas
+- [ ] Remaining shared requirements not built yet: Update coming soon, quick add beside Settings pointers, profile and save folder choice, install animations, test virtual machine manager, visual installer builder, quicktype studio, PATH on install (see [required features](docs/features/required-features.md))
 - [ ] Storage and health: publish the design boards in `design/storage-and-health` to the hosted design canvas (the hosted canvas tool was not reachable in the session that made them)
 - [x] One-click ZIP/VHDX packing, immediate verified-success dismissal, lazy `vhd`/`vhd add`, transactional existing-disk additions, action icons, and detailed Compose startup with scoped repairs (v1.0.75; 23 packing and 5 dialog checks passed; wider verification limits recorded)
 

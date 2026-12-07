@@ -149,6 +149,7 @@ namespace MonitoringTools.UI.Dialogs
             browse.ToolTip = "Choose the folder the archive is saved in.";
             FolderBox.Padding = new Thickness(0, 0, 44, 0);
             left.Children.Add(new Grid { Children = { FolderBox, new Border { Child = browse, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 4, 0) } } });
+            left.Children.Add(PathDropHelper.For(FolderBox, PathKind.Folder).Under());
             _folderHint = DialogParts.Hint("Same folder as the first item.");
             left.Children.Add(_folderHint);
 

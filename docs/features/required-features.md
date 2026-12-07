@@ -119,6 +119,25 @@ The maintainer's shared app requirements, checked against this app on 2026-11-04
 | Media dialog notice buttons | done | `MediaActions`; check `toast buttons: ...` opens each dialog from the real notice action list. |
 | Media dialogs in Cantonese | done | `Strings.yue.Media.cs`; check `media dialogs: every visible string of every dialog state has a Cantonese entry` audits 26 scenes; capture `media-trim-ready-cantonese`. |
 
+## Added to the shared requirements after the first audit
+
+Checked on 2026-12-07 against the maintainer's current requirement list. Rows marked missing are owed and not built yet.
+
+| Feature | Status | Evidence and gaps |
+| --- | --- | --- |
+| Clean-up reminder ("Did you clean the mess yet?") | done | [Clean-up reminder](modes/clean-up-reminder.md). A toast at most once every three hours (longer intervals selectable, never shorter), always with the full reason sentence, skipped in quiet hours, waiting while a warning, game or full-screen app shows, with a Modes card (switch, interval, preview, reset). Self-test checks (`MT_ONLY=cleandrop`) drive a test clock across a restart, two windows and a 30 hour sleep (exactly one), quiet hours, waiting, persistence and the minimum interval, and show the real toast in English, Cantonese and bilingual without taking keyboard focus from a focused box or opening a dialog. Captures `cleanmess-settings`, `cleanmess-toast`, `cleanmess-toast-cantonese`. Not tested: a real three hour wait and real Windows quiet hours. |
+| Drop helper beside every path box | done | [Path drop helper](files/path-drop-helper.md). One shared control beside all eight local path boxes; refuses several items, a missing path, the wrong kind and the wrong extension with the box unchanged; the window-wide wording drop steps aside over it. Self-test checks drive each state with real paths, find every path box on the Tools and Modes pages and in the archive and disk windows (hand-written list plus any box beside a Browse button), and scan the source for boxes filled from a file or folder dialog without a helper; removing one helper turned both checks red, restoring it turned them green. Captures `drop-helper-idle`, `-over`, `-refused`, `-accepted`. Not tested: a drag from File Explorer with a physical mouse. |
+| Update coming soon (build progress before release) | missing | Not built. |
+| Quick add beside every pointer to Settings | missing | Not built; needs the list of every message and switch that points at Settings. |
+| Choose the profile and save folders, profile folder kept in Git | missing | Not built. |
+| Dramatic install success and failure animations | missing | Not built. |
+| Throwaway Windows test virtual machine manager | missing | Not built. |
+| Visual installer builder | missing | Not built. |
+| quicktype type generator and JSON editor | missing | Not built. |
+| Installing puts the app's command on PATH | missing | Not checked against the installer yet. |
+| Rich text boxes use TinyMCE | n/a | The app has no rich text box (every text box is plain text or code); if one is added it must use TinyMCE in WebView2. |
+| Workspaces use dockview | n/a | A WPF app cannot host dockview's JavaScript workspace without a web view for the whole window; the app keeps its own native tab strip and panels. |
+
 ## Not applicable here
 
 | Feature | Reason |

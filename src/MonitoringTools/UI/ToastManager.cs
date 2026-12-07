@@ -19,7 +19,7 @@ using ActivityKind = MonitoringTools.Core.ActivityKind;
 
 namespace MonitoringTools.UI
 {
-    public sealed class ToastManager
+    public sealed partial class ToastManager
     {
         private readonly List<ToastWindow> _live = new List<ToastWindow>();
         private const int MaxLive = 4;

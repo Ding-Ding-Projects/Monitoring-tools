@@ -1,6 +1,6 @@
 # Modes
 
-The Modes page (Settings, then Modes) holds five features. Each control on the page states what it does and its default.
+The Modes page (Settings, then Modes) holds six features. Each control on the page states what it does and its default.
 
 | Feature | Article | Default |
 | --- | --- | --- |
@@ -9,6 +9,7 @@ The Modes page (Settings, then Modes) holds five features. Each control on the p
 | Dim sum surprise | [dim-sum-surprise.md](dim-sum-surprise.md) | 10% chance per launch, no switch |
 | Scheduled settings | [scheduled-settings.md](scheduled-settings.md) | No rules |
 | Settings file | [settings-file.md](settings-file.md) | Not following a file |
+| Clean-up reminder | [clean-up-reminder.md](clean-up-reminder.md) | On, every 3 hours |
 
 ## For developers: the hooks the rest of the app must consult
 

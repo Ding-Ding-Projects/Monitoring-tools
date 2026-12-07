@@ -474,7 +474,7 @@ namespace MonitoringTools.UI
                 if (dlg.ShowDialog(this) == true) dest.Text = dlg.FolderName;
             }, "Btn.Ghost", Icons.Folder);
             browse.ToolTip = "Choose the destination folder.";
-            var destRow = new WrapPanel(); destRow.Children.Add(dest); destRow.Children.Add(browse);
+            var destRow = new WrapPanel(); destRow.Children.Add(dest); destRow.Children.Add(browse); destRow.Children.Add(PathDropHelper.For(dest, PathKind.Folder));
             sp.Children.Add(Ui.Mono("Destination", Ui.Res("B.TextMute"), 11));
             sp.Children.Add(destRow);
 

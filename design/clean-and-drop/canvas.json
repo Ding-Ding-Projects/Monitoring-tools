@@ -1,0 +1,190 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-07T12:00:00Z"
+  },
+  "title": "Clean-up Reminder and Path Drop Design",
+  "launch": {
+    "view": "canvas",
+    "page": "reminder"
+  },
+  "pages": [
+    {
+      "id": "reminder",
+      "name": "Clean-up reminder"
+    },
+    {
+      "id": "drop",
+      "name": "Path drop helper"
+    },
+    {
+      "id": "motion",
+      "name": "Motion"
+    }
+  ],
+  "boards": {
+    "Reminder.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1046,
+      "title": "1 · Did you clean the mess yet?",
+      "page": "reminder",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ReminderCantonese.dc.html": {
+      "x": 1960,
+      "y": 0,
+      "w": 1440,
+      "h": 949,
+      "title": "2 · Cantonese and bilingual",
+      "page": "reminder",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ReminderSettings.dc.html": {
+      "x": 3920,
+      "y": 0,
+      "w": 1440,
+      "h": 924,
+      "title": "3 · Settings card",
+      "page": "reminder",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "DropHelper.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1382,
+      "title": "4 · Drop helper states",
+      "page": "drop",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "DropPlaces.dc.html": {
+      "x": 1960,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "5 · Where the helper goes",
+      "page": "drop",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "DropNarrow.dc.html": {
+      "x": 3920,
+      "y": 0,
+      "w": 1440,
+      "h": 800,
+      "title": "6 · Narrow window",
+      "page": "drop",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Motion.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1087,
+      "title": "7 · Motion",
+      "page": "motion",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Reminder.dc.html",
+    "ReminderCantonese.dc.html",
+    "ReminderSettings.dc.html",
+    "DropHelper.dc.html",
+    "DropPlaces.dc.html",
+    "DropNarrow.dc.html",
+    "Motion.dc.html"
+  ],
+  "notes": {
+    "t-reminder": {
+      "x": 0,
+      "y": -300,
+      "text": "Clean-up reminder: a small notification, at most once every 3 hours, that always carries the full reason",
+      "kind": "title1",
+      "maxW": 5760,
+      "page": "reminder"
+    },
+    "t-drop": {
+      "x": 0,
+      "y": -300,
+      "text": "Path drop helper: a drop zone right beside every local folder and file path box",
+      "kind": "title1",
+      "maxW": 5760,
+      "page": "drop"
+    },
+    "t-motion": {
+      "x": 0,
+      "y": -300,
+      "text": "Motion: what moves on this canvas and how reduced motion stills it",
+      "kind": "title1",
+      "maxW": 1840,
+      "page": "motion"
+    },
+    "sticky-reminder": {
+      "x": 1480,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "reminder",
+      "text": "The reminder in the bottom-right notification stack above the taskbar. It always shows the full sentence, takes no focus (typing stays in notes.txt), dims nothing, and leaves after 20 seconds (the line along its foot).\nTry: the three buttons, each shows its result with a way back; Tweaks > stage (showing, waiting while a warning is open, quiet hours) and language.\nUnbuilt: the app has a first version of this toast; it still says \"Next one no sooner than\" where the board says \"Next reminder no sooner than\", and its art has no broom handle or dust."
+    },
+    "sticky-cantonese": {
+      "x": 3440,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "reminder",
+      "text": "The same toast in English, Hong Kong Cantonese and bilingual (Cantonese under every English line, including button labels), plus the full string table.\nTry: Tweaks > language outlines the version that matches the app setting.\nUnbuilt: bilingual two-line buttons are design only. The Cantonese snooze label here is the brief's wording; the app's pattern says \"3 個鐘後再提我\"."
+    },
+    "sticky-settings": {
+      "x": 5400,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "reminder",
+      "text": "The Clean-up reminder card on the Modes page: switch (on by default), interval chips (3 hours is the shortest), the full sentence shown as the reason, the next time with the quiet hours rule, Show a reminder now and Reset.\nTry: the switch, the chips, Show a reminder now (preview on the right) and Reset; Tweaks > enabled, interval, language.\nUnbuilt: the navigation rail stays English in the Cantonese state on this board only."
+    },
+    "sticky-drophelper": {
+      "x": 1480,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "drop",
+      "text": "The drop helper beside the Folder to publish box and its Browse button, live at the top and in all four states below: idle, dragging over, accepted, refused. Every state changes words, icon and colour together. The six refusal messages are listed at the foot.\nTry: the four buttons under the live box, press the helper itself to step through, or Tweaks > state.\nUnbuilt: the stand-in runtime cannot take a real file drag, so the buttons act it out."
+    },
+    "sticky-dropplaces": {
+      "x": 3440,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "drop",
+      "text": "All eight local path boxes, each with its helper and what it accepts: six folder boxes, the program box (.exe .cmd .bat) and the settings file box (.json). The remote Folder on the host is left out because it is a path on another computer.\nTry: press any helper to see it accepted with an example path.\nUnbuilt: example paths only."
+    },
+    "sticky-dropnarrow": {
+      "x": 5400,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "drop",
+      "text": "At 360 px the box and Browse share the first line and the helper takes the full width of the line below, at 48 px tall. The longest refusal wraps inside the helper.\nTry: press the top helper on the middle window, or Tweaks > state.\nUnbuilt: the narrow layout rule (stack below 560 px) is not built yet."
+    },
+    "sticky-motion": {
+      "x": 1480,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "motion",
+      "text": "Six motions with timing, curve and reason. Dramatic: rice grain turns, broom sweeps. Normal: toast slides in, helper lifts on drag-over, accepted pulse, refused shake.\nTry: the motion Tweak, and reduced motion in the system to see each one rest on its end state.\nUnbuilt: the app plays the grain turn and broom sweep and the helper lift and shake; the toast slide and accepted pulse follow the existing toast and helper code, not checked against these timings."
+    }
+  },
+  "designSystems": []
+}

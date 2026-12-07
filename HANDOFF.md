@@ -5,6 +5,27 @@ checked; anything unchecked is labelled.
 
 ## Current state
 
+### Clean-up reminder and path drop helper (2026-12-07)
+
+- New: `Core/CleanMess.cs`, `Core/Settings.CleanMess.cs`, `App.CleanMess.cs` (a one-minute check), `UI/ToastManager.CleanMess.cs`,
+  `UI/Pages/ModesPage.CleanMess.cs` (Modes card), `UI/PathDropHelper.cs` (shared drop zone, placed beside the eight local
+  path boxes), Cantonese in `Core/Strings.yue.CleanMess.cs` plus the `notice.cleanmess` headline (five levels in each
+  language), self-tests in `UI/SelfTest.CleanDrop.cs`, captures in `UI/ScreenshotRunner.CleanDrop.cs`. The window-wide
+  wording-file drop now steps aside over a drop helper. Articles: `docs/features/modes/clean-up-reminder.md`,
+  `docs/features/files/path-drop-helper.md`.
+- Checked here: Debug build succeeded; `MT_ONLY=cleandrop --selftest` passed 7 of 7 on a named hidden desktop.
+  Removing the Modes helper made the live box check and the source scan fail (red), restoring it passed (green).
+  `MT_SHOTS_ONLY=cleandrop --screenshots` captures were inspected; a first take on the Tools page showed signed-in
+  account names and was replaced by captures on the Modes page.
+- Found and fixed during review: toast titles go through the headline table, not the dictionary, so the Cantonese title
+  stayed English until a headline was added; the mono meta line is never translated, so the next-reminder time moved
+  into the body; the helper first sat between a box and its Browse button.
+- Design boards: `design/clean-and-drop` (7 boards on 3 pages, with Tweaks, notes, motion, 14 frames and a review).
+  Hosted canvas publish is open. Boards show a narrow stacking rule below 560 px that the app does not apply as such
+  (its rows wrap naturally).
+- Not checked: a real three hour wait, real Windows quiet hours, a drag from File Explorer with a physical mouse, the
+  Release build and installer, the every-surface sweep with the new controls.
+
 ### Storage and health warnings and manager (2026-12-07)
 
 - New: `Core/Health` (native readings with `GetSystemTimes`, `GlobalMemoryStatusEx` and the thermal zone
@@ -24,11 +45,7 @@ checked; anything unchecked is labelled.
 - Not checked: a real overheating, overload or full-drive event on hardware; the clean-up run against the real
   Windows folders (only a scratch folder in the self-test); administrator-only folders; the Release build and
   installer; the full every-surface sweep with the new page; Cantonese wording on screen.
-- Unrelated finding: `download-dependencies` reports the pinned FFmpeg build `autobuild-2026-11-02-12-51` as
-  404 Not Found upstream, so a fresh clone cannot fetch it until the pin is moved.
-
-### Archive-backed branch cleanup (2026-11-19)
-
+- Fixed later the same day: the FFmpeg pin `autobuild-2026-11-02-12-51` had been deleted upstream (BtbN keeps about a month of builds), which failed the release workflow at `build-installer.bat`. It is now pinned to `autobuild-2026-12-07-13-42` with its SHA-256 recorded; expect to repin roughly monthly.
 - Fresh inspection found one clean checkout on `main`, no linked working trees, no local side
   branches, no stashes and no nonignored untracked files. The fetched main matched
   `cf1043866c74bf96992a94fd530f80320b3531e2`; no merge or source recovery was necessary.

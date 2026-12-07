@@ -197,6 +197,19 @@ Genuine hidden-desktop captures from the built application. The warnings use sam
 </details>
 
 <details>
+<summary><b>Clean-up reminder and path drop helper</b></summary>
+
+- **"Did you clean the mess yet?"** at most once every three hours (longer if you choose, never shorter), always with the reason in full: "Your brother's expectations are sky high. Even an atom growing wrong will start a war!" It is a small toast that never opens a dialog or takes the keyboard, skips quiet hours and waits while a warning, game or full-screen app shows. Settings, Modes: switch, interval, preview and reset. Details: [Clean-up reminder](docs/features/modes/clean-up-reminder.md).
+- **A drop zone beside every folder and file path box**: drop one folder (or one file of the right kind) to fill the box; anything else is refused with the reason and the box keeps its value. Browse and typing still work. Details: [Path drop helper](docs/features/files/path-drop-helper.md).
+
+![Clean-up reminder toast](docs/evidence/2026-12-07-clean-and-drop/cleanmess-toast.png)
+![Drop helper refusing a folder on a file box](docs/evidence/2026-12-07-clean-and-drop/drop-helper-refused.png)
+
+Genuine hidden-desktop captures from the built application. [Capture record](docs/evidence/2026-12-07-clean-and-drop/README.md)
+
+</details>
+
+<details>
 <summary><b>Game mode</b></summary>
 
 On by default. Popups are held back while Roblox, Minecraft, League of Legends, Valorant, Fortnite, CS2 and other listed games run, or while any app is fullscreen. The list is editable. A short notice says when a game starts ("Roblox detected") and when it closes, so you know why toasts are waiting; it never takes focus from the game.

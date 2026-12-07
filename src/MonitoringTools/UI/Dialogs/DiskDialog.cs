@@ -125,6 +125,7 @@ namespace MonitoringTools.UI.Dialogs
             var browse = Ui.Button("", () => PickFolder(FolderBox), "Btn.Icon", Icons.Folder); browse.Margin = new Thickness(0);
             AutomationProperties.SetName(browse, "Browse for the folder the disk file is saved in"); browse.ToolTip = "Choose the folder for the disk file.";
             left.Children.Add(new Grid { Children = { FolderBox, new Border { Child = browse, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0) } } });
+            left.Children.Add(PathDropHelper.For(FolderBox, PathKind.Folder).Under());
             _freeHint = DialogParts.Hint(" "); left.Children.Add(_freeHint);
 
             left.Children.Add(DialogParts.Label("Name"));
@@ -195,6 +196,7 @@ namespace MonitoringTools.UI.Dialogs
             var browse2 = Ui.Button("", () => PickFolder(MountFolderBox), "Btn.Icon", Icons.Folder); browse2.Margin = new Thickness(0);
             AutomationProperties.SetName(browse2, "Browse for the mount folder"); browse2.ToolTip = "Choose an empty folder on an NTFS drive.";
             ((StackPanel)_folderRow).Children.Add(new Grid { Children = { MountFolderBox, new Border { Child = browse2, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0) } } });
+            ((StackPanel)_folderRow).Children.Add(PathDropHelper.For(MountFolderBox, PathKind.Folder).Under());
             ((StackPanel)_folderRow).Children.Add(DialogParts.Hint("The folder must exist, be empty, and be on an NTFS drive."));
             right.Children.Add(_folderRow);
 

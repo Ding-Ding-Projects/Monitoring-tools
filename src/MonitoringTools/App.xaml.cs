@@ -102,6 +102,7 @@ namespace MonitoringTools
             Health.Alert += OnHealthAlert;
             Health.Sampled += ShowDeferredHealth;   // a held warning opens once game mode or the snooze ends
             Health.Start();
+            StartCleanMess();                // "Did you clean the mess yet?" at most once every three hours
             Minecraft.McScheduler.Start();   // runs the Minecraft servers' schedules from the background app
             AutoUpdater.Start();             // new releases download and install themselves at a quiet moment
             Tray.Refresh();

@@ -60,6 +60,7 @@ namespace MonitoringTools.UI.Search
             var frow = new DockPanel();
             DockPanel.SetDock(browse, Dock.Right); frow.Children.Add(browse); frow.Children.Add(folder);
             sp.Children.Add(frow);
+            sp.Children.Add(PathDropHelper.For(folder, PathKind.Folder));
 
             var masks = new Grid();
             masks.ColumnDefinitions.Add(new ColumnDefinition()); masks.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(12) }); masks.ColumnDefinitions.Add(new ColumnDefinition());

@@ -367,6 +367,7 @@ namespace MonitoringTools.Core
             ["Cancelled"] = "notice.cancelled", ["ipconfig finished"] = "notice.ipconfig", ["Administrator rights unchanged"] = "notice.admin.unchanged",
             ["DNS switch failed"] = "notice.dns.failed", ["Checking the connection"] = "notice.checking", ["Uninstalled"] = "notice.uninstalled",
             ["Wording file refused"] = "notice.wording.refused", ["Replace in files"] = "notice.replace", ["Restore backup"] = "notice.restore",
+            ["Did you clean the mess yet?"] = "notice.cleanmess",
         };
         private static readonly System.Text.RegularExpressions.Regex DnsNow = new System.Text.RegularExpressions.Regex(@"^DNS is now (.+)$", System.Text.RegularExpressions.RegexOptions.Singleline);
         private static readonly System.Text.RegularExpressions.Regex BatchTo = new System.Text.RegularExpressions.Regex(@"^Batch to (.+)$", System.Text.RegularExpressions.RegexOptions.Singleline);
@@ -570,6 +571,7 @@ namespace MonitoringTools.Core
             ["offline.signin"] = new[] { "Sign-in required", "This network needs you to sign in", "Knock knock, this Wi-Fi wants a sign-in", "The Wi-Fi wants to see some ID", "Doorman says: sign in first 🚪" },
             ["offline.router"] = new[] { "Router is not responding", "The router is not answering", "Nobody is home at the router", "The router is giving us the silent treatment", "The router is ignoring us. Rude 📡" },
             ["notice.editor"] = new[] { "Open in editor", "Open in editor: a note", "A note about opening your editor", "The editor has something to say", "Editor news, hot off the press 📰" },
+            ["notice.cleanmess"] = new[] { "Did you clean the mess yet?", "So, did you clean the mess yet?", "Psst, did you clean the mess yet?", "The mess is watching. Cleaned it yet?", "Mess inspection incoming. Cleaned yet? ✨" },
             ["notice.timecheck"] = new[] { "Time check", "Quick time check", "Psst, time check", "Tick tock, time check", "Time flies, check the clock ⏰" },
             ["notice.ip.renewed"] = new[] { "IP address renewed", "Your IP address was renewed", "Fresh IP address, renewed", "New lease on life: IP renewed", "IP renewed. You are brand new 🔄" },
             ["notice.cancelled"] = new[] { "Cancelled", "That was cancelled", "Okay, cancelled", "Cancelled, as you wish", "Cancelled. Poof 💨" },
@@ -615,6 +617,7 @@ namespace MonitoringTools.Core
             ["offline.signin"] = new[] { "需要登入", "呢個網絡要你登入", "叩叩，呢個 Wi-Fi 要登入", "Wi-Fi 要睇你證件", "門衞話：先登入 🚪" },
             ["offline.router"] = new[] { "路由器冇回應", "路由器冇答", "路由器度冇人喺度", "路由器唔理我哋", "路由器唔睬我哋，好無禮 📡" },
             ["notice.editor"] = new[] { "用編輯器開啟", "用編輯器開啟：備註", "關於開啟編輯器嘅提示", "編輯器有嘢要講", "編輯器快訊 📰" },
+            ["notice.cleanmess"] = new[] { "執咗啲嘢未？", "咁，執咗啲嘢未？", "喂，執咗啲嘢未？", "啲嘢望住你㗎，執咗未？", "查房喇，執咗未？✨" },
             ["notice.timecheck"] = new[] { "時間提示", "簡單時間提示", "喂，睇下時間", "滴答滴答，睇時間", "時間飛咗，睇下鐘 ⏰" },
             ["notice.ip.renewed"] = new[] { "IP 地址已更新", "你嘅 IP 地址已更新", "新鮮 IP 地址更新咗", "IP 租約續期，重新做人", "IP 更新咗，成個人煥然一新 🔄" },
             ["notice.cancelled"] = new[] { "已取消", "已經取消咗", "好，取消咗", "照你意思取消咗", "取消，噗一聲冇咗 💨" },
