@@ -65,6 +65,16 @@ namespace MonitoringTools.UI
                     App.Current.Shutdown(0);
                     return;
                 }
+                if (Environment.GetEnvironmentVariable("MT_SHOTS_ONLY") == "health")   // quick loop for the Storage and health page and its warnings
+                {
+                    var hcc = new ControlCentreWindow { Width = 1180, Height = 820 };
+                    hcc.Show(); await Task.Delay(1200);
+                    await HealthScenes(hcc);
+                    hcc.Close();
+                    File.WriteAllText(Path.Combine(_dir, "index.json"), JsonSerializer.Serialize(Index, new JsonSerializerOptions { WriteIndented = true }));
+                    App.Current.Shutdown(0);
+                    return;
+                }
                 if (Environment.GetEnvironmentVariable("MT_SHOTS_ONLY") == "archivedisk")   // quick loop for the archive and virtual disk windows
                 {
                     await ArchiveDiskScenes();
@@ -201,6 +211,7 @@ namespace MonitoringTools.UI
                 await Wave6Scenes(cc);
                 await InstallCardSceneAsync(cc);
                 await VirtualDiskScenes(cc);
+                await HealthScenes(cc);
                 cc.Close();
 
                 var gate = new ConfirmWindow("Uninstall Monitoring Tools?", "This stops the background service, removes it from start-up and deletes the program.", "Uninstall", danger: true);

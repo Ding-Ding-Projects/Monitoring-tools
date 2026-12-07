@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Storage and health · live readings and warning limits</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Roboto';src:url('./fonts/roboto-latin-1404ca34.woff2') format('woff2');font-weight:100 900;font-style:normal}
+@font-face{font-family:'Roboto Mono';src:url('./fonts/roboto-mono-latin-b81cd551.woff2') format('woff2');font-weight:100 700;font-style:normal}
+body{margin:0;background:#0A0F0D}
+*{box-sizing:border-box}
+.root{color-scheme:dark;--primary:var(--accent);--on-primary:color-mix(in srgb,var(--accent) 16%,#000);--primary-container:color-mix(in srgb,var(--accent) 30%,#0F1512);--on-primary-container:color-mix(in srgb,var(--accent) 52%,#fff);--secondary-container:#354B41;--on-secondary-container:#CFE9DB;--tertiary-container:#244C5D;--on-tertiary-container:#C2E8FD;--ground:#0A0F0D;--surface:#0F1512;--low:#171D1A;--container:#1B211E;--high:#262B28;--highest:#303633;--on-surface:#DEE4DF;--on-variant:#BFC9C2;--outline:#89938C;--outline-variant:#404943;--amber:#FFB95F;--amber-wash:#3B2A12;--on-amber-wash:#FFDDB8;--danger:#FFB4AB;--danger-wash:#93000A;--on-danger-wash:#FFDAD6;--violet:#CFBCFF;--violet-wash:#2B2640;--shadow:0 18px 40px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35)}
+.root.light{color-scheme:light;--primary:color-mix(in srgb,var(--accent) 46%,#000);--on-primary:#FFFFFF;--primary-container:color-mix(in srgb,var(--accent) 40%,#fff);--on-primary-container:color-mix(in srgb,var(--accent) 20%,#000);--secondary-container:#CFE9DB;--on-secondary-container:#09201A;--tertiary-container:#C2E8FD;--on-tertiary-container:#001F2A;--ground:#E9EFEA;--surface:#F5FBF6;--low:#EFF5F0;--container:#E9EFEA;--high:#FFFFFF;--highest:#DEE4DF;--on-surface:#171D1A;--on-variant:#404943;--outline:#5F6862;--outline-variant:#BFC9C2;--amber:#855300;--amber-wash:#FFDDB8;--on-amber-wash:#2A1700;--danger:#BA1A1A;--danger-wash:#FFDAD6;--on-danger-wash:#410002;--violet:#5B4A8E;--violet-wash:#E8DEFF;--shadow:0 18px 40px rgba(23,29,26,.16),0 2px 6px rgba(23,29,26,.12)}
+.root{background:var(--surface);color:var(--on-surface);font-family:'Roboto','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased;width:max-content;min-width:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.i{flex:none;display:inline-block;vertical-align:middle;fill:currentColor}
+.mono{font-family:'Roboto Mono',Consolas,monospace}
+.board{padding:40px 48px 56px}
+.bh{display:flex;align-items:flex-start;gap:16px;margin-bottom:32px}
+.bh .no{width:40px;height:40px;border-radius:20px;background:var(--secondary-container);color:var(--on-secondary-container);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:16px;flex:none}
+.bh h1{margin:0;font-size:28px;line-height:36px;font-weight:400}
+.bh p{margin:4px 0 0;max-width:900px;color:var(--on-variant);font-size:14px;line-height:21px}
+.bh .sp{flex:1}
+.cell{display:flex;flex-direction:column;gap:14px;min-width:0}
+.cap{display:flex;gap:10px;align-items:flex-start}
+.cap .k{width:24px;height:24px;border-radius:12px;background:var(--secondary-container);color:var(--on-secondary-container);font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.cap b{display:block;font-weight:500;font-size:14px;line-height:20px}
+.cap span{display:block;color:var(--on-variant);font-size:12.5px;line-height:18px;margin-top:2px}
+.kbd{font-family:'Roboto Mono',monospace;font-size:11.5px;line-height:1;padding:3px 6px;border-radius:6px;border:1px solid var(--outline-variant);color:var(--on-variant);background:var(--low);white-space:nowrap}
+.muted{color:var(--on-variant)}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1;min-width:0}
+/* buttons */
+.btn{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;line-height:1;white-space:nowrap;background:var(--secondary-container);color:var(--on-secondary-container);transition:background-color .2s cubic-bezier(.2,0,0,1),box-shadow .2s,transform .35s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.btn:hover{background:color-mix(in srgb,var(--on-secondary-container) 10%,var(--secondary-container))}
+.btn:active{transform:scale(.96)}
+.btn.p{background:var(--primary);color:var(--on-primary);padding:0 22px 0 18px}
+.btn.p:hover{background:color-mix(in srgb,var(--on-primary) 10%,var(--primary));box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.btn.g{background:transparent;color:var(--primary);padding:0 14px}
+.btn.g:hover{background:color-mix(in srgb,var(--primary) 10%,transparent)}
+.btn.d{background:var(--danger-wash);color:var(--on-danger-wash)}
+.btn.o{background:transparent;border:1px solid var(--outline-variant);color:var(--primary)}
+.btn.o:hover{background:color-mix(in srgb,var(--primary) 8%,transparent)}
+.btn.sm{height:32px;padding:0 14px;font-size:13px}
+.btn[disabled]{opacity:.38;pointer-events:none}
+.btn:focus-visible,.chip:focus-visible,.ibtn:focus-visible,.drv:focus-visible,.key:focus-visible,.cb:focus-visible,.swb:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--primary)}
+.btn.focus{box-shadow:0 0 0 2px var(--high),0 0 0 4px var(--primary)}
+.ibtn{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:var(--on-variant);flex:none;transition:background-color .2s}
+.ibtn:hover{background:color-mix(in srgb,var(--on-variant) 12%,transparent)}
+.chip{height:32px;padding:0 12px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;line-height:1;border:1px solid var(--outline-variant);color:var(--on-variant);white-space:nowrap;transition:background-color .22s cubic-bezier(.2,0,0,1),color .22s,border-color .22s}
+.chip:hover{background:color-mix(in srgb,var(--on-variant) 8%,transparent)}
+.chip.on{background:var(--secondary-container);color:var(--on-secondary-container);border-color:transparent}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:500;line-height:1;background:var(--secondary-container);color:var(--on-secondary-container);white-space:nowrap}
+.pill.ok{background:var(--primary-container);color:var(--on-primary-container)}
+.pill.warn{background:var(--amber-wash);color:var(--amber)}
+.pill.bad{background:var(--danger-wash);color:var(--on-danger-wash)}
+.pill.vio{background:var(--violet-wash);color:var(--violet)}
+.pill.line{background:transparent;border:1px solid var(--outline-variant);color:var(--on-variant)}
+/* cards */
+.card{background:var(--container);border:1px solid var(--outline-variant);border-radius:24px;padding:20px 22px}
+.card .ch{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.card .ch .t{font-size:18px;line-height:24px;font-weight:500}
+.card .ch .s{font-size:12.5px;line-height:18px;color:var(--on-variant);margin-top:2px}
+.bar{height:8px;border-radius:4px;background:var(--highest);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--primary);transition:width .5s cubic-bezier(.2,0,0,1)}
+.banner{border-radius:16px;padding:12px 14px;display:flex;gap:12px;font-size:12.5px;line-height:18px;align-items:flex-start;color:var(--on-surface)}
+.banner.danger{background:var(--danger-wash);color:var(--on-danger-wash)}
+.banner.danger .i{color:var(--danger)}
+.root:not(.light) .banner.danger{background:color-mix(in srgb,var(--danger-wash) 55%,var(--high))}
+.root:not(.light) .banner.danger .i{color:var(--danger)}
+.banner.amber{background:var(--amber-wash);color:var(--on-amber-wash)}
+.banner.amber .i{color:var(--amber)}
+.banner.info{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.banner.ok{background:var(--primary-container);color:var(--on-primary-container)}
+.banner.vio{background:var(--violet-wash);color:var(--on-surface)}
+.banner.vio .i{color:var(--violet)}
+.sw{width:52px;height:32px;border-radius:16px;border:2px solid var(--outline);background:var(--highest);position:relative;flex:none;display:inline-block;transition:background-color .25s cubic-bezier(.2,0,0,1),border-color .25s}
+.sw::after{content:"";position:absolute;top:50%;left:6px;width:16px;height:16px;border-radius:8px;background:var(--outline);transform:translateY(-50%);transition:left .3s cubic-bezier(.34,1.56,.64,1),width .3s,height .3s,background-color .25s}
+.sw.on{background:var(--primary);border-color:var(--primary)}
+.sw.on::after{left:24px;width:22px;height:22px;border-radius:11px;background:var(--on-primary)}
+.swb{border-radius:18px;display:inline-flex}
+/* motion */
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes rise40{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes heat{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.95;transform:scale(1.08)}}
+@keyframes fillw{from{width:0}}
+@keyframes flow{from{background-position:0 0}to{background-position:40px 0}}
+@keyframes sweep{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes draw{from{stroke-dashoffset:var(--len,800)}to{stroke-dashoffset:0}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes breathe{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c,var(--primary)) 55%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes leaveloop{0%,8%{opacity:0;transform:translateY(16px)}18%,62%{opacity:1;transform:none}70%,100%{opacity:0;transform:translateY(10px) scale(.98)}}
+@keyframes leave{to{opacity:0;transform:translateY(10px) scale(.98)}}
+.rise{animation:rise .48s cubic-bezier(.34,1.36,.64,1) both}
+.rise40{animation:rise40 .38s cubic-bezier(.05,.7,.1,1) both}
+.fill{animation:fillw .9s cubic-bezier(.05,.7,.1,1) both}
+.flowbar{background-image:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--on-primary) 22%,transparent) 0 10px,transparent 10px 20px);background-size:40px 100%;animation:flow .9s linear infinite}
+.draw{stroke-dasharray:var(--len,800);animation:draw 1.4s cubic-bezier(.2,0,0,1) both}
+.shim{background:linear-gradient(90deg,var(--highest) 0,color-mix(in srgb,var(--on-surface) 14%,var(--highest)) 50%,var(--highest) 100%);background-size:400px 100%;animation:shimmer 1.2s linear infinite}
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.dlg{width:520px;border-radius:28px;background:var(--high);border:1px solid var(--outline-variant);box-shadow:var(--shadow);padding:20px 24px 18px;position:relative;overflow:hidden}
+.dlg .dh{display:flex;align-items:center;gap:14px;margin-bottom:14px;position:relative}
+.chip44{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.chip44.danger{background:var(--danger-wash);color:var(--danger)}
+.root:not(.light) .chip44.danger{color:#FFDAD6}
+.chip44.amber{background:var(--amber-wash);color:var(--amber)}
+.chip44.vio{background:var(--violet-wash);color:var(--violet)}
+.dlg .t22{font-size:22px;line-height:28px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlg .s12{font-size:12px;line-height:16px;color:var(--on-variant);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlg .val{font-size:40px;line-height:48px;font-weight:400;letter-spacing:-.5px;position:relative;font-variant-numeric:tabular-nums}
+.dlg .pbar{height:10px;border-radius:5px;background:var(--highest);overflow:hidden;margin-top:6px;position:relative}
+.dlg .pbar i{display:block;height:100%;border-radius:5px;transition:width .5s cubic-bezier(.2,0,0,1)}
+.dlg .pbar i.danger{background:var(--danger)}
+.dlg .pbar i.amber{background:var(--amber)}
+.dlg .lim{margin-top:8px;font-size:12.5px;line-height:18px;color:var(--on-variant)}
+.dlg .lab{margin:14px 0 6px;font-size:12px;color:var(--on-variant)}
+.dlg .pr{display:flex;align-items:baseline;gap:12px;padding:3px 0;font-size:12px}
+.dlg .pr .n{flex:1;min-width:0;font-family:'Roboto Mono',monospace;font-size:12.5px;color:var(--on-surface);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlg .pr .u{color:var(--on-variant);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dlg .abar{display:flex;align-items:center;gap:4px;margin-top:20px;flex-wrap:wrap}
+.dlg .abar .btn.g{color:var(--on-surface)}
+.dlg .abar .btn.p{margin-left:auto}
+.dlg .abar .btn.g .i{color:var(--on-variant)}
+.dlg .foot{margin-top:10px;font-size:11.5px;color:var(--on-variant);display:flex;gap:8px;align-items:center}
+.glow{position:absolute;left:-30px;top:40px;width:260px;height:160px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,#FF5A3C 55%,transparent),transparent);filter:blur(8px);animation:heat 2.4s ease-in-out infinite;pointer-events:none}
+.root.light .glow{background:radial-gradient(closest-side,rgba(255,90,60,.28),transparent)}
+.dlg.ghost{animation:none;opacity:.42;filter:saturate(.35);pointer-events:none}
+
+.pgh .eb{font-size:12px;font-weight:500;letter-spacing:.4px;color:var(--primary)}
+.pgh .tt{font-size:30px;line-height:38px;font-weight:400;margin-top:4px}
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.gt{background:var(--low);border:1px solid var(--outline-variant);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.gt .top{display:flex;align-items:center;gap:16px}
+.gt .big{font-size:32px;line-height:38px;font-variant-numeric:tabular-nums}
+.gt .lb{font-size:13px;font-weight:500}
+.gt .sb{font-size:12px;line-height:17px;color:var(--on-variant)}
+.ring circle.v{transition:stroke-dashoffset .9s cubic-bezier(.05,.7,.1,1)}
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.wb{background:var(--low);border:1px solid var(--outline-variant);border-radius:20px;padding:14px 16px}
+.wb .hd{display:flex;align-items:flex-start;gap:12px}
+.wb .hd .t{font-size:14px;font-weight:500}
+.wb .hd .s{font-size:12px;line-height:17px;color:var(--on-variant);margin-top:2px}
+.lim{font-size:12px;color:var(--on-variant);margin:12px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.drv{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;border-radius:16px;border:1px solid transparent;transition:background-color .2s cubic-bezier(.2,0,0,1),border-color .2s}
+.drv:hover{background:color-mix(in srgb,var(--on-surface) 5%,transparent)}
+.drv.sel{background:color-mix(in srgb,var(--primary) 10%,var(--container));border-color:color-mix(in srgb,var(--primary) 45%,transparent)}
+.drv .lt{width:44px;height:44px;border-radius:12px;background:var(--highest);display:flex;align-items:center;justify-content:center;color:var(--on-variant)}
+.drv.sel .lt{background:var(--primary-container);color:var(--on-primary-container)}
+.drv .nm{font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.drv .fm{font-size:12px;color:var(--on-variant);font-weight:400}
+.drv .bar{margin-top:8px;height:6px}
+.drv .bar i.danger{background:var(--danger)}
+.drv .fr{font-size:12px;color:var(--on-variant);margin-top:5px;font-variant-numeric:tabular-nums}
+.tg{display:grid;grid-template-columns:28px 1fr 96px;gap:12px;align-items:start;padding:11px 4px;border-top:1px solid var(--outline-variant)}
+.cb{width:20px;height:20px;border-radius:5px;border:2px solid var(--outline);display:flex;align-items:center;justify-content:center;margin-top:1px;transition:background-color .18s,border-color .18s;color:var(--on-primary)}
+.cb.on{background:var(--primary);border-color:var(--primary)}
+.cb[disabled]{opacity:.38}
+.tg .t{font-size:13.5px;font-weight:500;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tg .d{font-size:12px;line-height:17px;color:var(--on-variant);margin-top:2px}
+.tg .z{text-align:right;font-size:13px;font-variant-numeric:tabular-nums;padding-top:1px}
+.tag{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px;background:var(--amber-wash);color:var(--amber);white-space:nowrap}
+.prog{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--on-variant);margin:10px 0}
+.pbar2{height:8px;border-radius:4px;background:var(--highest);overflow:hidden;flex:1}
+.pbar2 i{display:block;height:100%;background:var(--primary);border-radius:4px;transition:width .5s cubic-bezier(.2,0,0,1)}
+.sweepwrap{position:relative;overflow:hidden}
+.sweepwrap::after{content:"";position:absolute;inset:0;width:30%;background:linear-gradient(90deg,transparent,color-mix(in srgb,#fff 28%,transparent),transparent);transform:translateX(-120%);animation:sweep .9s cubic-bezier(.2,0,0,1) .25s 1 both;pointer-events:none}
+.fo{display:grid;grid-template-columns:1fr 92px 40px;gap:12px;align-items:center;padding:8px 4px;border-top:1px solid var(--outline-variant)}
+.fo .p{font-family:'Roboto Mono',monospace;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fo .bar{height:6px;margin-top:6px}
+.fo .z{text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.key{height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--outline-variant);display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:500;transition:background-color .22s,border-color .22s,color .22s}
+.key .i{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.key.on{background:var(--danger-wash);color:var(--on-danger-wash);border-color:transparent}
+.key.on .i{transform:rotate(90deg)}
+.slide{position:relative;height:52px;border-radius:26px;background:var(--highest);overflow:hidden;width:100%;display:block;text-align:left}
+.slide .f{position:absolute;left:0;top:0;bottom:0;border-radius:26px;background:color-mix(in srgb,var(--danger) 35%,var(--highest));transition:width .6s cubic-bezier(.2,0,0,1)}
+.slide .th{position:absolute;top:4px;width:44px;height:44px;border-radius:22px;background:var(--outline);display:flex;align-items:center;justify-content:center;color:var(--surface);transition:left .6s cubic-bezier(.2,0,0,1),background-color .2s}
+.slide.on .th{background:var(--danger)}
+.slide .lbl{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--on-variant)}
+.slide[disabled]{opacity:.5;cursor:not-allowed}
+</style>
+</helmet>
+<div class="root {{themeClass}} {{motionCls}}" style="--accent:{{accent}}">
+<div class="board" id="board">
+<header class="bh"><span class="no" aria-hidden="true">5</span><div><h1>Live readings and warning limits</h1><p>The top of the Storage and health page in the Control centre: three live gauges with six-minute lines, then the four warnings with their limits as chips, the warning time, Preview buttons and the snoozed list.</p></div><span class="sp"></span></header>
+<div class="pgh rise" style="margin-bottom:20px"><div class="eb">Storage and health</div><div class="tt">Keep the computer cool and the drives roomy</div></div>
+<div style="display:flex;flex-direction:column;gap:20px;width:1344px">
+<section class="card rise" style="animation-delay:60ms"><div class="ch"><span class="muted" style="margin-top:2px"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-monitor_heart"/></svg></span><div><div class="t">Live readings</div><div class="s">Read every five seconds from Windows. The small lines show the last six minutes.</div></div></div>
+  <div class="gauges">
+    <div class="gt rise" style="animation-delay:120ms"><div class="top"><svg class="ring" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="var(--highest)" stroke-width="8"/><circle class="v" cx="36" cy="36" r="30" fill="none" stroke="var(--primary)" stroke-width="8" stroke-linecap="round" stroke-dasharray="188.5" style="stroke-dashoffset:{{g0off}};transform:rotate(-90deg);transform-origin:36px 36px"/></svg><div style="min-width:0"><div class="row muted" style="gap:6px"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-speed"/></svg><span class="lb" style="color:var(--on-surface)">Processor</span></div><div class="big">{{cpu}}%</div></div></div><div class="sb">32 logical processors · warns at {{limCpu}}%</div><svg width="100%" height="44" viewBox="0 0 386 44" preserveAspectRatio="none" aria-hidden="true" style="display:block"><polygon points="0,44 0.0,9.8 5.4,13.1 10.9,19.0 16.3,17.8 21.7,14.3 27.2,16.3 32.6,17.4 38.1,12.1 43.5,9.9 48.9,15.3 54.4,18.7 59.8,18.5 65.2,24.2 70.7,33.5 76.1,35.9 81.5,34.4 87.0,37.4 92.4,39.0 97.9,32.7 103.3,27.0 108.7,28.0 114.2,27.1 119.6,21.9 125.0,22.1 130.5,27.3 135.9,27.0 141.4,22.7 146.8,23.4 152.2,24.1 157.7,17.0 163.1,9.8 168.5,9.7 174.0,8.9 179.4,4.0 184.8,4.7 190.3,12.3 195.7,16.3 201.2,16.5 206.6,21.9 212.0,28.5 217.5,27.1 222.9,23.6 228.3,26.1 233.8,27.6 239.2,23.5 244.6,23.1 250.1,29.7 255.5,33.0 261.0,31.7 266.4,34.9 271.8,40.0 277.3,37.0 282.7,30.3 288.1,28.7 293.6,26.4 299.0,17.7 304.5,11.8 309.9,13.7 315.3,14.1 320.8,10.6 326.2,12.5 331.6,18.6 337.1,18.4 342.5,14.3 347.9,15.6 353.4,17.2 358.8,12.2 364.3,8.6 369.7,13.0 375.1,16.9 380.6,16.4 386.0,21.0 386,44" fill="color-mix(in srgb, var(--primary) 12%, transparent)" style="animation:fadein .8s .6s both"/><polyline class="draw" style="--len:474" points="0.0,9.8 5.4,13.1 10.9,19.0 16.3,17.8 21.7,14.3 27.2,16.3 32.6,17.4 38.1,12.1 43.5,9.9 48.9,15.3 54.4,18.7 59.8,18.5 65.2,24.2 70.7,33.5 76.1,35.9 81.5,34.4 87.0,37.4 92.4,39.0 97.9,32.7 103.3,27.0 108.7,28.0 114.2,27.1 119.6,21.9 125.0,22.1 130.5,27.3 135.9,27.0 141.4,22.7 146.8,23.4 152.2,24.1 157.7,17.0 163.1,9.8 168.5,9.7 174.0,8.9 179.4,4.0 184.8,4.7 190.3,12.3 195.7,16.3 201.2,16.5 206.6,21.9 212.0,28.5 217.5,27.1 222.9,23.6 228.3,26.1 233.8,27.6 239.2,23.5 244.6,23.1 250.1,29.7 255.5,33.0 261.0,31.7 266.4,34.9 271.8,40.0 277.3,37.0 282.7,30.3 288.1,28.7 293.6,26.4 299.0,17.7 304.5,11.8 309.9,13.7 315.3,14.1 320.8,10.6 326.2,12.5 331.6,18.6 337.1,18.4 342.5,14.3 347.9,15.6 353.4,17.2 358.8,12.2 364.3,8.6 369.7,13.0 375.1,16.9 380.6,16.4 386.0,21.0" fill="none" stroke="var(--primary)" stroke-width="1.8"/></svg><div class="row" style="justify-content:space-between;font-size:11px;color:var(--on-variant)"><span>6 min ago</span><span>now</span></div></div>
+    <div class="gt rise" style="animation-delay:190ms"><div class="top"><svg class="ring" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="var(--highest)" stroke-width="8"/><circle class="v" cx="36" cy="36" r="30" fill="none" stroke="var(--primary)" stroke-width="8" stroke-linecap="round" stroke-dasharray="188.5" style="stroke-dashoffset:{{g1off}};transform:rotate(-90deg);transform-origin:36px 36px"/></svg><div style="min-width:0"><div class="row muted" style="gap:6px"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-memory"/></svg><span class="lb" style="color:var(--on-surface)">Memory</span></div><div class="big">{{ram}}%</div></div></div><div class="sb">11.5 GB free of 31.9 GB · warns at {{limRam}}%</div><svg width="100%" height="44" viewBox="0 0 386 44" preserveAspectRatio="none" aria-hidden="true" style="display:block"><polygon points="0,44 0.0,17.5 5.4,26.1 10.9,27.9 16.3,29.4 21.7,35.7 27.2,37.5 32.6,32.0 38.1,29.3 43.5,31.2 48.9,28.5 54.4,23.3 59.8,25.4 65.2,30.2 70.7,28.6 76.1,26.4 81.5,29.5 87.0,29.5 92.4,21.8 97.9,16.1 103.3,15.5 108.7,11.2 114.2,4.0 119.6,4.4 125.0,9.6 130.5,10.2 135.9,10.5 141.4,17.4 146.8,23.0 152.2,20.9 157.7,19.7 163.1,23.5 168.5,23.2 174.0,18.4 179.4,19.7 184.8,25.9 190.3,27.5 195.7,27.6 201.2,34.0 206.6,40.0 212.0,37.6 217.5,34.4 222.9,35.6 228.3,32.5 233.8,23.3 239.2,18.7 244.6,19.7 250.1,16.8 255.5,12.3 261.0,15.2 266.4,20.0 271.8,17.8 277.3,15.0 282.7,17.5 288.1,17.1 293.6,10.2 299.0,7.1 304.5,10.3 309.9,10.4 315.3,8.6 320.8,14.2 326.2,23.3 331.6,26.0 337.1,27.2 342.5,33.5 347.9,37.0 353.4,32.4 358.8,29.1 364.3,31.2 369.7,29.5 375.1,24.1 380.6,25.2 386.0,30.4 386,44" fill="color-mix(in srgb, var(--primary) 12%, transparent)" style="animation:fadein .8s .6s both"/><polyline class="draw" style="--len:478" points="0.0,17.5 5.4,26.1 10.9,27.9 16.3,29.4 21.7,35.7 27.2,37.5 32.6,32.0 38.1,29.3 43.5,31.2 48.9,28.5 54.4,23.3 59.8,25.4 65.2,30.2 70.7,28.6 76.1,26.4 81.5,29.5 87.0,29.5 92.4,21.8 97.9,16.1 103.3,15.5 108.7,11.2 114.2,4.0 119.6,4.4 125.0,9.6 130.5,10.2 135.9,10.5 141.4,17.4 146.8,23.0 152.2,20.9 157.7,19.7 163.1,23.5 168.5,23.2 174.0,18.4 179.4,19.7 184.8,25.9 190.3,27.5 195.7,27.6 201.2,34.0 206.6,40.0 212.0,37.6 217.5,34.4 222.9,35.6 228.3,32.5 233.8,23.3 239.2,18.7 244.6,19.7 250.1,16.8 255.5,12.3 261.0,15.2 266.4,20.0 271.8,17.8 277.3,15.0 282.7,17.5 288.1,17.1 293.6,10.2 299.0,7.1 304.5,10.3 309.9,10.4 315.3,8.6 320.8,14.2 326.2,23.3 331.6,26.0 337.1,27.2 342.5,33.5 347.9,37.0 353.4,32.4 358.8,29.1 364.3,31.2 369.7,29.5 375.1,24.1 380.6,25.2 386.0,30.4" fill="none" stroke="var(--primary)" stroke-width="1.8"/></svg><div class="row" style="justify-content:space-between;font-size:11px;color:var(--on-variant)"><span>6 min ago</span><span>now</span></div></div>
+    <sc-if value="{{tempOk}}"><div class="gt rise" style="animation-delay:260ms"><div class="top"><svg class="ring" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="var(--highest)" stroke-width="8"/><circle class="v" cx="36" cy="36" r="30" fill="none" stroke="var(--primary)" stroke-width="8" stroke-linecap="round" stroke-dasharray="188.5" style="stroke-dashoffset:{{g2off}};transform:rotate(-90deg);transform-origin:36px 36px"/></svg><div style="min-width:0"><div class="row muted" style="gap:6px"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-thermostat"/></svg><span class="lb" style="color:var(--on-surface)">Temperature</span></div><div class="big">{{temp}} °C</div></div></div><div class="sb">Hottest sensor: ACPI thermal zone · warns at {{limHot}} °C</div><svg width="100%" height="44" viewBox="0 0 386 44" preserveAspectRatio="none" aria-hidden="true" style="display:block"><polygon points="0,44 0.0,31.3 5.4,29.2 10.9,29.7 16.3,34.9 21.7,34.4 27.2,27.6 32.6,24.5 38.1,23.5 43.5,16.4 48.9,8.3 54.4,8.4 59.8,10.4 65.2,7.7 70.7,8.1 76.1,15.2 81.5,18.9 87.0,16.4 92.4,17.4 97.9,21.4 103.3,19.0 108.7,14.2 114.2,16.5 119.6,21.2 125.0,20.7 130.5,22.3 135.9,30.8 141.4,36.6 146.8,35.4 152.2,36.4 157.7,40.0 163.1,36.6 168.5,28.6 174.0,26.2 179.4,26.1 184.8,20.7 190.3,16.5 195.7,20.0 201.2,22.9 206.6,19.6 212.0,18.6 217.5,21.9 222.9,19.4 228.3,11.9 233.8,9.6 239.2,10.7 244.6,7.0 250.1,4.0 255.5,9.6 261.0,16.3 266.4,17.4 271.8,20.8 277.3,29.1 282.7,32.2 288.1,28.7 293.6,28.8 299.0,31.6 304.5,28.5 309.9,23.8 315.3,26.7 320.8,31.2 326.2,29.8 331.6,29.7 337.1,35.1 342.5,36.3 347.9,30.1 353.4,26.4 358.8,25.9 364.3,19.6 369.7,10.7 375.1,9.3 380.6,11.2 386.0,8.5 386,44" fill="color-mix(in srgb, var(--primary) 12%, transparent)" style="animation:fadein .8s .6s both"/><polyline class="draw" style="--len:476" points="0.0,31.3 5.4,29.2 10.9,29.7 16.3,34.9 21.7,34.4 27.2,27.6 32.6,24.5 38.1,23.5 43.5,16.4 48.9,8.3 54.4,8.4 59.8,10.4 65.2,7.7 70.7,8.1 76.1,15.2 81.5,18.9 87.0,16.4 92.4,17.4 97.9,21.4 103.3,19.0 108.7,14.2 114.2,16.5 119.6,21.2 125.0,20.7 130.5,22.3 135.9,30.8 141.4,36.6 146.8,35.4 152.2,36.4 157.7,40.0 163.1,36.6 168.5,28.6 174.0,26.2 179.4,26.1 184.8,20.7 190.3,16.5 195.7,20.0 201.2,22.9 206.6,19.6 212.0,18.6 217.5,21.9 222.9,19.4 228.3,11.9 233.8,9.6 239.2,10.7 244.6,7.0 250.1,4.0 255.5,9.6 261.0,16.3 266.4,17.4 271.8,20.8 277.3,29.1 282.7,32.2 288.1,28.7 293.6,28.8 299.0,31.6 304.5,28.5 309.9,23.8 315.3,26.7 320.8,31.2 326.2,29.8 331.6,29.7 337.1,35.1 342.5,36.3 347.9,30.1 353.4,26.4 358.8,25.9 364.3,19.6 369.7,10.7 375.1,9.3 380.6,11.2 386.0,8.5" fill="none" stroke="var(--primary)" stroke-width="1.8"/></svg><div class="row" style="justify-content:space-between;font-size:11px;color:var(--on-variant)"><span>6 min ago</span><span>now</span></div></div></sc-if>
+    <sc-if value="{{tempNo}}"><div class="gt rise" style="animation-delay:260ms"><div class="top"><span class="chip44" style="width:72px;height:72px;border-radius:36px;background:var(--highest);color:var(--on-variant)"><svg class="i " width="30" height="30" aria-hidden="true"><use href="#i-thermostat"/></svg></span><div><div class="row muted" style="gap:6px"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-thermostat"/></svg><span class="lb" style="color:var(--on-surface)">Temperature</span></div><div class="big" style="font-size:20px;line-height:30px">Not reported by this computer</div></div></div><div class="sb">Windows shares no temperature sensor here, so there is nothing to chart and the hot warning cannot open. The other three warnings work as usual.</div></div></sc-if>
+  </div></section>
+<section class="card rise" style="animation-delay:160ms"><div class="ch"><span class="muted" style="margin-top:2px"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-warning"/></svg></span><div style="flex:1"><div class="t">Warnings</div><div class="s">A warning opens only after a reading stays over its limit for the time below, and never while you snooze it.</div></div></div>
+  <div class="row" style="padding:12px 16px;border-radius:16px;background:var(--low);margin-bottom:14px;gap:14px"><div style="flex:1"><div style="font-weight:500">Health warnings</div><div class="muted" style="font-size:12px">Turns all four warnings on or off. On by default.</div></div><button class="swb" role="switch" aria-checked="{{master}}" aria-label="Health warnings" onClick="{{flip('master')}}"><span class="sw {{master?'on':''}}"></span></button></div>
+  <div class="wgrid" style="opacity:{{master?1:.45}};transition:opacity .25s">
+    <div class="wb rise" style="animation-delay:440ms"><div class="hd"><span class="chip44 danger" style="width:36px;height:36px;border-radius:10px"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-memory"/></svg></span><div style="flex:1;min-width:0"><div class="t">Processor too hot</div><div class="s">Opens when the hottest sensor stays above the limit. On by default.</div></div><button class="swb" role="switch" aria-checked="{{on1}}" aria-label="Processor too hot" onClick="{{flip('on1')}}"><span class="sw {{on1?'on':''}}"></span></button></div><div class="lim">Too hot at</div><div class="row" style="align-items:center"><div class="chips" role="radiogroup" aria-label="Too hot at"><button class="chip {{limHot==80?'on':''}}" role="radio" aria-checked="{{limHot==80}}" onClick="{{pick('limHot',80)}}">{{limHot==80?'✓ ':''}}80 °C</button><button class="chip {{limHot==85?'on':''}}" role="radio" aria-checked="{{limHot==85}}" onClick="{{pick('limHot',85)}}">{{limHot==85?'✓ ':''}}85 °C</button><button class="chip {{limHot==90?'on':''}}" role="radio" aria-checked="{{limHot==90}}" onClick="{{pick('limHot',90)}}">{{limHot==90?'✓ ':''}}90 °C</button><button class="chip {{limHot==95?'on':''}}" role="radio" aria-checked="{{limHot==95}}" onClick="{{pick('limHot',95)}}">{{limHot==95?'✓ ':''}}95 °C</button></div><span class="sp"></span><button class="btn o sm" title="Opens the warning with a sample reading"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-visibility"/></svg>Preview</button></div></div>
+    <div class="wb rise" style="animation-delay:500ms"><div class="hd"><span class="chip44 amber" style="width:36px;height:36px;border-radius:10px"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-bolt"/></svg></span><div style="flex:1;min-width:0"><div class="t">Processor overloaded</div><div class="s">Opens when the processor stays busier than the limit for the time below. On by default.</div></div><button class="swb" role="switch" aria-checked="{{on2}}" aria-label="Processor overloaded" onClick="{{flip('on2')}}"><span class="sw {{on2?'on':''}}"></span></button></div><div class="lim">Overloaded at</div><div class="row" style="align-items:center"><div class="chips" role="radiogroup" aria-label="Overloaded at"><button class="chip {{limCpu==80?'on':''}}" role="radio" aria-checked="{{limCpu==80}}" onClick="{{pick('limCpu',80)}}">{{limCpu==80?'✓ ':''}}80%</button><button class="chip {{limCpu==90?'on':''}}" role="radio" aria-checked="{{limCpu==90}}" onClick="{{pick('limCpu',90)}}">{{limCpu==90?'✓ ':''}}90%</button><button class="chip {{limCpu==95?'on':''}}" role="radio" aria-checked="{{limCpu==95}}" onClick="{{pick('limCpu',95)}}">{{limCpu==95?'✓ ':''}}95%</button></div><span class="sp"></span><button class="btn o sm" title="Opens the warning with a sample reading"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-visibility"/></svg>Preview</button></div></div>
+    <div class="wb rise" style="animation-delay:560ms"><div class="hd"><span class="chip44 amber" style="width:36px;height:36px;border-radius:10px"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-monitor"/></svg></span><div style="flex:1;min-width:0"><div class="t">Memory overloaded</div><div class="s">Opens when memory in use stays above the limit for the time below. On by default.</div></div><button class="swb" role="switch" aria-checked="{{on3}}" aria-label="Memory overloaded" onClick="{{flip('on3')}}"><span class="sw {{on3?'on':''}}"></span></button></div><div class="lim">Memory full at</div><div class="row" style="align-items:center"><div class="chips" role="radiogroup" aria-label="Memory full at"><button class="chip {{limRam==80?'on':''}}" role="radio" aria-checked="{{limRam==80}}" onClick="{{pick('limRam',80)}}">{{limRam==80?'✓ ':''}}80%</button><button class="chip {{limRam==85?'on':''}}" role="radio" aria-checked="{{limRam==85}}" onClick="{{pick('limRam',85)}}">{{limRam==85?'✓ ':''}}85%</button><button class="chip {{limRam==90?'on':''}}" role="radio" aria-checked="{{limRam==90}}" onClick="{{pick('limRam',90)}}">{{limRam==90?'✓ ':''}}90%</button><button class="chip {{limRam==95?'on':''}}" role="radio" aria-checked="{{limRam==95}}" onClick="{{pick('limRam',95)}}">{{limRam==95?'✓ ':''}}95%</button></div><span class="sp"></span><button class="btn o sm" title="Opens the warning with a sample reading"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-visibility"/></svg>Preview</button></div></div>
+    <div class="wb rise" style="animation-delay:620ms"><div class="hd"><span class="chip44 danger" style="width:36px;height:36px;border-radius:10px"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-storage"/></svg></span><div style="flex:1;min-width:0"><div class="t">Low disk space</div><div class="s">Opens when a drive has less free than both limits below. On by default.</div></div><button class="swb" role="switch" aria-checked="{{on4}}" aria-label="Low disk space" onClick="{{flip('on4')}}"><span class="sw {{on4?'on':''}}"></span></button></div><div class="lim">Low under this share free</div><div class="row" style="align-items:center"><div class="chips" role="radiogroup" aria-label="Low under this share free"><button class="chip {{limShare==5?'on':''}}" role="radio" aria-checked="{{limShare==5}}" onClick="{{pick('limShare',5)}}">{{limShare==5?'✓ ':''}}5%</button><button class="chip {{limShare==10?'on':''}}" role="radio" aria-checked="{{limShare==10}}" onClick="{{pick('limShare',10)}}">{{limShare==10?'✓ ':''}}10%</button><button class="chip {{limShare==15?'on':''}}" role="radio" aria-checked="{{limShare==15}}" onClick="{{pick('limShare',15)}}">{{limShare==15?'✓ ':''}}15%</button><button class="chip {{limShare==20?'on':''}}" role="radio" aria-checked="{{limShare==20}}" onClick="{{pick('limShare',20)}}">{{limShare==20?'✓ ':''}}20%</button></div><span class="sp"></span></div><div class="lim">and under this much free</div><div class="row" style="align-items:center"><div class="chips" role="radiogroup" aria-label="and under this much free"><button class="chip {{limGb==5?'on':''}}" role="radio" aria-checked="{{limGb==5}}" onClick="{{pick('limGb',5)}}">{{limGb==5?'✓ ':''}}5 GB</button><button class="chip {{limGb==10?'on':''}}" role="radio" aria-checked="{{limGb==10}}" onClick="{{pick('limGb',10)}}">{{limGb==10?'✓ ':''}}10 GB</button><button class="chip {{limGb==20?'on':''}}" role="radio" aria-checked="{{limGb==20}}" onClick="{{pick('limGb',20)}}">{{limGb==20?'✓ ':''}}20 GB</button><button class="chip {{limGb==50?'on':''}}" role="radio" aria-checked="{{limGb==50}}" onClick="{{pick('limGb',50)}}">{{limGb==50?'✓ ':''}}50 GB</button></div><span class="sp"></span><button class="btn o sm" title="Opens the warning with a sample reading"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-visibility"/></svg>Preview</button></div></div>
+  </div>
+  <div style="display:flex;gap:24px;align-items:flex-end;margin-top:16px;flex-wrap:wrap">
+    <div><div class="lim" style="margin-top:0">How long before it warns</div><div class="chips" role="radiogroup" aria-label="How long before it warns"><button class="chip {{sustain==30?'on':''}}" role="radio" aria-checked="{{sustain==30}}" onClick="{{pick('sustain',30)}}">{{sustain==30?'✓ ':''}}30 s</button><button class="chip {{sustain==60?'on':''}}" role="radio" aria-checked="{{sustain==60}}" onClick="{{pick('sustain',60)}}">{{sustain==60?'✓ ':''}}60 s</button><button class="chip {{sustain==120?'on':''}}" role="radio" aria-checked="{{sustain==120}}" onClick="{{pick('sustain',120)}}">{{sustain==120?'✓ ':''}}120 s</button></div></div>
+    <div class="sp"></div>
+    <sc-if value="{{snoozed}}"><div class="row rise" style="gap:8px;flex-wrap:wrap"><span class="muted" style="font-size:12px">Snoozed:</span><span class="pill warn"><svg class="i " width="14" height="14" aria-hidden="true"><use href="#i-schedule"/></svg>Processor too hot until 15:20</span><span class="pill warn"><svg class="i " width="14" height="14" aria-hidden="true"><use href="#i-schedule"/></svg>Low disk space on D: until 16:05</span><button class="btn g sm" onClick="{{clear}}">Clear snoozes</button></div></sc-if>
+    <sc-if value="{{noSnooze}}"><span class="muted rise" style="font-size:12px">Nothing is snoozed.</span></sc-if>
+  </div>
+</section></div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-monitor_heart" viewBox="0 0 24 24" fill="currentColor"><path d="M15.11 12.45 14 10.24l-3.11 6.21c-.16.34-.51.55-.89.55s-.73-.21-.89-.55L7.38 13H2v5c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-5h-6c-.38 0-.73-.21-.89-.55z"/><path d="M20 4H4c-1.1 0-2 .9-2 2v5h6c.38 0 .73.21.89.55L10 13.76l3.11-6.21c.34-.68 1.45-.68 1.79 0L16.62 11H22V6c0-1.1-.9-2-2-2z"/></symbol><symbol id="i-speed" viewBox="0 0 24 24" fill="currentColor"><path d="M19.46 10a1 1 0 0 0-.07 1 7.55 7.55 0 0 1 .52 1.81 8 8 0 0 1-.69 4.73 1 1 0 0 1-.89.53H5.68a1 1 0 0 1-.89-.54A8 8 0 0 1 13 6.06a7.69 7.69 0 0 1 2.11.56 1 1 0 0 0 1-.07 1 1 0 0 0-.17-1.76A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0 .55-8.89 1 1 0 0 0-1.75-.11z"/><path d="M10.59 12.59a2 2 0 0 0 2.83 2.83l5.66-8.49z"/></symbol><symbol id="i-memory" viewBox="0 0 24 24" fill="currentColor"><path d="M14 9h-4c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-4c0-.55-.45-1-1-1zm-1 4h-2v-2h2v2zm8-3c0-.55-.45-1-1-1h-1V7c0-1.1-.9-2-2-2h-2V4c0-.55-.45-1-1-1s-1 .45-1 1v1h-2V4c0-.55-.45-1-1-1s-1 .45-1 1v1H7c-1.1 0-2 .9-2 2v2H4c-.55 0-1 .45-1 1s.45 1 1 1h1v2H4c-.55 0-1 .45-1 1s.45 1 1 1h1v2c0 1.1.9 2 2 2h2v1c0 .55.45 1 1 1s1-.45 1-1v-1h2v1c0 .55.45 1 1 1s1-.45 1-1v-1h2c1.1 0 2-.9 2-2v-2h1c.55 0 1-.45 1-1s-.45-1-1-1h-1v-2h1c.55 0 1-.45 1-1zm-5 7H8c-.55 0-1-.45-1-1V8c0-.55.45-1 1-1h8c.55 0 1 .45 1 1v8c0 .55-.45 1-1 1z"/></symbol><symbol id="i-thermostat" viewBox="0 0 24 24" fill="currentColor"><path d="M15 13V5c0-1.66-1.34-3-3-3S9 3.34 9 5v8c-1.21.91-2 2.37-2 4 0 2.76 2.24 5 5 5s5-2.24 5-5c0-1.63-.79-3.09-2-4zm-2-2h-2V5c0-.55.45-1 1-1s1 .45 1 1h-.5c-.28 0-.5.22-.5.5s.22.5.5.5h.5v2h-.5c-.28 0-.5.22-.5.5s.22.5.5.5h.5v2z"/></symbol><symbol id="i-warning" viewBox="0 0 24 24" fill="currentColor"><path d="M4.47 21h15.06c1.54 0 2.5-1.67 1.73-3L13.73 4.99c-.77-1.33-2.69-1.33-3.46 0L2.74 18c-.77 1.33.19 3 1.73 3zM12 14c-.55 0-1-.45-1-1v-2c0-.55.45-1 1-1s1 .45 1 1v2c0 .55-.45 1-1 1zm1 4h-2v-2h2v2z"/></symbol><symbol id="i-visibility" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4C7 4 2.73 7.11 1 11.5 2.73 15.89 7 19 12 19s9.27-3.11 11-7.5C21.27 7.11 17 4 12 4zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24" fill="currentColor"><path d="M10.67 21c-.35 0-.62-.31-.57-.66L11 14H7.5c-.88 0-.33-.75-.31-.78 1.26-2.23 3.15-5.53 5.65-9.93a.577.577 0 0 1 1.07.37l-.9 6.34h3.51c.4 0 .62.19.4.66-3.29 5.74-5.2 9.09-5.75 10.05-.1.18-.29.29-.5.29z"/></symbol><symbol id="i-monitor" viewBox="0 0 24 24" fill="currentColor"><path d="M20 3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h3c-.55.55-1 .87-1 1.59 0 .78.63 1.41 1.41 1.41h9.17c.78 0 1.41-.63 1.41-1.41 0-.72-.44-1.03-1-1.59h3c1.1 0 2-.9 2-2V5C22 3.9 21.1 3 20 3zm0 13H4V5h16v11z"/></symbol><symbol id="i-storage" viewBox="0 0 24 24" fill="currentColor"><path d="M4 20h16c1.1 0 2-.9 2-2s-.9-2-2-2H4c-1.1 0-2 .9-2 2s.9 2 2 2zm0-3h2v2H4v-2zM2 6c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2s-.9-2-2-2H4c-1.1 0-2 .9-2 2zm4 1H4V5h2v2zm-2 7h16c1.1 0 2-.9 2-2s-.9-2-2-2H4c-1.1 0-2 .9-2 2s.9 2 2 2zm0-3h2v2H4v-2z"/></symbol><symbol id="i-schedule" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm-.22-13h-.06c-.4 0-.72.32-.72.72v4.72c0 .35.18.68.49.86l4.15 2.49c.34.2.78.1.98-.24a.71.71 0 0 0-.25-.99l-3.87-2.3V7.72c0-.4-.32-.72-.72-.72z"/></symbol></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6FDBB4","options":["#6FDBB4","#8AB4FF","#FFB870","#CFBCFF"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark","section":"Look"},"sensor":{"editor":"enum","options":["reported","not-reported"],"default":"reported","section":"State"},"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { master: true, on1: true, on2: true, on3: true, on4: true, limHot: 90, limCpu: 90, limRam: 90, limShare: 10, limGb: 20, sustain: 60, snoozed: true, tick: 0, grown: false };
+    this.t0 = setTimeout(() => this.setState({ grown: true }), 250);
+    this.t = setInterval(() => { if (this.props.motion !== false) this.setState({ tick: this.state.tick + 1 }); }, 1800); }
+  componentWillUnmount() { clearInterval(this.t); clearTimeout(this.t0); }
+  renderVals() {
+    const p = this.props, s = this.state, j = [0, 2, -1, 1, -2, 1][s.tick % 6];
+    const cpu = 37 + j, ram = 64, temp = 58 + (j > 0 ? 1 : 0);
+    const off = v => (188.5 * (1 - (s.grown ? v : 0) / 100)).toFixed(1);
+    return { accent: p.accent || '#6FDBB4', motionCls: p.motion === false ? 'still' : '', themeClass: p.theme === 'light' ? 'light' : '',
+      ...s, cpu, ram, temp, g0off: off(cpu), g1off: off(ram), g2off: off(temp / 110 * 100),
+      tempOk: p.sensor !== 'not-reported', tempNo: p.sensor === 'not-reported', noSnooze: !s.snoozed,
+      flip: k => () => this.setState({ [k]: !this.state[k] }),
+      pick: (k, v) => () => this.setState({ [k]: v }),
+      clear: () => this.setState({ snoozed: false }) };
+  }
+}
+</script>
+</body>
+</html>

@@ -19,6 +19,8 @@ namespace MonitoringTools
         public static ClipboardWatcher Clip { get; private set; }
         public static NetworkMonitor Net { get; private set; }
         public static PublicIpMonitor PublicIp { get; private set; }
+        /// <summary>Processor, memory, temperature and drive readings, and the four health warnings.</summary>
+        public static Core.Health.HealthWatch Health { get; private set; }
         public static GameDetector Games { get; private set; }
         public static ToastManager Toasts { get; private set; }
         /// <summary>Extensions found in their folder. Null during self-tests and captures, which never load your extensions.</summary>
@@ -63,6 +65,7 @@ namespace MonitoringTools
             Appearance.Changed += () => Tray?.Refresh();
             Net = new NetworkMonitor();
             PublicIp = new PublicIpMonitor();
+            Health = new Core.Health.HealthWatch();   // started below, never during self-tests and captures
 
             if (SelfTestDir != null)
             {
@@ -89,12 +92,16 @@ namespace MonitoringTools
                 Tray.Refresh();
                 ShowGameNotice(gaming);
                 if (!gaming && _offlineDeferred && Net.Current != null && !Net.Current.Online) ShowOffline(Net.Current);
+                if (!gaming) ShowDeferredHealth();
             };
 
             Games.Start();
             Clip.Start();
             Net.Start();
             PublicIp.Start();
+            Health.Alert += OnHealthAlert;
+            Health.Sampled += ShowDeferredHealth;   // a held warning opens once game mode or the snooze ends
+            Health.Start();
             Minecraft.McScheduler.Start();   // runs the Minecraft servers' schedules from the background app
             AutoUpdater.Start();             // new releases download and install themselves at a quiet moment
             Tray.Refresh();
@@ -320,6 +327,56 @@ namespace MonitoringTools
             _offline = new OfflineWindow(state);
             _offline.Dismissed += () => { _offline = null; _dismissedCause = state.Cause; };
             _offline.Show();
+        }
+
+        // -------------------------------------------------------------- health warnings
+
+        private readonly Dictionary<string, UI.Dialogs.HealthAlertDialog> _healthDialogs = new Dictionary<string, UI.Dialogs.HealthAlertDialog>();
+        private readonly Dictionary<string, Core.Health.HealthAlert> _healthDeferred = new Dictionary<string, Core.Health.HealthAlert>();
+
+        private void OnHealthAlert(Core.Health.HealthAlert alert)
+        {
+            NotificationLog.Add("Health warning", UI.Dialogs.HealthAlertDialog.TitleFor(alert),
+                alert.Kind == Core.Health.HealthKind.LowDisk ? alert.Drive.Display : alert.Value.ToString("0.#"));
+            if (ShouldSuppress) { _healthDeferred[alert.Key] = alert; return; }   // game mode or a snooze: shown when it ends
+            ShowHealthAlert(alert);
+        }
+
+        private void ShowDeferredHealth()
+        {
+            if (ShouldSuppress || _healthDeferred.Count == 0) return;
+            var pending = _healthDeferred.Values.ToList();
+            _healthDeferred.Clear();
+            foreach (var a in pending) ShowHealthAlert(a);
+        }
+
+        /// <summary>Opens the warning for <paramref name="alert"/>, or brings the open one for the same thing forward.</summary>
+        public UI.Dialogs.HealthAlertDialog ShowHealthAlert(Core.Health.HealthAlert alert)
+        {
+            if (_healthDialogs.TryGetValue(alert.Key, out var open)) { open.Activate(); return open; }
+            var d = new UI.Dialogs.HealthAlertDialog(alert, () => Health?.Latest, byCpu => Health?.TopProcesses(byCpu), root => OpenHealth(root));
+            _healthDialogs[alert.Key] = d;
+            d.Finished += how =>
+            {
+                _healthDialogs.Remove(alert.Key);
+                if (how == "snooze")
+                {
+                    Settings.Current.HealthSnoozed ??= new Dictionary<string, DateTime>();
+                    Settings.Current.HealthSnoozed[alert.Key] = DateTime.Now.AddHours(1);
+                    Settings.Save();
+                    Health?.Forget(alert.Key);   // after the hour it may warn again if the reading is still high
+                }
+            };
+            d.Show();
+            return d;
+        }
+
+        /// <summary>Opens the Storage and health page, on <paramref name="driveRoot"/> when given.</summary>
+        public void OpenHealth(string driveRoot)
+        {
+            OpenControlCentre(null);
+            if (driveRoot != null) _centre.HealthSelectDrive(driveRoot);
+            _centre.Navigate("health");
         }
 
         public void ShowSetup() => new SetupWizardWindow().Show();

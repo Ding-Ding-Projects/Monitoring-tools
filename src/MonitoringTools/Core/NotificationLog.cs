@@ -22,7 +22,7 @@ namespace MonitoringTools.Core
     public static class NotificationLog
     {
         public const int Cap = 500;
-        public static readonly string[] Kinds = { "Toast", "Notice", "Offline", "IP changed" };
+        public static readonly string[] Kinds = { "Toast", "Notice", "Offline", "IP changed", "Health warning" };
 
         private static readonly object Gate = new object();
         private static readonly List<NotificationEntry> Entries = new List<NotificationEntry>();

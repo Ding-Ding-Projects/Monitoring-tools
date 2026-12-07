@@ -5,6 +5,28 @@ checked; anything unchecked is labelled.
 
 ## Current state
 
+### Storage and health warnings and manager (2026-12-07)
+
+- New: `Core/Health` (native readings with `GetSystemTimes`, `GlobalMemoryStatusEx` and the thermal zone
+  performance counters; the warning rules; the background watcher; drives, clean-up and largest folders),
+  `UI/Dialogs/HealthAlertDialog.cs`, `UI/Pages/HealthPage.cs` (Control centre section `health`),
+  `Core/Settings.Health.cs`, Cantonese in `Core/Strings.yue.Health.cs`, self-tests in `UI/SelfTest.Health.cs`
+  and captures in `UI/ScreenshotRunner.Health.cs`. Article: `docs/features/system/health-and-storage.md`.
+- Checked here: Debug build succeeded; `MT_ONLY=health --selftest` passed 6 of 6 on the built executable
+  (SHA-256 `edd2cca2575b16f2cf6a5a711a34c1cd5fcca6483520c9473fa6bb5ccbbd6caa`, before the last README-only edits).
+  `MT_SHOTS_ONLY=health --screenshots` was run on a named hidden desktop and every capture was inspected; the
+  real readings on this machine were 25% processor, 50% memory and 28 °C from one ACPI thermal zone.
+- Found and fixed during capture review: the warning's main button was clipped (now on its own row), drive rows
+  were clipped by the row button's fixed height, clean-up sizes did not sit on the right, and captures showed this
+  machine's program and drive names (captures now use sample data).
+- Design boards: `design/storage-and-health` (9 boards on 3 pages, with Tweaks, notes, motion, frames and a
+  review). The hosted design canvas was not reachable, so those files are the record; publishing them is open.
+- Not checked: a real overheating, overload or full-drive event on hardware; the clean-up run against the real
+  Windows folders (only a scratch folder in the self-test); administrator-only folders; the Release build and
+  installer; the full every-surface sweep with the new page; Cantonese wording on screen.
+- Unrelated finding: `download-dependencies` reports the pinned FFmpeg build `autobuild-2026-11-02-12-51` as
+  404 Not Found upstream, so a fresh clone cannot fetch it until the pin is moved.
+
 ### Archive-backed branch cleanup (2026-11-19)
 
 - Fresh inspection found one clean checkout on `main`, no linked working trees, no local side

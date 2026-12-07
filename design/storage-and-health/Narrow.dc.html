@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Storage and health · narrow window</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Roboto';src:url('./fonts/roboto-latin-1404ca34.woff2') format('woff2');font-weight:100 900;font-style:normal}
+@font-face{font-family:'Roboto Mono';src:url('./fonts/roboto-mono-latin-b81cd551.woff2') format('woff2');font-weight:100 700;font-style:normal}
+body{margin:0;background:#0A0F0D}
+*{box-sizing:border-box}
+.root{color-scheme:dark;--primary:var(--accent);--on-primary:color-mix(in srgb,var(--accent) 16%,#000);--primary-container:color-mix(in srgb,var(--accent) 30%,#0F1512);--on-primary-container:color-mix(in srgb,var(--accent) 52%,#fff);--secondary-container:#354B41;--on-secondary-container:#CFE9DB;--tertiary-container:#244C5D;--on-tertiary-container:#C2E8FD;--ground:#0A0F0D;--surface:#0F1512;--low:#171D1A;--container:#1B211E;--high:#262B28;--highest:#303633;--on-surface:#DEE4DF;--on-variant:#BFC9C2;--outline:#89938C;--outline-variant:#404943;--amber:#FFB95F;--amber-wash:#3B2A12;--on-amber-wash:#FFDDB8;--danger:#FFB4AB;--danger-wash:#93000A;--on-danger-wash:#FFDAD6;--violet:#CFBCFF;--violet-wash:#2B2640;--shadow:0 18px 40px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35)}
+.root.light{color-scheme:light;--primary:color-mix(in srgb,var(--accent) 46%,#000);--on-primary:#FFFFFF;--primary-container:color-mix(in srgb,var(--accent) 40%,#fff);--on-primary-container:color-mix(in srgb,var(--accent) 20%,#000);--secondary-container:#CFE9DB;--on-secondary-container:#09201A;--tertiary-container:#C2E8FD;--on-tertiary-container:#001F2A;--ground:#E9EFEA;--surface:#F5FBF6;--low:#EFF5F0;--container:#E9EFEA;--high:#FFFFFF;--highest:#DEE4DF;--on-surface:#171D1A;--on-variant:#404943;--outline:#5F6862;--outline-variant:#BFC9C2;--amber:#855300;--amber-wash:#FFDDB8;--on-amber-wash:#2A1700;--danger:#BA1A1A;--danger-wash:#FFDAD6;--on-danger-wash:#410002;--violet:#5B4A8E;--violet-wash:#E8DEFF;--shadow:0 18px 40px rgba(23,29,26,.16),0 2px 6px rgba(23,29,26,.12)}
+.root{background:var(--surface);color:var(--on-surface);font-family:'Roboto','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased;width:max-content;min-width:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.i{flex:none;display:inline-block;vertical-align:middle;fill:currentColor}
+.mono{font-family:'Roboto Mono',Consolas,monospace}
+.board{padding:40px 48px 56px}
+.bh{display:flex;align-items:flex-start;gap:16px;margin-bottom:32px}
+.bh .no{width:40px;height:40px;border-radius:20px;background:var(--secondary-container);color:var(--on-secondary-container);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:16px;flex:none}
+.bh h1{margin:0;font-size:28px;line-height:36px;font-weight:400}
+.bh p{margin:4px 0 0;max-width:900px;color:var(--on-variant);font-size:14px;line-height:21px}
+.bh .sp{flex:1}
+.cell{display:flex;flex-direction:column;gap:14px;min-width:0}
+.cap{display:flex;gap:10px;align-items:flex-start}
+.cap .k{width:24px;height:24px;border-radius:12px;background:var(--secondary-container);color:var(--on-secondary-container);font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.cap b{display:block;font-weight:500;font-size:14px;line-height:20px}
+.cap span{display:block;color:var(--on-variant);font-size:12.5px;line-height:18px;margin-top:2px}
+.kbd{font-family:'Roboto Mono',monospace;font-size:11.5px;line-height:1;padding:3px 6px;border-radius:6px;border:1px solid var(--outline-variant);color:var(--on-variant);background:var(--low);white-space:nowrap}
+.muted{color:var(--on-variant)}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1;min-width:0}
+/* buttons */
+.btn{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;line-height:1;white-space:nowrap;background:var(--secondary-container);color:var(--on-secondary-container);transition:background-color .2s cubic-bezier(.2,0,0,1),box-shadow .2s,transform .35s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.btn:hover{background:color-mix(in srgb,var(--on-secondary-container) 10%,var(--secondary-container))}
+.btn:active{transform:scale(.96)}
+.btn.p{background:var(--primary);color:var(--on-primary);padding:0 22px 0 18px}
+.btn.p:hover{background:color-mix(in srgb,var(--on-primary) 10%,var(--primary));box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.btn.g{background:transparent;color:var(--primary);padding:0 14px}
+.btn.g:hover{background:color-mix(in srgb,var(--primary) 10%,transparent)}
+.btn.d{background:var(--danger-wash);color:var(--on-danger-wash)}
+.btn.o{background:transparent;border:1px solid var(--outline-variant);color:var(--primary)}
+.btn.o:hover{background:color-mix(in srgb,var(--primary) 8%,transparent)}
+.btn.sm{height:32px;padding:0 14px;font-size:13px}
+.btn[disabled]{opacity:.38;pointer-events:none}
+.btn:focus-visible,.chip:focus-visible,.ibtn:focus-visible,.drv:focus-visible,.key:focus-visible,.cb:focus-visible,.swb:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--primary)}
+.btn.focus{box-shadow:0 0 0 2px var(--high),0 0 0 4px var(--primary)}
+.ibtn{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:var(--on-variant);flex:none;transition:background-color .2s}
+.ibtn:hover{background:color-mix(in srgb,var(--on-variant) 12%,transparent)}
+.chip{height:32px;padding:0 12px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;line-height:1;border:1px solid var(--outline-variant);color:var(--on-variant);white-space:nowrap;transition:background-color .22s cubic-bezier(.2,0,0,1),color .22s,border-color .22s}
+.chip:hover{background:color-mix(in srgb,var(--on-variant) 8%,transparent)}
+.chip.on{background:var(--secondary-container);color:var(--on-secondary-container);border-color:transparent}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:500;line-height:1;background:var(--secondary-container);color:var(--on-secondary-container);white-space:nowrap}
+.pill.ok{background:var(--primary-container);color:var(--on-primary-container)}
+.pill.warn{background:var(--amber-wash);color:var(--amber)}
+.pill.bad{background:var(--danger-wash);color:var(--on-danger-wash)}
+.pill.vio{background:var(--violet-wash);color:var(--violet)}
+.pill.line{background:transparent;border:1px solid var(--outline-variant);color:var(--on-variant)}
+/* cards */
+.card{background:var(--container);border:1px solid var(--outline-variant);border-radius:24px;padding:20px 22px}
+.card .ch{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.card .ch .t{font-size:18px;line-height:24px;font-weight:500}
+.card .ch .s{font-size:12.5px;line-height:18px;color:var(--on-variant);margin-top:2px}
+.bar{height:8px;border-radius:4px;background:var(--highest);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--primary);transition:width .5s cubic-bezier(.2,0,0,1)}
+.banner{border-radius:16px;padding:12px 14px;display:flex;gap:12px;font-size:12.5px;line-height:18px;align-items:flex-start;color:var(--on-surface)}
+.banner.danger{background:var(--danger-wash);color:var(--on-danger-wash)}
+.banner.danger .i{color:var(--danger)}
+.root:not(.light) .banner.danger{background:color-mix(in srgb,var(--danger-wash) 55%,var(--high))}
+.root:not(.light) .banner.danger .i{color:var(--danger)}
+.banner.amber{background:var(--amber-wash);color:var(--on-amber-wash)}
+.banner.amber .i{color:var(--amber)}
+.banner.info{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.banner.ok{background:var(--primary-container);color:var(--on-primary-container)}
+.banner.vio{background:var(--violet-wash);color:var(--on-surface)}
+.banner.vio .i{color:var(--violet)}
+.sw{width:52px;height:32px;border-radius:16px;border:2px solid var(--outline);background:var(--highest);position:relative;flex:none;display:inline-block;transition:background-color .25s cubic-bezier(.2,0,0,1),border-color .25s}
+.sw::after{content:"";position:absolute;top:50%;left:6px;width:16px;height:16px;border-radius:8px;background:var(--outline);transform:translateY(-50%);transition:left .3s cubic-bezier(.34,1.56,.64,1),width .3s,height .3s,background-color .25s}
+.sw.on{background:var(--primary);border-color:var(--primary)}
+.sw.on::after{left:24px;width:22px;height:22px;border-radius:11px;background:var(--on-primary)}
+.swb{border-radius:18px;display:inline-flex}
+/* motion */
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes rise40{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes heat{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.95;transform:scale(1.08)}}
+@keyframes fillw{from{width:0}}
+@keyframes flow{from{background-position:0 0}to{background-position:40px 0}}
+@keyframes sweep{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes draw{from{stroke-dashoffset:var(--len,800)}to{stroke-dashoffset:0}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes breathe{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c,var(--primary)) 55%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes leaveloop{0%,8%{opacity:0;transform:translateY(16px)}18%,62%{opacity:1;transform:none}70%,100%{opacity:0;transform:translateY(10px) scale(.98)}}
+@keyframes leave{to{opacity:0;transform:translateY(10px) scale(.98)}}
+.rise{animation:rise .48s cubic-bezier(.34,1.36,.64,1) both}
+.rise40{animation:rise40 .38s cubic-bezier(.05,.7,.1,1) both}
+.fill{animation:fillw .9s cubic-bezier(.05,.7,.1,1) both}
+.flowbar{background-image:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--on-primary) 22%,transparent) 0 10px,transparent 10px 20px);background-size:40px 100%;animation:flow .9s linear infinite}
+.draw{stroke-dasharray:var(--len,800);animation:draw 1.4s cubic-bezier(.2,0,0,1) both}
+.shim{background:linear-gradient(90deg,var(--highest) 0,color-mix(in srgb,var(--on-surface) 14%,var(--highest)) 50%,var(--highest) 100%);background-size:400px 100%;animation:shimmer 1.2s linear infinite}
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.dlg{width:520px;border-radius:28px;background:var(--high);border:1px solid var(--outline-variant);box-shadow:var(--shadow);padding:20px 24px 18px;position:relative;overflow:hidden}
+.dlg .dh{display:flex;align-items:center;gap:14px;margin-bottom:14px;position:relative}
+.chip44{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.chip44.danger{background:var(--danger-wash);color:var(--danger)}
+.root:not(.light) .chip44.danger{color:#FFDAD6}
+.chip44.amber{background:var(--amber-wash);color:var(--amber)}
+.chip44.vio{background:var(--violet-wash);color:var(--violet)}
+.dlg .t22{font-size:22px;line-height:28px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlg .s12{font-size:12px;line-height:16px;color:var(--on-variant);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlg .val{font-size:40px;line-height:48px;font-weight:400;letter-spacing:-.5px;position:relative;font-variant-numeric:tabular-nums}
+.dlg .pbar{height:10px;border-radius:5px;background:var(--highest);overflow:hidden;margin-top:6px;position:relative}
+.dlg .pbar i{display:block;height:100%;border-radius:5px;transition:width .5s cubic-bezier(.2,0,0,1)}
+.dlg .pbar i.danger{background:var(--danger)}
+.dlg .pbar i.amber{background:var(--amber)}
+.dlg .lim{margin-top:8px;font-size:12.5px;line-height:18px;color:var(--on-variant)}
+.dlg .lab{margin:14px 0 6px;font-size:12px;color:var(--on-variant)}
+.dlg .pr{display:flex;align-items:baseline;gap:12px;padding:3px 0;font-size:12px}
+.dlg .pr .n{flex:1;min-width:0;font-family:'Roboto Mono',monospace;font-size:12.5px;color:var(--on-surface);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlg .pr .u{color:var(--on-variant);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dlg .abar{display:flex;align-items:center;gap:4px;margin-top:20px;flex-wrap:wrap}
+.dlg .abar .btn.g{color:var(--on-surface)}
+.dlg .abar .btn.p{margin-left:auto}
+.dlg .abar .btn.g .i{color:var(--on-variant)}
+.dlg .foot{margin-top:10px;font-size:11.5px;color:var(--on-variant);display:flex;gap:8px;align-items:center}
+.glow{position:absolute;left:-30px;top:40px;width:260px;height:160px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,#FF5A3C 55%,transparent),transparent);filter:blur(8px);animation:heat 2.4s ease-in-out infinite;pointer-events:none}
+.root.light .glow{background:radial-gradient(closest-side,rgba(255,90,60,.28),transparent)}
+.dlg.ghost{animation:none;opacity:.42;filter:saturate(.35);pointer-events:none}
+
+.pgh .eb{font-size:12px;font-weight:500;letter-spacing:.4px;color:var(--primary)}
+.pgh .tt{font-size:30px;line-height:38px;font-weight:400;margin-top:4px}
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.gt{background:var(--low);border:1px solid var(--outline-variant);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.gt .top{display:flex;align-items:center;gap:16px}
+.gt .big{font-size:32px;line-height:38px;font-variant-numeric:tabular-nums}
+.gt .lb{font-size:13px;font-weight:500}
+.gt .sb{font-size:12px;line-height:17px;color:var(--on-variant)}
+.ring circle.v{transition:stroke-dashoffset .9s cubic-bezier(.05,.7,.1,1)}
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.wb{background:var(--low);border:1px solid var(--outline-variant);border-radius:20px;padding:14px 16px}
+.wb .hd{display:flex;align-items:flex-start;gap:12px}
+.wb .hd .t{font-size:14px;font-weight:500}
+.wb .hd .s{font-size:12px;line-height:17px;color:var(--on-variant);margin-top:2px}
+.lim{font-size:12px;color:var(--on-variant);margin:12px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.drv{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;border-radius:16px;border:1px solid transparent;transition:background-color .2s cubic-bezier(.2,0,0,1),border-color .2s}
+.drv:hover{background:color-mix(in srgb,var(--on-surface) 5%,transparent)}
+.drv.sel{background:color-mix(in srgb,var(--primary) 10%,var(--container));border-color:color-mix(in srgb,var(--primary) 45%,transparent)}
+.drv .lt{width:44px;height:44px;border-radius:12px;background:var(--highest);display:flex;align-items:center;justify-content:center;color:var(--on-variant)}
+.drv.sel .lt{background:var(--primary-container);color:var(--on-primary-container)}
+.drv .nm{font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.drv .fm{font-size:12px;color:var(--on-variant);font-weight:400}
+.drv .bar{margin-top:8px;height:6px}
+.drv .bar i.danger{background:var(--danger)}
+.drv .fr{font-size:12px;color:var(--on-variant);margin-top:5px;font-variant-numeric:tabular-nums}
+.tg{display:grid;grid-template-columns:28px 1fr 96px;gap:12px;align-items:start;padding:11px 4px;border-top:1px solid var(--outline-variant)}
+.cb{width:20px;height:20px;border-radius:5px;border:2px solid var(--outline);display:flex;align-items:center;justify-content:center;margin-top:1px;transition:background-color .18s,border-color .18s;color:var(--on-primary)}
+.cb.on{background:var(--primary);border-color:var(--primary)}
+.cb[disabled]{opacity:.38}
+.tg .t{font-size:13.5px;font-weight:500;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tg .d{font-size:12px;line-height:17px;color:var(--on-variant);margin-top:2px}
+.tg .z{text-align:right;font-size:13px;font-variant-numeric:tabular-nums;padding-top:1px}
+.tag{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px;background:var(--amber-wash);color:var(--amber);white-space:nowrap}
+.prog{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--on-variant);margin:10px 0}
+.pbar2{height:8px;border-radius:4px;background:var(--highest);overflow:hidden;flex:1}
+.pbar2 i{display:block;height:100%;background:var(--primary);border-radius:4px;transition:width .5s cubic-bezier(.2,0,0,1)}
+.sweepwrap{position:relative;overflow:hidden}
+.sweepwrap::after{content:"";position:absolute;inset:0;width:30%;background:linear-gradient(90deg,transparent,color-mix(in srgb,#fff 28%,transparent),transparent);transform:translateX(-120%);animation:sweep .9s cubic-bezier(.2,0,0,1) .25s 1 both;pointer-events:none}
+.fo{display:grid;grid-template-columns:1fr 92px 40px;gap:12px;align-items:center;padding:8px 4px;border-top:1px solid var(--outline-variant)}
+.fo .p{font-family:'Roboto Mono',monospace;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fo .bar{height:6px;margin-top:6px}
+.fo .z{text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.key{height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--outline-variant);display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:500;transition:background-color .22s,border-color .22s,color .22s}
+.key .i{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.key.on{background:var(--danger-wash);color:var(--on-danger-wash);border-color:transparent}
+.key.on .i{transform:rotate(90deg)}
+.slide{position:relative;height:52px;border-radius:26px;background:var(--highest);overflow:hidden;width:100%;display:block;text-align:left}
+.slide .f{position:absolute;left:0;top:0;bottom:0;border-radius:26px;background:color-mix(in srgb,var(--danger) 35%,var(--highest));transition:width .6s cubic-bezier(.2,0,0,1)}
+.slide .th{position:absolute;top:4px;width:44px;height:44px;border-radius:22px;background:var(--outline);display:flex;align-items:center;justify-content:center;color:var(--surface);transition:left .6s cubic-bezier(.2,0,0,1),background-color .2s}
+.slide.on .th{background:var(--danger)}
+.slide .lbl{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--on-variant)}
+.slide[disabled]{opacity:.5;cursor:not-allowed}
+.nw{width:360px;border-radius:20px;border:1px solid var(--outline-variant);background:var(--surface);padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
+.nc{background:var(--container);border:1px solid var(--outline-variant);border-radius:20px;padding:14px}
+.nt{font-size:15px;font-weight:500;margin-bottom:8px}</style>
+</helmet>
+<div class="root {{themeClass}} {{motionCls}}" style="--accent:{{accent}}">
+<div class="board" id="board">
+<header class="bh"><span class="no" aria-hidden="true">8</span><div><h1>Narrow window (360 px)</h1><p>The page at the narrowest Control centre width, split into three stretches of one scroll. Cards stack into one column, chips wrap, rows move their numbers under the names, and buttons go full width. No control is hidden.</p></div><span class="sp"></span></header>
+<div style="display:flex;gap:132px;align-items:flex-start;width:1344px">
+  <div class="cell rise" style="width:360px;flex:none;animation-delay:80ms"><div class="cap"><span class="k">A</span><div><b>Top of the page</b><span>Header, Live readings, Warnings.</span></div></div><div class="nw"><div class="eb" style="font-size:12px;font-weight:500;color:var(--primary)">Storage and health</div><div style="font-size:22px;line-height:28px;margin:2px 0 14px">Keep the computer cool and the drives roomy</div>
+    <div class="nc"><div class="nt">Live readings</div><div style="display:flex;flex-direction:column;gap:8px"><div class="gt" style="padding:12px 14px;gap:6px"><div class="row" style="gap:12px"><span class="muted"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-speed"/></svg></span><span class="lb" style="flex:1">Processor</span><span class="big" style="font-size:24px;line-height:30px">37%</span></div><div class="sb">32 logical processors</div><div class="bar" style="height:6px"><i style="width:37%"></i></div></div><div class="gt" style="padding:12px 14px;gap:6px"><div class="row" style="gap:12px"><span class="muted"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-memory"/></svg></span><span class="lb" style="flex:1">Memory</span><span class="big" style="font-size:24px;line-height:30px">64%</span></div><div class="sb">11.5 GB free of 31.9 GB</div><div class="bar" style="height:6px"><i style="width:64%"></i></div></div><div class="gt" style="padding:12px 14px;gap:6px"><div class="row" style="gap:12px"><span class="muted"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-thermostat"/></svg></span><span class="lb" style="flex:1">Temperature</span><span class="big" style="font-size:24px;line-height:30px">58 °C</span></div><div class="sb">Hottest sensor: ACPI thermal zone</div><div class="bar" style="height:6px"><i style="width:58%"></i></div></div></div></div>
+    <div class="nc"><div class="nt">Warnings</div><div class="row" style="padding:8px 0 10px"><span style="flex:1;font-weight:500;font-size:13px">Health warnings</span><span class="sw on"></span></div>
+      <div class="wb" style="padding:12px"><div class="hd"><div style="flex:1"><div class="t">Low disk space</div><div class="s">Opens when a drive has less free than both limits below.</div></div><span class="sw on"></span></div><div class="lim">Low under this share free</div><div class="chips"><span class="chip ">5%</span><span class="chip on">✓ 10%</span><span class="chip ">15%</span><span class="chip ">20%</span></div><div class="lim">and under this much free</div><div class="chips"><span class="chip ">5 GB</span><span class="chip ">10 GB</span><span class="chip on">✓ 20 GB</span><span class="chip ">50 GB</span></div><div class="row" style="margin-top:10px;justify-content:flex-end"><span class="btn o sm"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-visibility"/></svg>Preview</span></div></div>
+      <div class="muted" style="font-size:11.5px;margin-top:8px">Three more warning blocks follow, same shape.</div>
+      <div class="lim">How long before it warns</div><div class="chips"><span class="chip ">30 s</span><span class="chip on">✓ 60 s</span><span class="chip ">120 s</span></div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><span class="pill warn"><svg class="i " width="14" height="14" aria-hidden="true"><use href="#i-schedule"/></svg>Processor too hot until 15:20</span><span class="btn g sm">Clear snoozes</span></div></div></div></div>
+  <div class="cell rise" style="width:360px;flex:none;animation-delay:160ms"><div class="cap"><span class="k">B</span><div><b>Further down</b><span>Drives and Clean up for the chosen drive.</span></div></div><div class="nw"><div class="nc"><div class="nt">Drives</div><div class="drv sel" style="grid-template-columns:36px 1fr;padding:10px"><span class="lt" style="width:36px;height:36px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-storage"/></svg></span><span style="min-width:0"><span class="nm" style="font-size:13px">C: (Windows)<span class="pill bad">Low</span></span><span class="bar" style="display:block;margin-top:6px"><i class="danger" style="width:98.2%;background:var(--danger)"></i></span><span class="fr" style="display:block">8.4 GB free of 476 GB</span></span></div><div class="drv " style="grid-template-columns:36px 1fr;padding:10px"><span class="lt" style="width:36px;height:36px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-storage"/></svg></span><span style="min-width:0"><span class="nm" style="font-size:13px">D: (Data)</span><span class="bar" style="display:block;margin-top:6px"><i class="" style="width:33.5%;"></i></span><span class="fr" style="display:block">1.18 TB free of 1.78 TB</span></span></div><div class="drv " style="grid-template-columns:36px 1fr;padding:10px"><span class="lt" style="width:36px;height:36px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-storage"/></svg></span><span style="min-width:0"><span class="nm" style="font-size:13px">E: (Games)</span><span class="bar" style="display:block;margin-top:6px"><i class="" style="width:66.5%;"></i></span><span class="fr" style="display:block">312 GB free of 931 GB</span></span></div></div>
+    <div class="nc"><div class="nt">Clean up C:</div><div class="tg" style="grid-template-columns:24px 1fr;padding:9px 0"><span class="cb on" style="width:18px;height:18px"><svg class="i " width="14" height="14" aria-hidden="true"><use href="#i-check"/></svg></span><div><div class="t" style="font-size:13px">Your temporary files</div><div class="d" style="color:var(--on-surface)">2.1 GB</div></div></div><div class="tg" style="grid-template-columns:24px 1fr;padding:9px 0"><span class="cb on" style="width:18px;height:18px"><svg class="i " width="14" height="14" aria-hidden="true"><use href="#i-check"/></svg></span><div><div class="t" style="font-size:13px">Windows temporary files</div><span class="tag" style="display:inline-block;margin-top:4px">needs administrator for some files</span><div class="d" style="color:var(--on-surface)">412 MB</div></div></div><div class="tg" style="grid-template-columns:24px 1fr;padding:9px 0"><span class="cb on" style="width:18px;height:18px"><svg class="i " width="14" height="14" aria-hidden="true"><use href="#i-check"/></svg></span><div><div class="t" style="font-size:13px">Crash dumps</div><div class="d" style="color:var(--on-surface)">1.3 GB</div></div></div><div class="tg" style="grid-template-columns:24px 1fr;padding:9px 0"><span class="cb " style="width:18px;height:18px"></span><div><div class="t" style="font-size:13px">Recycle Bin</div><div class="d" style="color:var(--on-surface)">1.6 GB</div></div></div>
+      <div class="muted" style="font-size:11.5px;margin:6px 0 10px">Sizes move under each name; details open on tap.</div>
+      <div style="display:flex;flex-direction:column;gap:8px"><span class="btn p" style="width:100%"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-delete"/></svg>Clean selected (4.1 GB)</span><span class="btn g" style="width:100%"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>Scan again</span></div></div></div></div>
+  <div class="cell rise" style="width:360px;flex:none;animation-delay:240ms"><div class="cap"><span class="k">C</span><div><b>End of the page</b><span>Largest folders, Windows tools, and a warning at this width.</span></div></div><div class="nw"><div class="nc"><div class="nt">Largest folders on C:</div><div class="fo" style="grid-template-columns:1fr 64px 36px;padding:7px 0"><div style="min-width:0"><span class="p" style="display:block;font-size:12px">C:\Users</span><div class="bar"><i style="width:100%"></i></div></div><div class="z" style="font-size:12px">214 GB</div><span class="ibtn" style="width:36px;height:36px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-open_in_new"/></svg></span></div><div class="fo" style="grid-template-columns:1fr 64px 36px;padding:7px 0"><div style="min-width:0"><span class="p" style="display:block;font-size:12px">C:\XboxGames</span><div class="bar"><i style="width:45%"></i></div></div><div class="z" style="font-size:12px">96.3 GB</div><span class="ibtn" style="width:36px;height:36px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-open_in_new"/></svg></span></div><div class="fo" style="grid-template-columns:1fr 64px 36px;padding:7px 0"><div style="min-width:0"><span class="p" style="display:block;font-size:12px">C:\Program Files</span><div class="bar"><i style="width:22.5%"></i></div></div><div class="z" style="font-size:12px">48.2 GB</div><span class="ibtn" style="width:36px;height:36px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-open_in_new"/></svg></span></div><div class="fo" style="grid-template-columns:1fr 64px 36px;padding:7px 0"><div style="min-width:0"><span class="p" style="display:block;font-size:12px">C:\Windows</span><div class="bar"><i style="width:14.8%"></i></div></div><div class="z" style="font-size:12px">31.6 GB</div><span class="ibtn" style="width:36px;height:36px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-open_in_new"/></svg></span></div></div>
+    <div class="nc"><div class="nt">More from Windows</div><div style="display:flex;flex-direction:column;gap:8px"><span class="btn o" style="width:100%"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-open_in_new"/></svg>Storage settings</span><span class="btn o" style="width:100%"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-open_in_new"/></svg>Disk Cleanup</span></div></div>
+    <div class="dlg" style="width:100%;padding:16px 16px 14px;border-radius:24px"><div class="dh" style="gap:10px;margin-bottom:10px"><span class="chip44 danger" style="width:36px;height:36px;border-radius:10px"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-storage"/></svg></span><div style="flex:1;min-width:0"><div class="t22" style="font-size:18px;line-height:24px">Low disk space</div><div class="s12">C: (Windows) is nearly full</div></div><span class="ibtn" style="width:32px;height:32px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg></span></div>
+      <div class="val" style="font-size:32px;line-height:38px">8.4 GB free</div><div class="pbar"><i class="danger" style="width:98.2%"></i></div><div class="lim" style="margin:8px 0 0;font-size:12px">C: (Windows): 1.8% free of 476 GB. The warning opens under 10% and 20 GB free.</div>
+      <div class="abar" style="margin-top:14px;gap:4px"><span class="btn g sm" style="color:var(--on-surface)">Dismiss</span><span class="btn g sm" style="color:var(--on-surface)"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-schedule"/></svg>Snooze 1 hour</span><span class="btn p" style="width:100%;margin-left:0"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-delete"/></svg>Clean up C:</span></div></div></div></div>
+</div>
+  <div class="cell rise" style="width:1344px;margin-top:36px;animation-delay:320ms"><div class="cap"><span class="k">D</span><div><b>Nothing removed</b><span>Every control at 1440 px has a place at 360 px.</span></div></div>
+    <div class="card" style="padding:6px 20px 12px;display:grid;grid-template-columns:1fr 1fr;column-gap:32px"><div class="row" style="gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--outline-variant)"><span style="color:var(--primary);margin-top:1px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check_circle"/></svg></span><div style="min-width:0"><div style="font-size:13px;font-weight:500">Live gauges</div><div class="muted" style="font-size:12px;line-height:17px">stack as rows with a short bar; the six-minute lines return above 560 px</div></div></div><div class="row" style="gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--outline-variant)"><span style="color:var(--primary);margin-top:1px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check_circle"/></svg></span><div style="min-width:0"><div style="font-size:13px;font-weight:500">Limit chips</div><div class="muted" style="font-size:12px;line-height:17px">wrap onto more lines; every value stays</div></div></div><div class="row" style="gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--outline-variant)"><span style="color:var(--primary);margin-top:1px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check_circle"/></svg></span><div style="min-width:0"><div style="font-size:13px;font-weight:500">Preview and switches</div><div class="muted" style="font-size:12px;line-height:17px">stay in each warning block</div></div></div><div class="row" style="gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--outline-variant)"><span style="color:var(--primary);margin-top:1px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check_circle"/></svg></span><div style="min-width:0"><div style="font-size:13px;font-weight:500">Snoozed list and Clear snoozes</div><div class="muted" style="font-size:12px;line-height:17px">wrap under the warning time</div></div></div><div class="row" style="gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--outline-variant)"><span style="color:var(--primary);margin-top:1px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check_circle"/></svg></span><div style="min-width:0"><div style="font-size:13px;font-weight:500">Drive rows</div><div class="muted" style="font-size:12px;line-height:17px">drop the right-hand percentage; the bar and free text carry it</div></div></div><div class="row" style="gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--outline-variant)"><span style="color:var(--primary);margin-top:1px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check_circle"/></svg></span><div style="min-width:0"><div style="font-size:13px;font-weight:500">Clean up rows</div><div class="muted" style="font-size:12px;line-height:17px">move the size under the name; the administrator tag wraps</div></div></div><div class="row" style="gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--outline-variant)"><span style="color:var(--primary);margin-top:1px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check_circle"/></svg></span><div style="min-width:0"><div style="font-size:13px;font-weight:500">Scan and Clean selected</div><div class="muted" style="font-size:12px;line-height:17px">become full-width buttons</div></div></div><div class="row" style="gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--outline-variant)"><span style="color:var(--primary);margin-top:1px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check_circle"/></svg></span><div style="min-width:0"><div style="font-size:13px;font-weight:500">Largest folders</div><div class="muted" style="font-size:12px;line-height:17px">keep the open button on every row</div></div></div><div class="row" style="gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--outline-variant)"><span style="color:var(--primary);margin-top:1px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check_circle"/></svg></span><div style="min-width:0"><div style="font-size:13px;font-weight:500">More from Windows</div><div class="muted" style="font-size:12px;line-height:17px">stack as full-width buttons</div></div></div><div class="row" style="gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--outline-variant)"><span style="color:var(--primary);margin-top:1px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check_circle"/></svg></span><div style="min-width:0"><div style="font-size:13px;font-weight:500">Warning dialog</div><div class="muted" style="font-size:12px;line-height:17px">helpers wrap; the main action takes the full width</div></div></div></div></div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-speed" viewBox="0 0 24 24" fill="currentColor"><path d="M19.46 10a1 1 0 0 0-.07 1 7.55 7.55 0 0 1 .52 1.81 8 8 0 0 1-.69 4.73 1 1 0 0 1-.89.53H5.68a1 1 0 0 1-.89-.54A8 8 0 0 1 13 6.06a7.69 7.69 0 0 1 2.11.56 1 1 0 0 0 1-.07 1 1 0 0 0-.17-1.76A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0 .55-8.89 1 1 0 0 0-1.75-.11z"/><path d="M10.59 12.59a2 2 0 0 0 2.83 2.83l5.66-8.49z"/></symbol><symbol id="i-memory" viewBox="0 0 24 24" fill="currentColor"><path d="M14 9h-4c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-4c0-.55-.45-1-1-1zm-1 4h-2v-2h2v2zm8-3c0-.55-.45-1-1-1h-1V7c0-1.1-.9-2-2-2h-2V4c0-.55-.45-1-1-1s-1 .45-1 1v1h-2V4c0-.55-.45-1-1-1s-1 .45-1 1v1H7c-1.1 0-2 .9-2 2v2H4c-.55 0-1 .45-1 1s.45 1 1 1h1v2H4c-.55 0-1 .45-1 1s.45 1 1 1h1v2c0 1.1.9 2 2 2h2v1c0 .55.45 1 1 1s1-.45 1-1v-1h2v1c0 .55.45 1 1 1s1-.45 1-1v-1h2c1.1 0 2-.9 2-2v-2h1c.55 0 1-.45 1-1s-.45-1-1-1h-1v-2h1c.55 0 1-.45 1-1zm-5 7H8c-.55 0-1-.45-1-1V8c0-.55.45-1 1-1h8c.55 0 1 .45 1 1v8c0 .55-.45 1-1 1z"/></symbol><symbol id="i-thermostat" viewBox="0 0 24 24" fill="currentColor"><path d="M15 13V5c0-1.66-1.34-3-3-3S9 3.34 9 5v8c-1.21.91-2 2.37-2 4 0 2.76 2.24 5 5 5s5-2.24 5-5c0-1.63-.79-3.09-2-4zm-2-2h-2V5c0-.55.45-1 1-1s1 .45 1 1h-.5c-.28 0-.5.22-.5.5s.22.5.5.5h.5v2h-.5c-.28 0-.5.22-.5.5s.22.5.5.5h.5v2z"/></symbol><symbol id="i-visibility" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4C7 4 2.73 7.11 1 11.5 2.73 15.89 7 19 12 19s9.27-3.11 11-7.5C21.27 7.11 17 4 12 4zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></symbol><symbol id="i-schedule" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm-.22-13h-.06c-.4 0-.72.32-.72.72v4.72c0 .35.18.68.49.86l4.15 2.49c.34.2.78.1.98-.24a.71.71 0 0 0-.25-.99l-3.87-2.3V7.72c0-.4-.32-.72-.72-.72z"/></symbol><symbol id="i-storage" viewBox="0 0 24 24" fill="currentColor"><path d="M4 20h16c1.1 0 2-.9 2-2s-.9-2-2-2H4c-1.1 0-2 .9-2 2s.9 2 2 2zm0-3h2v2H4v-2zM2 6c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2s-.9-2-2-2H4c-1.1 0-2 .9-2 2zm4 1H4V5h2v2zm-2 7h16c1.1 0 2-.9 2-2s-.9-2-2-2H4c-1.1 0-2 .9-2 2s.9 2 2 2zm0-3h2v2H4v-2z"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17 5.53 12.7a.996.996 0 1 0-1.41 1.41l4.18 4.18c.39.39 1.02.39 1.41 0L20.29 7.71a.996.996 0 1 0-1.41-1.41L9 16.17z"/></symbol><symbol id="i-delete" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 0 0 1.48-5.34c-.47-2.78-2.79-5-5.59-5.34a6.505 6.505 0 0 0-7.27 7.27c.34 2.8 2.56 5.12 5.34 5.59a6.5 6.5 0 0 0 5.34-1.48l.27.28v.79l4.25 4.25c.41.41 1.08.41 1.49 0 .41-.41.41-1.08 0-1.49L15.5 14zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol><symbol id="i-open_in_new" viewBox="0 0 24 24" fill="currentColor"><path d="M18 19H6c-.55 0-1-.45-1-1V6c0-.55.45-1 1-1h5c.55 0 1-.45 1-1s-.45-1-1-1H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-6c0-.55-.45-1-1-1s-1 .45-1 1v5c0 .55-.45 1-1 1zM14 4c0 .55.45 1 1 1h2.59l-9.13 9.13a.996.996 0 1 0 1.41 1.41L19 6.41V9c0 .55.45 1 1 1s1-.45 1-1V4c0-.55-.45-1-1-1h-5c-.55 0-1 .45-1 1z"/></symbol><symbol id="i-close" viewBox="0 0 24 24" fill="currentColor"><path d="M18.3 5.71a.996.996 0 0 0-1.41 0L12 10.59 7.11 5.7A.996.996 0 1 0 5.7 7.11L10.59 12 5.7 16.89a.996.996 0 1 0 1.41 1.41L12 13.41l4.89 4.89a.996.996 0 1 0 1.41-1.41L13.41 12l4.89-4.89c.38-.38.38-1.02 0-1.4z"/></symbol><symbol id="i-check_circle" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM9.29 16.29 5.7 12.7a.996.996 0 1 1 1.41-1.41L10 14.17l6.88-6.88a.996.996 0 1 1 1.41 1.41l-7.59 7.59a.996.996 0 0 1-1.41 0z"/></symbol></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6FDBB4","options":["#6FDBB4","#8AB4FF","#FFB870","#CFBCFF"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic { renderVals() { const p = this.props; return { accent: p.accent || '#6FDBB4', motionCls: p.motion === false ? 'still' : '', themeClass: p.theme === 'light' ? 'light' : '' }; } }
+</script>
+</body>
+</html>

@@ -42,6 +42,8 @@ finished (a dropped item would be struck through or moved to the last section wi
 
 ## In progress
 
+- [ ] Storage and health: processor too hot, processor overloaded, memory overloaded and low disk space warnings as dialogs, and a manager with live readings, limits, every drive, per-drive clean-up and the largest folders (built and checked locally on 2026-12-07: 6 self-tests passed, hidden-desktop captures inspected; not yet in a release)
+- [ ] Storage and health: publish the design boards in `design/storage-and-health` to the hosted design canvas (the hosted canvas tool was not reachable in the session that made them)
 - [x] One-click ZIP/VHDX packing, immediate verified-success dismissal, lazy `vhd`/`vhd add`, transactional existing-disk additions, action icons, and detailed Compose startup with scoped repairs (v1.0.75; 23 packing and 5 dialog checks passed; wider verification limits recorded)
 
 - [ ] Virtual disk manager: VHD Set checkpoints, attach at sign-in, physical disk copy, metadata, mirror, change tracking ranges, Dev Drive trust and filters, native boot (the library, every action on one disk, New virtual disk and Quick pack are built; see [Virtual disks](docs/features/files/virtual-disks.md))

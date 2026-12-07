@@ -1,0 +1,228 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-07T09:00:00Z"
+  },
+  "title": "Storage and Health Design",
+  "launch": {
+    "view": "canvas",
+    "page": "warnings"
+  },
+  "pages": [
+    {
+      "id": "warnings",
+      "name": "Health warnings"
+    },
+    {
+      "id": "manager",
+      "name": "Storage and health manager"
+    },
+    {
+      "id": "motion",
+      "name": "Motion"
+    }
+  ],
+  "boards": {
+    "WarnHot.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 909,
+      "title": "1 · Processor too hot",
+      "page": "warnings",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "WarnCpu.dc.html": {
+      "x": 1960,
+      "y": 0,
+      "w": 1440,
+      "h": 909,
+      "title": "2 · Processor overloaded",
+      "page": "warnings",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "WarnRam.dc.html": {
+      "x": 3920,
+      "y": 0,
+      "w": 1440,
+      "h": 909,
+      "title": "3 · Memory overloaded",
+      "page": "warnings",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "WarnDisk.dc.html": {
+      "x": 5880,
+      "y": 0,
+      "w": 1440,
+      "h": 842,
+      "title": "4 · Low disk space",
+      "page": "warnings",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Live.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1218,
+      "title": "5 · Live readings and warning limits",
+      "page": "manager",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Drives.dc.html": {
+      "x": 1960,
+      "y": 0,
+      "w": 1440,
+      "h": 874,
+      "title": "6 · Drives and clean up",
+      "page": "manager",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Folders.dc.html": {
+      "x": 3920,
+      "y": 0,
+      "w": 1440,
+      "h": 914,
+      "title": "7 · Largest folders and the confirm step",
+      "page": "manager",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Narrow.dc.html": {
+      "x": 5880,
+      "y": 0,
+      "w": 1440,
+      "h": 1691,
+      "title": "8 · Narrow window (360 px)",
+      "page": "manager",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Motion.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1289,
+      "title": "9 · Warning and manager motion",
+      "page": "motion",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "WarnHot.dc.html",
+    "WarnCpu.dc.html",
+    "WarnRam.dc.html",
+    "WarnDisk.dc.html",
+    "Live.dc.html",
+    "Drives.dc.html",
+    "Folders.dc.html",
+    "Narrow.dc.html",
+    "Motion.dc.html"
+  ],
+  "notes": {
+    "t-warnings": {
+      "x": 0,
+      "y": -300,
+      "text": "Health warnings: four dialogs that open when the computer runs hot, busy, short of memory or short of disk",
+      "kind": "title1",
+      "maxW": 7720,
+      "page": "warnings"
+    },
+    "t-manager": {
+      "x": 0,
+      "y": -300,
+      "text": "Storage and health manager: the new Control centre page",
+      "kind": "title1",
+      "maxW": 7720,
+      "page": "manager"
+    },
+    "t-motion": {
+      "x": 0,
+      "y": -300,
+      "text": "Motion: what moves on this canvas and how reduced motion stills it",
+      "kind": "title1",
+      "maxW": 1840,
+      "page": "motion"
+    },
+    "sticky-warnhot": {
+      "x": 1480,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "warnings",
+      "text": "The processor too hot warning. The chart shows the readings, the limit line, the shaded stretch the reading must stay above (30 seconds), and the dashed line it must fall under before the warning can open again. Below it, the programs using the most processor, a Task Manager button and Open the manager.\nTry: Tweaks > stage (live, snoozed preview, held in game mode) and value; press Snooze 1 hour, Dismiss or Open the manager.\nUnbuilt: the dialog, the timing and the game mode hold are not in the app yet. The temperature depends on a sensor the computer may not report; program names are examples."
+    },
+    "sticky-warncpu": {
+      "x": 3440,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "warnings",
+      "text": "The processor overloaded warning: chart with limit, sustain and reopen lines, the programs using the most processor (they rise in after a short read), a Task Manager button and Open the manager.\nTry: Tweaks > stage and value; press each dialog button to see its result card.\nUnbuilt: the dialog and the program list are design only; program names are examples."
+    },
+    "sticky-warnram": {
+      "x": 5400,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "warnings",
+      "text": "The memory overloaded warning: chart, how much memory is free, the programs using the most memory, a Task Manager button and Open the manager.\nTry: Tweaks > stage and value; press each dialog button.\nUnbuilt: the dialog is design only; program names and sizes are examples."
+    },
+    "sticky-warndisk": {
+      "x": 7360,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "warnings",
+      "text": "The low disk space warning. It opens only when a drive has less than 10 percent free and less than 20 GB free. The main action, Clean up C:, opens Clean up for that drive.\nTry: Tweaks > stage and value (GB free); press Clean up C:, Snooze 1 hour or Dismiss.\nUnbuilt: the dialog is design only; the drive values are examples."
+    },
+    "sticky-live": {
+      "x": 1480,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "manager",
+      "text": "The top of the Storage and health page: live processor, memory and temperature readings with six minute lines, then the warning switches, limit chips, preview buttons, how long before it warns, and the snoozed list.\nTry: Tweaks > theme (dark or light) and sensor (reported or not reported); change limit chips and press Preview.\nUnbuilt: the page does not exist in the app yet. The light theme is drawn on this board only."
+    },
+    "sticky-drives": {
+      "x": 3440,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "manager",
+      "text": "Every drive with its free space, and the seven clean up targets for the chosen drive with sizes, the administrator tag, and Clean selected.\nTry: Tweaks > stage (idle, scanning, ready, cleaning, done, error) and drives; pick a drive and tick targets.\nUnbuilt: scanning and removal are design only; sizes are examples and nothing is deleted."
+    },
+    "sticky-folders": {
+      "x": 5400,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "manager",
+      "text": "The largest folders card with size bars and Open in File Explorer, the More from Windows buttons, and the danger confirm window: turn both keys, then slide all the way, before Clean up wakes.\nTry: Tweaks > stage (idle, scanning, done); turn the keys and drag the slider.\nUnbuilt: the folder measurement is design only; the confirm window exists in the app and this board follows it."
+    },
+    "sticky-narrow": {
+      "x": 7360,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "manager",
+      "text": "The whole page at the narrowest Control centre width, in three stretches of one scroll, plus a list showing where every wide control goes.\nTry: the accent and motion Tweaks.\nUnbuilt: the narrow layout is not built. Nothing is removed at this width; every control has a place."
+    },
+    "sticky-motion": {
+      "x": 1480,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "motion",
+      "text": "The nine motions on this canvas with timing, curve and reason. Dramatic: warning arrives, heat glow, cleaning flows, done sweep. Normal: live value glides, busy programs rise in, low disk bar fills, chips and switches, snooze and dismiss leave.\nTry: the motion Tweak, and reduced motion in the system to see the still versions.\nUnbuilt: none of this motion is in the app yet. Timings are proposals."
+    }
+  },
+  "designSystems": []
+}

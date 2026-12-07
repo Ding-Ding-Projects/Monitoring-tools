@@ -1,0 +1,44 @@
+[
+  {
+    "file": "health-live.png",
+    "caption": "Storage and health: live processor, memory and temperature readings from this machine",
+    "width": 2360,
+    "height": 1640
+  },
+  {
+    "file": "health-warnings.png",
+    "caption": "Storage and health: the four warnings, their limits and the preview buttons",
+    "width": 2360,
+    "height": 1640
+  },
+  {
+    "file": "health-drives.png",
+    "caption": "Storage and health: every drive with its free space (sample drives), and the clean-up list for the chosen one",
+    "width": 2360,
+    "height": 1640
+  },
+  {
+    "file": "health-warn-hot.png",
+    "caption": "Processor too hot warning, opened with sample readings",
+    "width": 1104,
+    "height": 1161
+  },
+  {
+    "file": "health-warn-cpu.png",
+    "caption": "Processor overloaded warning with the busiest programs, opened with sample readings",
+    "width": 1104,
+    "height": 1130
+  },
+  {
+    "file": "health-warn-ram.png",
+    "caption": "Memory overloaded warning with the programs using the most memory, opened with sample readings",
+    "width": 1104,
+    "height": 1130
+  },
+  {
+    "file": "health-warn-disk.png",
+    "caption": "Low disk space warning with Clean up, opened with a sample free space figure",
+    "width": 1104,
+    "height": 796
+  }
+]

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Storage and health · largest folders and the confirm step</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Roboto';src:url('./fonts/roboto-latin-1404ca34.woff2') format('woff2');font-weight:100 900;font-style:normal}
+@font-face{font-family:'Roboto Mono';src:url('./fonts/roboto-mono-latin-b81cd551.woff2') format('woff2');font-weight:100 700;font-style:normal}
+body{margin:0;background:#0A0F0D}
+*{box-sizing:border-box}
+.root{color-scheme:dark;--primary:var(--accent);--on-primary:color-mix(in srgb,var(--accent) 16%,#000);--primary-container:color-mix(in srgb,var(--accent) 30%,#0F1512);--on-primary-container:color-mix(in srgb,var(--accent) 52%,#fff);--secondary-container:#354B41;--on-secondary-container:#CFE9DB;--tertiary-container:#244C5D;--on-tertiary-container:#C2E8FD;--ground:#0A0F0D;--surface:#0F1512;--low:#171D1A;--container:#1B211E;--high:#262B28;--highest:#303633;--on-surface:#DEE4DF;--on-variant:#BFC9C2;--outline:#89938C;--outline-variant:#404943;--amber:#FFB95F;--amber-wash:#3B2A12;--on-amber-wash:#FFDDB8;--danger:#FFB4AB;--danger-wash:#93000A;--on-danger-wash:#FFDAD6;--violet:#CFBCFF;--violet-wash:#2B2640;--shadow:0 18px 40px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35)}
+.root.light{color-scheme:light;--primary:color-mix(in srgb,var(--accent) 46%,#000);--on-primary:#FFFFFF;--primary-container:color-mix(in srgb,var(--accent) 40%,#fff);--on-primary-container:color-mix(in srgb,var(--accent) 20%,#000);--secondary-container:#CFE9DB;--on-secondary-container:#09201A;--tertiary-container:#C2E8FD;--on-tertiary-container:#001F2A;--ground:#E9EFEA;--surface:#F5FBF6;--low:#EFF5F0;--container:#E9EFEA;--high:#FFFFFF;--highest:#DEE4DF;--on-surface:#171D1A;--on-variant:#404943;--outline:#5F6862;--outline-variant:#BFC9C2;--amber:#855300;--amber-wash:#FFDDB8;--on-amber-wash:#2A1700;--danger:#BA1A1A;--danger-wash:#FFDAD6;--on-danger-wash:#410002;--violet:#5B4A8E;--violet-wash:#E8DEFF;--shadow:0 18px 40px rgba(23,29,26,.16),0 2px 6px rgba(23,29,26,.12)}
+.root{background:var(--surface);color:var(--on-surface);font-family:'Roboto','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased;width:max-content;min-width:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.i{flex:none;display:inline-block;vertical-align:middle;fill:currentColor}
+.mono{font-family:'Roboto Mono',Consolas,monospace}
+.board{padding:40px 48px 56px}
+.bh{display:flex;align-items:flex-start;gap:16px;margin-bottom:32px}
+.bh .no{width:40px;height:40px;border-radius:20px;background:var(--secondary-container);color:var(--on-secondary-container);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:16px;flex:none}
+.bh h1{margin:0;font-size:28px;line-height:36px;font-weight:400}
+.bh p{margin:4px 0 0;max-width:900px;color:var(--on-variant);font-size:14px;line-height:21px}
+.bh .sp{flex:1}
+.cell{display:flex;flex-direction:column;gap:14px;min-width:0}
+.cap{display:flex;gap:10px;align-items:flex-start}
+.cap .k{width:24px;height:24px;border-radius:12px;background:var(--secondary-container);color:var(--on-secondary-container);font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.cap b{display:block;font-weight:500;font-size:14px;line-height:20px}
+.cap span{display:block;color:var(--on-variant);font-size:12.5px;line-height:18px;margin-top:2px}
+.kbd{font-family:'Roboto Mono',monospace;font-size:11.5px;line-height:1;padding:3px 6px;border-radius:6px;border:1px solid var(--outline-variant);color:var(--on-variant);background:var(--low);white-space:nowrap}
+.muted{color:var(--on-variant)}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1;min-width:0}
+/* buttons */
+.btn{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;line-height:1;white-space:nowrap;background:var(--secondary-container);color:var(--on-secondary-container);transition:background-color .2s cubic-bezier(.2,0,0,1),box-shadow .2s,transform .35s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.btn:hover{background:color-mix(in srgb,var(--on-secondary-container) 10%,var(--secondary-container))}
+.btn:active{transform:scale(.96)}
+.btn.p{background:var(--primary);color:var(--on-primary);padding:0 22px 0 18px}
+.btn.p:hover{background:color-mix(in srgb,var(--on-primary) 10%,var(--primary));box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.btn.g{background:transparent;color:var(--primary);padding:0 14px}
+.btn.g:hover{background:color-mix(in srgb,var(--primary) 10%,transparent)}
+.btn.d{background:var(--danger-wash);color:var(--on-danger-wash)}
+.btn.o{background:transparent;border:1px solid var(--outline-variant);color:var(--primary)}
+.btn.o:hover{background:color-mix(in srgb,var(--primary) 8%,transparent)}
+.btn.sm{height:32px;padding:0 14px;font-size:13px}
+.btn[disabled]{opacity:.38;pointer-events:none}
+.btn:focus-visible,.chip:focus-visible,.ibtn:focus-visible,.drv:focus-visible,.key:focus-visible,.cb:focus-visible,.swb:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--primary)}
+.btn.focus{box-shadow:0 0 0 2px var(--high),0 0 0 4px var(--primary)}
+.ibtn{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:var(--on-variant);flex:none;transition:background-color .2s}
+.ibtn:hover{background:color-mix(in srgb,var(--on-variant) 12%,transparent)}
+.chip{height:32px;padding:0 12px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;line-height:1;border:1px solid var(--outline-variant);color:var(--on-variant);white-space:nowrap;transition:background-color .22s cubic-bezier(.2,0,0,1),color .22s,border-color .22s}
+.chip:hover{background:color-mix(in srgb,var(--on-variant) 8%,transparent)}
+.chip.on{background:var(--secondary-container);color:var(--on-secondary-container);border-color:transparent}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:500;line-height:1;background:var(--secondary-container);color:var(--on-secondary-container);white-space:nowrap}
+.pill.ok{background:var(--primary-container);color:var(--on-primary-container)}
+.pill.warn{background:var(--amber-wash);color:var(--amber)}
+.pill.bad{background:var(--danger-wash);color:var(--on-danger-wash)}
+.pill.vio{background:var(--violet-wash);color:var(--violet)}
+.pill.line{background:transparent;border:1px solid var(--outline-variant);color:var(--on-variant)}
+/* cards */
+.card{background:var(--container);border:1px solid var(--outline-variant);border-radius:24px;padding:20px 22px}
+.card .ch{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.card .ch .t{font-size:18px;line-height:24px;font-weight:500}
+.card .ch .s{font-size:12.5px;line-height:18px;color:var(--on-variant);margin-top:2px}
+.bar{height:8px;border-radius:4px;background:var(--highest);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--primary);transition:width .5s cubic-bezier(.2,0,0,1)}
+.banner{border-radius:16px;padding:12px 14px;display:flex;gap:12px;font-size:12.5px;line-height:18px;align-items:flex-start;color:var(--on-surface)}
+.banner.danger{background:var(--danger-wash);color:var(--on-danger-wash)}
+.banner.danger .i{color:var(--danger)}
+.root:not(.light) .banner.danger{background:color-mix(in srgb,var(--danger-wash) 55%,var(--high))}
+.root:not(.light) .banner.danger .i{color:var(--danger)}
+.banner.amber{background:var(--amber-wash);color:var(--on-amber-wash)}
+.banner.amber .i{color:var(--amber)}
+.banner.info{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.banner.ok{background:var(--primary-container);color:var(--on-primary-container)}
+.banner.vio{background:var(--violet-wash);color:var(--on-surface)}
+.banner.vio .i{color:var(--violet)}
+.sw{width:52px;height:32px;border-radius:16px;border:2px solid var(--outline);background:var(--highest);position:relative;flex:none;display:inline-block;transition:background-color .25s cubic-bezier(.2,0,0,1),border-color .25s}
+.sw::after{content:"";position:absolute;top:50%;left:6px;width:16px;height:16px;border-radius:8px;background:var(--outline);transform:translateY(-50%);transition:left .3s cubic-bezier(.34,1.56,.64,1),width .3s,height .3s,background-color .25s}
+.sw.on{background:var(--primary);border-color:var(--primary)}
+.sw.on::after{left:24px;width:22px;height:22px;border-radius:11px;background:var(--on-primary)}
+.swb{border-radius:18px;display:inline-flex}
+/* motion */
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes rise40{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes heat{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.95;transform:scale(1.08)}}
+@keyframes fillw{from{width:0}}
+@keyframes flow{from{background-position:0 0}to{background-position:40px 0}}
+@keyframes sweep{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes draw{from{stroke-dashoffset:var(--len,800)}to{stroke-dashoffset:0}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes breathe{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c,var(--primary)) 55%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes leaveloop{0%,8%{opacity:0;transform:translateY(16px)}18%,62%{opacity:1;transform:none}70%,100%{opacity:0;transform:translateY(10px) scale(.98)}}
+@keyframes leave{to{opacity:0;transform:translateY(10px) scale(.98)}}
+.rise{animation:rise .48s cubic-bezier(.34,1.36,.64,1) both}
+.rise40{animation:rise40 .38s cubic-bezier(.05,.7,.1,1) both}
+.fill{animation:fillw .9s cubic-bezier(.05,.7,.1,1) both}
+.flowbar{background-image:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--on-primary) 22%,transparent) 0 10px,transparent 10px 20px);background-size:40px 100%;animation:flow .9s linear infinite}
+.draw{stroke-dasharray:var(--len,800);animation:draw 1.4s cubic-bezier(.2,0,0,1) both}
+.shim{background:linear-gradient(90deg,var(--highest) 0,color-mix(in srgb,var(--on-surface) 14%,var(--highest)) 50%,var(--highest) 100%);background-size:400px 100%;animation:shimmer 1.2s linear infinite}
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.dlg{width:520px;border-radius:28px;background:var(--high);border:1px solid var(--outline-variant);box-shadow:var(--shadow);padding:20px 24px 18px;position:relative;overflow:hidden}
+.dlg .dh{display:flex;align-items:center;gap:14px;margin-bottom:14px;position:relative}
+.chip44{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.chip44.danger{background:var(--danger-wash);color:var(--danger)}
+.root:not(.light) .chip44.danger{color:#FFDAD6}
+.chip44.amber{background:var(--amber-wash);color:var(--amber)}
+.chip44.vio{background:var(--violet-wash);color:var(--violet)}
+.dlg .t22{font-size:22px;line-height:28px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlg .s12{font-size:12px;line-height:16px;color:var(--on-variant);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlg .val{font-size:40px;line-height:48px;font-weight:400;letter-spacing:-.5px;position:relative;font-variant-numeric:tabular-nums}
+.dlg .pbar{height:10px;border-radius:5px;background:var(--highest);overflow:hidden;margin-top:6px;position:relative}
+.dlg .pbar i{display:block;height:100%;border-radius:5px;transition:width .5s cubic-bezier(.2,0,0,1)}
+.dlg .pbar i.danger{background:var(--danger)}
+.dlg .pbar i.amber{background:var(--amber)}
+.dlg .lim{margin-top:8px;font-size:12.5px;line-height:18px;color:var(--on-variant)}
+.dlg .lab{margin:14px 0 6px;font-size:12px;color:var(--on-variant)}
+.dlg .pr{display:flex;align-items:baseline;gap:12px;padding:3px 0;font-size:12px}
+.dlg .pr .n{flex:1;min-width:0;font-family:'Roboto Mono',monospace;font-size:12.5px;color:var(--on-surface);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlg .pr .u{color:var(--on-variant);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dlg .abar{display:flex;align-items:center;gap:4px;margin-top:20px;flex-wrap:wrap}
+.dlg .abar .btn.g{color:var(--on-surface)}
+.dlg .abar .btn.p{margin-left:auto}
+.dlg .abar .btn.g .i{color:var(--on-variant)}
+.dlg .foot{margin-top:10px;font-size:11.5px;color:var(--on-variant);display:flex;gap:8px;align-items:center}
+.glow{position:absolute;left:-30px;top:40px;width:260px;height:160px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,#FF5A3C 55%,transparent),transparent);filter:blur(8px);animation:heat 2.4s ease-in-out infinite;pointer-events:none}
+.root.light .glow{background:radial-gradient(closest-side,rgba(255,90,60,.28),transparent)}
+.dlg.ghost{animation:none;opacity:.42;filter:saturate(.35);pointer-events:none}
+
+.pgh .eb{font-size:12px;font-weight:500;letter-spacing:.4px;color:var(--primary)}
+.pgh .tt{font-size:30px;line-height:38px;font-weight:400;margin-top:4px}
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.gt{background:var(--low);border:1px solid var(--outline-variant);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.gt .top{display:flex;align-items:center;gap:16px}
+.gt .big{font-size:32px;line-height:38px;font-variant-numeric:tabular-nums}
+.gt .lb{font-size:13px;font-weight:500}
+.gt .sb{font-size:12px;line-height:17px;color:var(--on-variant)}
+.ring circle.v{transition:stroke-dashoffset .9s cubic-bezier(.05,.7,.1,1)}
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.wb{background:var(--low);border:1px solid var(--outline-variant);border-radius:20px;padding:14px 16px}
+.wb .hd{display:flex;align-items:flex-start;gap:12px}
+.wb .hd .t{font-size:14px;font-weight:500}
+.wb .hd .s{font-size:12px;line-height:17px;color:var(--on-variant);margin-top:2px}
+.lim{font-size:12px;color:var(--on-variant);margin:12px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.drv{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;border-radius:16px;border:1px solid transparent;transition:background-color .2s cubic-bezier(.2,0,0,1),border-color .2s}
+.drv:hover{background:color-mix(in srgb,var(--on-surface) 5%,transparent)}
+.drv.sel{background:color-mix(in srgb,var(--primary) 10%,var(--container));border-color:color-mix(in srgb,var(--primary) 45%,transparent)}
+.drv .lt{width:44px;height:44px;border-radius:12px;background:var(--highest);display:flex;align-items:center;justify-content:center;color:var(--on-variant)}
+.drv.sel .lt{background:var(--primary-container);color:var(--on-primary-container)}
+.drv .nm{font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.drv .fm{font-size:12px;color:var(--on-variant);font-weight:400}
+.drv .bar{margin-top:8px;height:6px}
+.drv .bar i.danger{background:var(--danger)}
+.drv .fr{font-size:12px;color:var(--on-variant);margin-top:5px;font-variant-numeric:tabular-nums}
+.tg{display:grid;grid-template-columns:28px 1fr 96px;gap:12px;align-items:start;padding:11px 4px;border-top:1px solid var(--outline-variant)}
+.cb{width:20px;height:20px;border-radius:5px;border:2px solid var(--outline);display:flex;align-items:center;justify-content:center;margin-top:1px;transition:background-color .18s,border-color .18s;color:var(--on-primary)}
+.cb.on{background:var(--primary);border-color:var(--primary)}
+.cb[disabled]{opacity:.38}
+.tg .t{font-size:13.5px;font-weight:500;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tg .d{font-size:12px;line-height:17px;color:var(--on-variant);margin-top:2px}
+.tg .z{text-align:right;font-size:13px;font-variant-numeric:tabular-nums;padding-top:1px}
+.tag{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px;background:var(--amber-wash);color:var(--amber);white-space:nowrap}
+.prog{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--on-variant);margin:10px 0}
+.pbar2{height:8px;border-radius:4px;background:var(--highest);overflow:hidden;flex:1}
+.pbar2 i{display:block;height:100%;background:var(--primary);border-radius:4px;transition:width .5s cubic-bezier(.2,0,0,1)}
+.sweepwrap{position:relative;overflow:hidden}
+.sweepwrap::after{content:"";position:absolute;inset:0;width:30%;background:linear-gradient(90deg,transparent,color-mix(in srgb,#fff 28%,transparent),transparent);transform:translateX(-120%);animation:sweep .9s cubic-bezier(.2,0,0,1) .25s 1 both;pointer-events:none}
+.fo{display:grid;grid-template-columns:1fr 92px 40px;gap:12px;align-items:center;padding:8px 4px;border-top:1px solid var(--outline-variant)}
+.fo .p{font-family:'Roboto Mono',monospace;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fo .bar{height:6px;margin-top:6px}
+.fo .z{text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.key{height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--outline-variant);display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:500;transition:background-color .22s,border-color .22s,color .22s}
+.key .i{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.key.on{background:var(--danger-wash);color:var(--on-danger-wash);border-color:transparent}
+.key.on .i{transform:rotate(90deg)}
+.slide{position:relative;height:52px;border-radius:26px;background:var(--highest);overflow:hidden;width:100%;display:block;text-align:left}
+.slide .f{position:absolute;left:0;top:0;bottom:0;border-radius:26px;background:color-mix(in srgb,var(--danger) 35%,var(--highest));transition:width .6s cubic-bezier(.2,0,0,1)}
+.slide .th{position:absolute;top:4px;width:44px;height:44px;border-radius:22px;background:var(--outline);display:flex;align-items:center;justify-content:center;color:var(--surface);transition:left .6s cubic-bezier(.2,0,0,1),background-color .2s}
+.slide.on .th{background:var(--danger)}
+.slide .lbl{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--on-variant)}
+.slide[disabled]{opacity:.5;cursor:not-allowed}
+</style>
+</helmet>
+<div class="root {{themeClass}} {{motionCls}}" style="--accent:{{accent}}">
+<div class="board" id="board">
+<header class="bh"><span class="no" aria-hidden="true">7</span><div><h1>Largest folders and the confirm step</h1><p>The Largest folders card measures the top of the chosen drive in the background and lists folders by size, each with a size bar and Open in File Explorer. Beside it, the danger confirm window that every clean-up passes through, because removal is permanent.</p></div><span class="sp"></span></header>
+<div style="display:flex;gap:32px;align-items:flex-start;width:1344px">
+<div style="display:flex;flex-direction:column;gap:20px;width:740px;flex:none">
+<section class="card rise"><div class="ch"><span class="muted" style="margin-top:2px"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-folder_open"/></svg></span><div style="flex:1"><div class="t">Largest folders on C:</div><div class="s">What is using the space, measured folder by folder at the top of the drive. Nothing is changed; open a folder to decide yourself.</div></div>
+  <sc-if value="{{canScan}}"><button class="btn {{scanCls}} sm" onClick="{{scan}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>{{scanText}}</button></sc-if></div>
+  <sc-if value="{{isIdle}}"><div class="row" style="gap:14px;padding:18px;border-radius:16px;background:var(--low)"><span class="muted"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg></span><span class="muted" style="font-size:13px;flex:1">Scanning reads every folder at the top of C:, so it can take a minute on a large drive. You can cancel at any time.</span></div></sc-if>
+  <sc-if value="{{isScanning}}"><div class="prog"><span class="mono" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:380px">Measuring C:\Users\…\AppData\Local\Packages</span><span class="pbar2"><i class="flowbar" style="width:100%"></i></span><button class="btn g sm" onClick="{{cancel}}">Cancel</button></div></sc-if>
+  <div><sc-for list="{{rows}}" as="f" hint-placeholder-count="7">
+    <div class="fo rise" style="animation-delay:{{f.delay}}"><div style="min-width:0"><div class="row" style="gap:8px"><span class="p">{{f.path}}</span><sc-if value="{{f.least}}"><span class="tag" title="Some files here could not be read, so the folder is at least this big.">at least</span></sc-if></div><div class="bar"><i class="fill" style="width:{{f.w}}%;animation-delay:{{f.delay}}"></i></div></div>
+      <div class="z">{{f.size}}</div><button class="ibtn" aria-label="Open {{f.path}} in File Explorer" title="Open in File Explorer"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-open_in_new"/></svg></button></div>
+  </sc-for></div>
+  <sc-if value="{{isDone}}"><div class="muted" style="font-size:12px;margin:10px 4px 0">“at least”: some files here could not be read, so the folder is at least this big.</div></sc-if>
+</section>
+<section class="card rise" style="animation-delay:120ms"><div class="ch"><span class="muted" style="margin-top:2px"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-tune"/></svg></span><div style="flex:1"><div class="t">More from Windows</div><div class="s">Windows' own tools for what this page does not clear, such as old Windows versions and system restore points.</div></div></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn o"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-open_in_new"/></svg>Storage settings</button><button class="btn o"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-open_in_new"/></svg>Disk Cleanup</button><button class="btn o"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-list"/></svg>Task Manager</button></div>
+</section></div>
+<div class="cell" style="flex:1;min-width:0"><div class="cap"><span class="k">A</span><div><b>Asked first, every time</b><span>Clean selected opens the app's danger confirm window. Turn both keys, then slide all the way; only then does Clean up wake. Try it.</span></div></div>
+  <div class="dlg rise40" style="width:520px;padding:22px 24px 20px" role="dialog" aria-label="Clean 5 items on C:">
+    <span class="chip44 danger" style="margin-bottom:14px"><svg class="i " width="24" height="24" aria-hidden="true"><use href="#i-delete"/></svg></span>
+    <div style="font-size:22px;line-height:28px">Clean 5 items on C:?</div>
+    <div class="muted" style="font-size:13px;line-height:20px;margin-top:8px">This permanently removes 4.1 GB from: Your temporary files, Windows temporary files, Crash dumps, Windows error reports, Thumbnail cache. Files in use are skipped, never forced.</div>
+    <div style="margin-top:18px;font-size:13px">To go ahead, turn both keys, then slide all the way.</div>
+    <div class="row" style="gap:10px;margin:10px 0 14px"><button class="key {{k1?'on':''}}" aria-pressed="{{k1}}" onClick="{{t1}}"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-vpn_key"/></svg>First key</button><button class="key {{k2?'on':''}}" aria-pressed="{{k2}}" onClick="{{t2}}"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-vpn_key"/></svg>Second key</button></div>
+    <button class="slide {{slid?'on':''}}" disabled="{{locked}}" role="slider" aria-label="Slide to confirm" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{slid?100:0}}" onClick="{{slide}}"><span class="f" style="width:{{slid?'100%':'0'}}"></span><span class="lbl">{{slideText}}</span><span class="th" style="left:{{slid?'calc(100% - 48px)':'4px'}}"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-arrow_forward"/></svg></span></button>
+    <div class="muted" style="font-size:12px;margin-top:8px;min-height:17px">{{gateText}}</div>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:20px"><button class="btn g" onClick="{{reset}}">Keep it</button><button class="btn d" disabled="{{okOff}}" onClick="{{ok}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-delete"/></svg>Clean up</button></div>
+  </div>
+  <div class="cap" style="margin-top:14px"><span class="k">B</span><div><b>Three steps, nothing else presses it</b><span>No menu entry, keyboard shortcut or copy action can press Clean up or step around the keys.</span></div></div>
+  <div class="row" style="gap:10px;width:520px"><div class="card" style="flex:1;padding:12px 14px;border-radius:18px"><div class="row" style="gap:8px"><span class="pill line" style="padding:0 8px">1</span><span style="color:var(--on-variant)"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-vpn_key"/></svg></span></div><div style="font-size:13px;font-weight:500;margin-top:8px">Turn both keys</div><div class="muted" style="font-size:12px">Two separate toggles</div></div><div class="card" style="flex:1;padding:12px 14px;border-radius:18px"><div class="row" style="gap:8px"><span class="pill line" style="padding:0 8px">2</span><span style="color:var(--on-variant)"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-arrow_forward"/></svg></span></div><div style="font-size:13px;font-weight:500;margin-top:8px">Slide all the way</div><div class="muted" style="font-size:12px">Only a full slide counts</div></div><div class="card" style="flex:1;padding:12px 14px;border-radius:18px"><div class="row" style="gap:8px"><span class="pill bad" style="padding:0 8px">3</span><span style="color:var(--on-variant)"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-delete"/></svg></span></div><div style="font-size:13px;font-weight:500;margin-top:8px">Clean up wakes</div><div class="muted" style="font-size:12px">Then the page cleans</div></div></div>
+  <sc-if value="{{confirmed}}"><div class="banner ok rise" style="width:520px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check_circle"/></svg><span>Confirmed. The window closes and the Clean up card shows its progress (board 6). <button class="btn g sm" style="height:24px;padding:0 8px" onClick="{{reset}}">Reset</button></span></div></sc-if>
+</div></div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-folder_open" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-8l-1.41-1.41C10.21 4.21 9.7 4 9.17 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-1 12H5c-.55 0-1-.45-1-1V9c0-.55.45-1 1-1h14c.55 0 1 .45 1 1v8c0 .55-.45 1-1 1z"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 0 0 1.48-5.34c-.47-2.78-2.79-5-5.59-5.34a6.505 6.505 0 0 0-7.27 7.27c.34 2.8 2.56 5.12 5.34 5.59a6.5 6.5 0 0 0 5.34-1.48l.27.28v.79l4.25 4.25c.41.41 1.08.41 1.49 0 .41-.41.41-1.08 0-1.49L15.5 14zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 15c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1s1 .45 1 1v4c0 .55-.45 1-1 1zm1-8h-2V7h2v2z"/></symbol><symbol id="i-open_in_new" viewBox="0 0 24 24" fill="currentColor"><path d="M18 19H6c-.55 0-1-.45-1-1V6c0-.55.45-1 1-1h5c.55 0 1-.45 1-1s-.45-1-1-1H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-6c0-.55-.45-1-1-1s-1 .45-1 1v5c0 .55-.45 1-1 1zM14 4c0 .55.45 1 1 1h2.59l-9.13 9.13a.996.996 0 1 0 1.41 1.41L19 6.41V9c0 .55.45 1 1 1s1-.45 1-1V4c0-.55-.45-1-1-1h-5c-.55 0-1 .45-1 1z"/></symbol><symbol id="i-tune" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18c0 .55.45 1 1 1h5v-2H4c-.55 0-1 .45-1 1zM3 6c0 .55.45 1 1 1h9V5H4c-.55 0-1 .45-1 1zm10 14v-1h7c.55 0 1-.45 1-1s-.45-1-1-1h-7v-1c0-.55-.45-1-1-1s-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1zM7 10v1H4c-.55 0-1 .45-1 1s.45 1 1 1h3v1c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1s-1 .45-1 1zm14 2c0-.55-.45-1-1-1h-9v2h9c.55 0 1-.45 1-1zm-5-3c.55 0 1-.45 1-1V7h3c.55 0 1-.45 1-1s-.45-1-1-1h-3V4c0-.55-.45-1-1-1s-1 .45-1 1v4c0 .55.45 1 1 1z"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="currentColor"><path d="M4 13c.55 0 1-.45 1-1s-.45-1-1-1-1 .45-1 1 .45 1 1 1zm0 4c.55 0 1-.45 1-1s-.45-1-1-1-1 .45-1 1 .45 1 1 1zm0-8c.55 0 1-.45 1-1s-.45-1-1-1-1 .45-1 1 .45 1 1 1zm4 4h12c.55 0 1-.45 1-1s-.45-1-1-1H8c-.55 0-1 .45-1 1s.45 1 1 1zm0 4h12c.55 0 1-.45 1-1s-.45-1-1-1H8c-.55 0-1 .45-1 1s.45 1 1 1zM7 8c0 .55.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1H8c-.55 0-1 .45-1 1zm-3 5c.55 0 1-.45 1-1s-.45-1-1-1-1 .45-1 1 .45 1 1 1zm0 4c.55 0 1-.45 1-1s-.45-1-1-1-1 .45-1 1 .45 1 1 1zm0-8c.55 0 1-.45 1-1s-.45-1-1-1-1 .45-1 1 .45 1 1 1zm4 4h12c.55 0 1-.45 1-1s-.45-1-1-1H8c-.55 0-1 .45-1 1s.45 1 1 1zm0 4h12c.55 0 1-.45 1-1s-.45-1-1-1H8c-.55 0-1 .45-1 1s.45 1 1 1zM7 8c0 .55.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1H8c-.55 0-1 .45-1 1z"/></symbol><symbol id="i-delete" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z"/></symbol><symbol id="i-vpn_key" viewBox="0 0 24 24" fill="currentColor"><path d="M12.65 10a5.998 5.998 0 0 0-6.88-3.88c-2.29.46-4.15 2.29-4.63 4.58A6.006 6.006 0 0 0 7 18a5.99 5.99 0 0 0 5.65-4H17v2c0 1.1.9 2 2 2s2-.9 2-2v-2c1.1 0 2-.9 2-2s-.9-2-2-2h-8.35zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></symbol><symbol id="i-arrow_forward" viewBox="0 0 24 24" fill="currentColor"><path d="M5 13h11.17l-4.88 4.88c-.39.39-.39 1.03 0 1.42.39.39 1.02.39 1.41 0l6.59-6.59a.996.996 0 0 0 0-1.41l-6.58-6.6a.996.996 0 1 0-1.41 1.41L16.17 11H5c-.55 0-1 .45-1 1s.45 1 1 1z"/></symbol><symbol id="i-check_circle" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM9.29 16.29 5.7 12.7a.996.996 0 1 1 1.41-1.41L10 14.17l6.88-6.88a.996.996 0 1 1 1.41 1.41l-7.59 7.59a.996.996 0 0 1-1.41 0z"/></symbol></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6FDBB4","options":["#6FDBB4","#8AB4FF","#FFB870","#CFBCFF"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"stage":{"editor":"enum","options":["idle","scanning","done"],"default":"done","section":"State"},"$preview":{"width":1440,"height":980}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { lp: null, stage: 'done', k1: false, k2: false, slid: false, confirmed: false }; }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  renderVals() {
+    const p = this.props, s = this.state;
+    if (s.lp !== p.stage) { s.lp = p.stage; s.stage = p.stage || 'done'; }
+    const F = [["C:\\Users",214,0],["C:\\XboxGames",96.3,0],["C:\\Program Files",48.2,0],["C:\\Windows",31.6,1],["C:\\ProgramData",22.1,1],["C:\\Program Files (x86)",19.4,0],["C:\\$Recycle.Bin",1.6,1]];
+    const shown = s.stage === 'done' ? F : s.stage === 'scanning' ? F.filter((f, i) => i === 0 || i === 2 || i === 3) : [];
+    const max = 214;
+    const locked = !(s.k1 && s.k2);
+    return { accent: p.accent || '#6FDBB4', motionCls: p.motion === false ? 'still' : '', themeClass: p.theme === 'light' ? 'light' : '',
+      rows: shown.map((f, i) => ({ path: f[0], size: f[1] >= 100 ? f[1].toFixed(0) + ' GB' : f[1].toFixed(1) + ' GB', least: !!f[2], w: (f[1] / max * 100).toFixed(1), delay: (i * 50 + 150) + 'ms' })),
+      isIdle: s.stage === 'idle', isScanning: s.stage === 'scanning', isDone: s.stage === 'done', canScan: s.stage !== 'scanning',
+      scanText: s.stage === 'idle' ? 'Scan drive' : 'Scan again', scanCls: s.stage === 'idle' ? 'p' : 'g',
+      scan: () => { clearTimeout(this.tt); this.setState({ stage: 'scanning' }); this.tt = setTimeout(() => this.setState({ stage: 'done' }), 2400); },
+      cancel: () => { clearTimeout(this.tt); this.setState({ stage: 'idle' }); },
+      k1: s.k1, k2: s.k2, slid: s.slid, locked, okOff: !s.slid, confirmed: s.confirmed,
+      slideText: locked ? 'Locked' : s.slid ? 'Confirmed' : 'Slide all the way',
+      gateText: locked ? 'Turn both keys to unlock the slider.' : s.slid ? 'Ready. Press Clean up.' : 'Unlocked. Slide all the way to confirm.',
+      t1: () => this.setState({ k1: !s.k1, slid: false }), t2: () => this.setState({ k2: !s.k2, slid: false }),
+      slide: () => { if (!locked) this.setState({ slid: true }); },
+      ok: () => this.setState({ confirmed: true }),
+      reset: () => this.setState({ k1: false, k2: false, slid: false, confirmed: false }) };
+  }
+}
+</script>
+</body>
+</html>

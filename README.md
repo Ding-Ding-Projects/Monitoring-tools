@@ -26,7 +26,7 @@ are recorded separately.
 
 **Contents** (each section below opens and closes, so you choose what to read):
 
-- Features: clipboard toasts, quick commands, shortcuts, search and regex builder, Material 3 design, four looks, language, modes, records, tabs and safety, virtual disks, internet watch, game mode, service and tray
+- Features: clipboard toasts, quick commands, shortcuts, search and regex builder, Material 3 design, four looks, language, modes, records, tabs and safety, virtual disks, internet watch, storage and health warnings, game mode, service and tray
 - Install, Control centre, Self-test, Screenshots, Build, Public IP history
 - Release figures and how long a human would have taken
 - Project records: [ROADMAP](ROADMAP.md), [HANDOFF](HANDOFF.md), [CHANGELOG](CHANGELOG.md), [CLOSEOUT_PROMPT](CLOSEOUT_PROMPT.md), [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md)
@@ -178,6 +178,21 @@ A control-centre page for VHD, VHDX and VHD Set files and ISO images, through th
 - When the connection drops, an always-on-top dialog explains where it broke (adapter, IP address, gateway, DNS, upstream, captive portal) with live details, and stays until the connection returns or you dismiss it.
 - One-press **Release & renew** (`ipconfig /release`, `/renew`, `/flushdns`), DNS flush, sign-in page for captive portals, copyable report.
 - **DNS profiles**: switch between Automatic, Google, Cloudflare, Quad9, OpenDNS or your own saved servers from the dialog, the tray menu or the control centre.
+
+</details>
+
+<details>
+<summary><b>Storage and health</b></summary>
+
+- **Four warnings that pop up as dialogs**: processor too hot (90 °C), processor overloaded (90%), memory overloaded (90%) and low disk space (under 10% and 20 GB free). A reading must stay high for the chosen time first, so a short spike never opens one. Each dialog stays on top without taking the keyboard, shows the reading live and, for processor and memory, the six programs using the most. **Dismiss** keeps it quiet until the reading drops; **Snooze 1 hour**; game mode holds them until you stop playing.
+- **A storage and health manager** in the Control centre: live gauges with six-minute lines, every limit, every drive with its free space, a clean-up list per drive (temporary files, crash dumps, error reports, thumbnail cache, Windows Update downloads, Recycle Bin) that scans first and asks before removing anything, and the largest folders on a drive.
+- Readings come from Windows itself with no administrator rights. A computer that publishes no temperature sensor is told so, never shown a guess. Details: [Health warnings and the storage manager](docs/features/system/health-and-storage.md).
+
+![Low disk space warning](docs/evidence/2026-12-07-storage-and-health/health-warn-disk.png)
+![Processor overloaded warning](docs/evidence/2026-12-07-storage-and-health/health-warn-cpu.png)
+![Drives and clean-up](docs/evidence/2026-12-07-storage-and-health/health-drives.png)
+
+Genuine hidden-desktop captures from the built application. The warnings use sample readings and the drive list uses sample drives, so no capture shows this machine's own programs or drive names. [Capture record](docs/evidence/2026-12-07-storage-and-health/README.md)
 
 </details>
 

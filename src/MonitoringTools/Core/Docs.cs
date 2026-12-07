@@ -110,7 +110,7 @@ namespace MonitoringTools.Core
 
         private static int CategoryOrder(string id)
         {
-            int i = Array.IndexOf(new[] { "clipboard", "commands", "network", "game", "files", "minecraft", "search", "app" }, id);
+            int i = Array.IndexOf(new[] { "clipboard", "commands", "network", "system", "game", "files", "minecraft", "search", "app" }, id);
             return i < 0 ? 99 : i;
         }
 
