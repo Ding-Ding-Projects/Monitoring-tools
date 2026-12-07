@@ -41,6 +41,7 @@ const CATEGORY_META = {
   records: { label: 'Records', blurb: 'Changelog, exports, notifications and settings history.', icon: 'M6 3h9l4 4v14H6zM14 3v5h5' },
   safety: { label: 'Safety', blurb: 'Authenticator, element locks, unlock ladder and support tickets.', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' },
   search: { label: 'Search', blurb: 'Search bars everywhere and the regex builder.', icon: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4' },
+  system: { label: 'System health and storage', blurb: 'Too hot, overloaded or low on space warnings, and the storage manager.', icon: 'M4 5h16v10H4zM8 19h8M12 15v4' },
   tabs: { label: 'Tabs', blurb: 'The tab strip.', icon: 'M3 8h6l1.5-2H21v12H3z' },
   tools: { label: 'Tools', blurb: 'Drawing, Base64 beside a file, external editor, progress recovery and publishing.', icon: 'M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5L15 12l-3-3z' },
 };
