@@ -1,25 +1,69 @@
 # Changelog
 
-## v1.0.75
-
-- Start ZIP and VHDX packing directly from copied selections in dedicated progress dialogs.
-- Dismiss verified successful packing and Compose dialogs immediately; retain incomplete outcomes.
-- Add exact `vhd` and `vhd add` clipboard shortcuts and explicit existing-target selection.
-- Stage and verify existing VHDX additions, preserve old content, number collisions and keep rollback backups.
-- Stream detailed Compose startup, observe service health and offer previewed scoped recovery actions.
-- Add action icons while preserving text labels, language switching and keyboard-accessible controls.
-- Verify 23 packing/native checks, 5 Compose dialog checks and the portable documentation workflows.
-
-[Release and source-bound asset manifest](https://github.com/Ding-Ding-Projects/Monitoring-tools/releases/tag/v1.0.75)
-
 Generated from Git history by `node scripts/changelog.mjs`; do not edit by hand. Each release lists the commits
 that landed since the previous release tag, newest first. Dim sum code names appear in the release notes of
 releases published after that feature was added.
 
 ## Unreleased
 
-Commits after v1.0.74, up to `853ae07`.
+Commits after v1.0.76, up to `c996a29`.
 
+- Refresh screenshots for v1.0.76 ([`c996a29`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/c996a29a561e9101f74a2e5ded2fda86c8dbac9b))
+
+## 1.0.76 (2026-12-07)
+
+[Release page](https://github.com/Ding-Ding-Projects/Monitoring-tools/releases/tag/v1.0.76)
+
+- Keep hand-captured screenshots through every screenshot refresh ([`f1bb368`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/f1bb368d431e1a44e0a65381a9eb2992733bd261))
+- Refresh screenshots for v1.0.76 ([`415769c`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/415769ceb93184665b907c1fbc778009625f8181))
+- List the system health category on the docs site ([`18fc2dd`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/18fc2dd91631e5058b5f5ef52da6dd44a2653e35))
+- Refresh screenshots for v1.0.76 ([`0b60c8d`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/0b60c8d2aeef4194cebf7b714d659af8970abd06))
+- Wrap the drive free-space line on the health page ([`fa49c99`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/fa49c99831be609ede61673f8320bce7f8b8acd3))
+- Give each feature its own page on the clean-up and drop design canvas [skip ci] ([`e43feb3`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/e43feb30f6f5d6080746aa43d5fbfa77f30b7acd))
+- Add the clean-up reminder and a drop helper beside every path box ([`02f47a9`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/02f47a9eaab943b09054b702c28d6e56f87a0fe4))
+- Add storage and health warnings and a disk clean-up manager ([`67da8dc`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/67da8dccf03b7272e2e1e1a5c4fdb471f419c00d))
+- Record archive-backed branch cleanup [skip ci] ([`7466012`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/7466012fd8d4a508c9d33c1f7a458a746decc00b))
+- Refresh completed cleanup verdict [skip ci] ([`cf10438`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/cf1043866c74bf96992a94fd530f80320b3531e2))
+- Record archive-backed task closeout [skip ci] ([`402badf`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/402badf19deadcc34c16fb86a433e2005bb22e17))
+- Record verified packing and Compose delivery [skip ci] ([`c527c1e`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/c527c1ea08402e3e618cec01302b2542f6915831))
+- Report manual release statistics through automation [skip ci] ([`61f9734`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/61f9734b7a17f0d0327d434885eb0e1068fe70da))
+- Support explicit data directories for the documentation companion [skip ci] ([`8ba59c7`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/8ba59c7b7a7510262558bcdb22b9f04b0963b67a))
+- Bind documentation downloads to the verified manual release [skip ci] ([`651b14b`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/651b14bace381da22e68bf22a32ffe58bc06fac7))
+- Publish final icon captures and native verification record [skip ci] ([`8a99d03`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/8a99d03be1f19c49c8789a525b986c19efd5ac52))
+
+## 1.0.75 (2026-11-15)
+
+[Release page](https://github.com/Ding-Ding-Projects/Monitoring-tools/releases/tag/v1.0.75)
+
+- Document safe existing-disk additions and retain native evidence [skip ci] ([`1d6541f`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/1d6541f0016b150a8cb9bde035cc42e9af5a91bd))
+- Add existing icons to Compose action buttons ([`df0935c`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/df0935c788d6cfe762bc4f205df5592e02428676))
+- Add existing icons to packing dialog actions ([`1d990c4`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/1d990c4379255fb308606c10ab7c12cd864293b9))
+- Check pristine overlap inventory before packing fixtures run ([`78166b5`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/78166b54c6864e464630a4053c1f7ca4a5b882e0))
+- Consume matching clipboard selections across packing entry points ([`ba498eb`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/ba498ebf84778e2434e51fbdbeb257e83fa0c4ba))
+- Hold both path and identity locks through disk replacement ([`77dc80a`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/77dc80a9450cd80888b1e3fab6348c64d877bb7c))
+- Expose verified disk additions with identity and rollback checks ([`5e80996`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/5e80996b461b8638268076b941880e8430447a51))
+- Stage transactional additions to existing virtual disks ([`cfc049a`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/cfc049a1849a046cb94f8c350236209ee39ee86e))
+- Preserve delivery preparation and clipboard shortcut progress [skip ci] ([`32966bd`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/32966bd794b496e8a4b5db0afd1b80c5e70b0145))
+- Dismiss verified packing and support exact clipboard vhd shortcut ([`22b794e`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/22b794e88408d4557cd2522260e4a248c26c30ed))
+- Dismiss Compose progress after verified service readiness ([`5b39638`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/5b396383233874807dd099affc9b1e9f54194c78))
+- Document packing and Compose verification checkpoint [skip ci] ([`0536b24`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/0536b2489faac68410c11a04f960bb42d8dbced2))
+- Mask embedded profile paths in packing diagnostics ([`e1e42d9`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/e1e42d91b14528f72525a6ad6838386de6bbbacf))
+- Mask packing display paths and stop completed transfer estimates ([`d356f76`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/d356f76ec39e84377d674886f8dd811765ac81e3))
+- Mask personal path segments in Compose display copy ([`da2563e`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/da2563efd235504b8fda76aa7e83e3eca6ab4e94))
+- Isolate direct packing fixtures and identify held result windows ([`4598242`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/459824245dcc9626fb723a44cd97b042daef26a9))
+- Keep Compose actions visible and theme diagnostic controls ([`427baea`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/427baea56e1aff0658accd3d8e318780f04c199f))
+- Add opt-in native VHDX packing verification receipt ([`17b7f10`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/17b7f1028f738e1d8169fc13f2520927d5d25a08))
+- Add explicit live Compose dialog verification route ([`28a4468`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/28a4468b04b4f75224eb65302ba11b84aa866d21))
+- Qualify packing dialog localization calls ([`c42e6d5`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/c42e6d5747a6955b99b505895365d7d1b9424424))
+- Qualify Compose dialog language service references ([`fe17f43`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/fe17f4390143ec4c6b4d5806c80ec2f17d46cbed))
+- Prevent repeated packing starts and refresh localized results ([`c3c623e`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/c3c623ed9b876b6820f49114b8091e16f7792a80))
+- Restore Compose dialog labels on live language changes ([`8c73544`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/8c735445610e1f2b28733fca25493edb8ce4057c))
+- Bound packing traversal depth and simplify overlap detection ([`ebfaccc`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/ebfaccc68352077000f6997e4aaa71a0e886a5ea))
+- Add contextual Compose diagnostics and targeted retries ([`00b5d4c`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/00b5d4c1cd37c2fbd5e73f4c5c099dd521ddb101))
+- Start direct ZIP and VHDX packing in retained progress dialogs ([`5c7a113`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/5c7a113fa0fb4a6f4c3ab07a4bed526f728fe4e0))
+- Suppress multiline private keys and environment diagnostics ([`ef10f2b`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/ef10f2bc8dd96f813da3da80c1c98620ce1ce0be))
+- Add live Compose startup and scoped recovery dialog ([`eab425c`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/eab425c2f44e12d6c216f367d04926dfad4a784c))
+- Record v1.0.74 figures and changelog ([`d655bb6`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/d655bb66892796b1e101f58daf57a1149510508f))
 - Refresh screenshots for v1.0.74 ([`853ae07`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/853ae072ebe40d59f3af00dd86040bc0b466dad7))
 
 ## 1.0.74 (2026-11-10)
