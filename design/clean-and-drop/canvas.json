@@ -17,10 +17,6 @@
     {
       "id": "drop",
       "name": "Path drop helper"
-    },
-    {
-      "id": "motion",
-      "name": "Motion"
     }
   ],
   "boards": {
@@ -59,7 +55,7 @@
       "y": 0,
       "w": 1440,
       "h": 1382,
-      "title": "4 · Drop helper states",
+      "title": "5 · Drop helper states",
       "page": "drop",
       "expand": "fill",
       "is_interactive": true
@@ -69,7 +65,7 @@
       "y": 0,
       "w": 1440,
       "h": 900,
-      "title": "5 · Where the helper goes",
+      "title": "6 · Where the helper goes",
       "page": "drop",
       "expand": "fill",
       "is_interactive": true
@@ -79,18 +75,28 @@
       "y": 0,
       "w": 1440,
       "h": 800,
-      "title": "6 · Narrow window",
+      "title": "7 · Narrow window",
       "page": "drop",
       "expand": "fill",
       "is_interactive": true
     },
-    "Motion.dc.html": {
-      "x": 0,
+    "MotionReminder.dc.html": {
+      "x": 5880,
       "y": 0,
       "w": 1440,
-      "h": 1087,
-      "title": "7 · Motion",
-      "page": "motion",
+      "h": 661,
+      "title": "4 · Motion",
+      "page": "reminder",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "MotionDrop.dc.html": {
+      "x": 5880,
+      "y": 0,
+      "w": 1440,
+      "h": 679,
+      "title": "8 · Motion",
+      "page": "drop",
       "expand": "fill",
       "is_interactive": true
     }
@@ -99,10 +105,11 @@
     "Reminder.dc.html",
     "ReminderCantonese.dc.html",
     "ReminderSettings.dc.html",
+    "MotionReminder.dc.html",
     "DropHelper.dc.html",
     "DropPlaces.dc.html",
     "DropNarrow.dc.html",
-    "Motion.dc.html"
+    "MotionDrop.dc.html"
   ],
   "notes": {
     "t-reminder": {
@@ -110,7 +117,7 @@
       "y": -300,
       "text": "Clean-up reminder: a small notification, at most once every 3 hours, that always carries the full reason",
       "kind": "title1",
-      "maxW": 5760,
+      "maxW": 7680,
       "page": "reminder"
     },
     "t-drop": {
@@ -118,16 +125,8 @@
       "y": -300,
       "text": "Path drop helper: a drop zone right beside every local folder and file path box",
       "kind": "title1",
-      "maxW": 5760,
+      "maxW": 7680,
       "page": "drop"
-    },
-    "t-motion": {
-      "x": 0,
-      "y": -300,
-      "text": "Motion: what moves on this canvas and how reduced motion stills it",
-      "kind": "title1",
-      "maxW": 1840,
-      "page": "motion"
     },
     "sticky-reminder": {
       "x": 1480,
@@ -177,13 +176,21 @@
       "page": "drop",
       "text": "At 360 px the box and Browse share the first line and the helper takes the full width of the line below, at 48 px tall. The longest refusal wraps inside the helper.\nTry: press the top helper on the middle window, or Tweaks > state.\nUnbuilt: the narrow layout rule (stack below 560 px) is not built yet."
     },
-    "sticky-motion": {
-      "x": 1480,
+    "sticky-motion-reminder": {
+      "x": 7360,
       "y": 0,
       "w": 360,
       "maxW": 360,
-      "page": "motion",
-      "text": "Six motions with timing, curve and reason. Dramatic: rice grain turns, broom sweeps. Normal: toast slides in, helper lifts on drag-over, accepted pulse, refused shake.\nTry: the motion Tweak, and reduced motion in the system to see each one rest on its end state.\nUnbuilt: the app plays the grain turn and broom sweep and the helper lift and shake; the toast slide and accepted pulse follow the existing toast and helper code, not checked against these timings."
+      "page": "reminder",
+      "text": "The reminder's three motions: the toast slides in (280 ms, decelerate), the rice grain turns (1.2 s, three turns) and the broom sweeps (four sweeps). Try: Tweaks > motion off stills all three.\nUnbuilt: nothing; the app plays all three and stills them under Reduce motion."
+    },
+    "sticky-motion-drop": {
+      "x": 7360,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "drop",
+      "text": "The drop helper's three motions: lift on drag-over (180 ms spring), accepted pulse (one ring) and refused shake (240 ms, small). Try: Tweaks > motion off stills all three.\nUnbuilt: the accepted ring; the app shows the check and the words without a ring."
     }
   },
   "designSystems": []

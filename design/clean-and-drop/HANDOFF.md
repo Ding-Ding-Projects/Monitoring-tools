@@ -46,10 +46,11 @@ Path drop helper:
 
 | File | Purpose |
 | --- | --- |
-| `canvas.json` | Canvas: three pages, seven boards, one title note per page, one sticky note per board. |
+| `canvas.json` | Canvas: two pages (one per feature), eight boards, one title note per page, one sticky note per board. |
 | `Reminder.dc.html`, `ReminderCantonese.dc.html`, `ReminderSettings.dc.html` | Boards 1 to 3, the clean-up reminder. |
-| `DropHelper.dc.html`, `DropPlaces.dc.html`, `DropNarrow.dc.html` | Boards 4 to 6, the path drop helper. |
-| `Motion.dc.html` | Board 7, every animation with its timing and reason. |
+| `DropHelper.dc.html`, `DropPlaces.dc.html`, `DropNarrow.dc.html` | Boards 5 to 7, the path drop helper. |
+| `MotionReminder.dc.html` | Board 4, the reminder's motions (toast slide, rice grain, broom) with timing and reason. |
+| `MotionDrop.dc.html` | Board 8, the drop helper's motions (lift, accepted pulse, refused shake) with timing and reason. |
 | `fonts/` | Roboto and Roboto Mono (latin subsets) used by the boards. |
 | `frames/` | Rendered frames, listed below. |
 | `REHEARSAL.md` | Review findings and fixes. |
@@ -61,10 +62,11 @@ Path drop helper:
 | Clean-up reminder (`reminder`, opens first) | 1 · Did you clean the mess yet? | `Reminder.dc.html` | `reminder-dark.png`, `reminder-bilingual-dark.png`, `reminder-cleaned-dark.png`, `reminder-waiting-dark.png` (each 2880x2092) |
 | | 2 · Cantonese and bilingual | `ReminderCantonese.dc.html` | `reminder-cantonese-dark.png` (2880x1898) |
 | | 3 · Settings card | `ReminderSettings.dc.html` | `reminder-settings-dark.png` (2880x1848, preview shown), `reminder-settings-off-dark.png` (2880x1752, off, Cantonese) |
-| Path drop helper (`drop`) | 4 · Drop helper states | `DropHelper.dc.html` | `drop-helper-dark.png`, `drop-helper-dragging-dark.png`, `drop-helper-refused-dark.png` (each 2880x2764) |
-| | 5 · Where the helper goes | `DropPlaces.dc.html` | `drop-places-dark.png` (2880x1800) |
-| | 6 · Narrow window | `DropNarrow.dc.html` | `drop-narrow-dark.png` (2880x1600) |
-| Motion (`motion`) | 7 · Motion | `Motion.dc.html` | `motion-dark.png`, `motion-reduced-dark.png` (each 2880x2174) |
+| Path drop helper (`drop`) | 5 · Drop helper states | `DropHelper.dc.html` | `drop-helper-dark.png`, `drop-helper-dragging-dark.png`, `drop-helper-refused-dark.png` (each 2880x2764) |
+| | 6 · Where the helper goes | `DropPlaces.dc.html` | `drop-places-dark.png` (2880x1800) |
+| | 7 · Narrow window | `DropNarrow.dc.html` | `drop-narrow-dark.png` (2880x1600) |
+| Clean-up reminder (`reminder`) | 4 · Motion | `MotionReminder.dc.html` | `motion-reminder-dark.png`, `motion-reminder-reduced-dark.png` (each 2880x1322) |
+| Path drop helper (`drop`) | 8 · Motion | `MotionDrop.dc.html` | `motion-drop-dark.png`, `motion-drop-reduced-dark.png` (each 2880x1358) |
 
 ## Tweaks and sticky notes
 
@@ -77,10 +79,10 @@ saying what it shows, what to try and what is not built or not verified.
 | 1 · Did you clean the mess yet? | `language` (english, cantonese, bilingual), `stage` (showing, waiting, quiet) |
 | 2 · Cantonese and bilingual | `language` (outlines the matching version) |
 | 3 · Settings card | `language`, `enabled` (on), `interval` (3, 4, 6, 12 hours) |
-| 4 · Drop helper states | `state` (idle, dragging, accepted, refused) |
-| 5 · Where the helper goes | none beyond accent and motion |
-| 6 · Narrow window | `state` (refused by default) |
-| 7 · Motion | none beyond accent and motion |
+| 5 · Drop helper states | `state` (idle, dragging, accepted, refused) |
+| 6 · Where the helper goes | none beyond accent and motion |
+| 7 · Narrow window | `state` (refused by default) |
+| 4 · Motion, 8 · Motion | none beyond accent and motion |
 
 ## The eight path boxes
 

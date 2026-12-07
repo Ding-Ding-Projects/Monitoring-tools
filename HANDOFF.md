@@ -20,8 +20,9 @@ checked; anything unchecked is labelled.
 - Found and fixed during review: toast titles go through the headline table, not the dictionary, so the Cantonese title
   stayed English until a headline was added; the mono meta line is never translated, so the next-reminder time moved
   into the body; the helper first sat between a box and its Browse button.
-- Design boards: `design/clean-and-drop` (7 boards on 3 pages, with Tweaks, notes, motion, 14 frames and a review).
-  Hosted canvas publish is open. Boards show a narrow stacking rule below 560 px that the app does not apply as such
+- Design boards: `design/clean-and-drop` (8 boards on 2 pages, one page per feature, with Tweaks, notes, motion, 16
+  frames and a review). The motion board was split so each feature's page carries its own. Published to a private,
+  owner-only hosted canvas on 2026-12-07. Boards show a narrow stacking rule below 560 px that the app does not apply as such
   (its rows wrap naturally).
 - Not checked: a real three hour wait, real Windows quiet hours, a drag from File Explorer with a physical mouse, the
   Release build and installer, the every-surface sweep with the new controls.
