@@ -279,8 +279,23 @@ jobs:
         run: |
           if (-not (Test-Path screenshots/index.json)) { Write-Host "No screenshots to commit"; exit 0 }
           New-Item -ItemType Directory -Force docs/screenshots | Out-Null
+          # Hand-captured native verification screenshots listed in kept.json survive the refresh with their index entries.
+          $kept = @(); $keptEntries = @()
+          if (Test-Path docs/screenshots/kept.json) {
+            $kept = @(Get-Content docs/screenshots/kept.json -Raw | ConvertFrom-Json)
+            $keptEntries = @(Get-Content docs/screenshots/index.json -Raw | ConvertFrom-Json | Where-Object { $kept -contains $_.file })
+            New-Item -ItemType Directory -Force kept-shots | Out-Null
+            foreach ($f in $kept + 'kept.json') { if (Test-Path "docs/screenshots/$f") { Copy-Item "docs/screenshots/$f" kept-shots/ } }
+          }
           Remove-Item docs/screenshots/* -Force -ErrorAction SilentlyContinue
           Copy-Item screenshots/* docs/screenshots/
+          if (Test-Path kept-shots) {
+            foreach ($f in Get-ChildItem kept-shots) { if (-not (Test-Path "docs/screenshots/$($f.Name)")) { Copy-Item $f.FullName docs/screenshots/ } }
+            $index = @(Get-Content docs/screenshots/index.json -Raw | ConvertFrom-Json)
+            foreach ($e in $keptEntries) { if (-not ($index | Where-Object { $_.file -eq $e.file })) { $index += $e } }
+            ConvertTo-Json -InputObject $index -Depth 6 | Set-Content -Encoding utf8NoBOM docs/screenshots/index.json
+            Remove-Item kept-shots -Recurse -Force
+          }
           git config user.name "Claude Fable 5.1"
           git config user.email "noreply@anthropic.com"
           git add docs/screenshots

@@ -102,7 +102,21 @@ function copyDir(from, to) {
 const shotsDir = process.env.SITE_SCREENSHOTS && fs.existsSync(path.join(process.env.SITE_SCREENSHOTS, 'index.json'))
   ? path.resolve(process.env.SITE_SCREENSHOTS) : path.join(root, 'docs', 'screenshots');
 const shotIndex = JSON.parse(read(path.join(shotsDir, 'index.json')));
-const shotFiles = new Set(fs.readdirSync(shotsDir).filter((f) => f.endsWith('.png')));
+const shotSource = new Map(fs.readdirSync(shotsDir).filter((f) => f.endsWith('.png')).map((f) => [f, path.join(shotsDir, f)]));
+// Hand-captured native verification screenshots are not rendered by the screenshot run, so a fresh folder never
+// has them. They are listed by hand in docs/screenshots/kept.json and always come from the committed copy.
+const keptDir = path.join(root, 'docs', 'screenshots');
+const kept = fs.existsSync(path.join(keptDir, 'kept.json')) ? JSON.parse(read(path.join(keptDir, 'kept.json'))) : [];
+if (shotsDir !== keptDir) {
+  const keptIndex = JSON.parse(read(path.join(keptDir, 'index.json')));
+  for (const f of kept) {
+    if (shotSource.has(f) || !fs.existsSync(path.join(keptDir, f))) continue;
+    shotSource.set(f, path.join(keptDir, f));
+    const entry = keptIndex.find((x) => x.file === f);
+    if (entry && !shotIndex.some((x) => x.file === f)) shotIndex.push(entry);
+  }
+}
+const shotFiles = new Set(shotSource.keys());
 const shots = shotIndex.filter((s) => shotFiles.has(s.file));
 
 // documents
@@ -806,8 +820,8 @@ copyDir(path.join(srcDir, 'fonts'), path.join(outDir, 'fonts'));
 for (const f of ['style.css', 'app.js', 'favicon.svg', 'social-preview.png']) fs.copyFileSync(path.join(srcDir, f), path.join(outDir, f));
 writeOut('tokens.css', tokensCss());
 fs.mkdirSync(path.join(outDir, 'screenshots'), { recursive: true });
-for (const f of [...shotFiles].sort()) fs.copyFileSync(path.join(shotsDir, f), path.join(outDir, 'screenshots', f));
-fs.copyFileSync(path.join(shotsDir, 'index.json'), path.join(outDir, 'screenshots', 'index.json'));
+for (const f of [...shotFiles].sort()) fs.copyFileSync(shotSource.get(f), path.join(outDir, 'screenshots', f));
+fs.writeFileSync(path.join(outDir, 'screenshots', 'index.json'), JSON.stringify(shotIndex, null, 2) + '\n');
 writeOut('.nojekyll', '');
 
 buildHome();
