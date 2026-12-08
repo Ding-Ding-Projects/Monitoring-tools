@@ -92,13 +92,14 @@ namespace MonitoringTools.UI
                     g.ColumnDefinitions.Add(new ColumnDefinition());
                     g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                     var info = new StackPanel();
-                    info.Children.Add(new TextBlock { Text = m.Model, Foreground = Ui.Res("B.Text"), FontSize = 14, FontFamily = Ui.Font("F.Body") });
+                    info.Children.Add(new TextBlock { Text = m.Model, Foreground = Ui.Res("B.Text"), FontSize = 14, FontFamily = Ui.Font("F.Body"), TextWrapping = TextWrapping.Wrap });
                     var meta = string.Join(" · ", new[]
                     {
                         m.Parameters, m.SizeGb > 0 ? (m.SizeEstimated ? "about " : "") + m.SizeGb.ToString("0.0") + " GB" : "size unknown",
                         m.ContextK > 0 ? m.ContextK + "K context" : null, m.Family
                     }.Where(x => !string.IsNullOrWhiteSpace(x)));
-                    info.Children.Add(Ui.Mono(meta, Ui.Res("B.TextMute"), 11));
+                    var metaText = Ui.Mono(meta, Ui.Res("B.TextMute"), 11); metaText.TextWrapping = TextWrapping.Wrap;
+                    info.Children.Add(metaText);
                     if (!string.IsNullOrWhiteSpace(m.Note)) { var n = Ui.Text(m.Note); info.Children.Add(n); }
                     if (hw != null)
                     {
@@ -118,7 +119,9 @@ namespace MonitoringTools.UI
                     add.IsEnabled = !inCart;
                     add.ToolTip = "Queues " + name + " in the pull cart below. Nothing is downloaded until you press Pull all.";
                     AutomationProperties.SetName(add, "Add " + name + " to the pull cart");
+                    add.VerticalAlignment = VerticalAlignment.Top;
                     Grid.SetColumn(add, 1); g.Children.Add(add);
+                    Ui.BesideOrBelow(g, add, 1, 0, 180);   // at large text the button moves under the model instead of squeezing its name
                     SearchScope.SetItem(g, "model catalogue " + m.Model + " " + m.Family);
                     catRows.Children.Add(g);
                 }
