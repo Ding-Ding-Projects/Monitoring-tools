@@ -52,6 +52,7 @@ namespace MonitoringTools.UI
             Directory.CreateDirectory(dir);
             if (Environment.GetEnvironmentVariable("MT_ONLY") == "health") { HealthChecks(dir); Finish(dir); return; }
             if (Environment.GetEnvironmentVariable("MT_ONLY") == "cleandrop") { await CleanDropChecksAsync(dir); Finish(dir); return; }
+            if (Environment.GetEnvironmentVariable("MT_ONLY") == "comingsoon") { await ComingSoonChecksAsync(dir); Finish(dir); return; }
             if (Environment.GetEnvironmentVariable("MT_ONLY") == "compose") { await ComposeChecksAsync(dir); Finish(dir); return; }
             if (Environment.GetEnvironmentVariable("MT_WAVE6_ONLY") == "1") { await RunWave6Async(); Finish(dir); return; }   // quick loop while developing these checks
             if (Environment.GetEnvironmentVariable("MT_ONLY") == "quickpack") { await QuickPackingChecksAsync(dir); Finish(dir); return; }
@@ -893,6 +894,7 @@ namespace MonitoringTools.UI
             TotpQrChecks();
             HealthChecks(dir);
             await CleanDropChecksAsync(dir);
+            await ComingSoonChecksAsync(dir);
             ClipCodeChecks(dir);
             await RemoteToastChecksAsync(dir);
             InstallParserChecks();
