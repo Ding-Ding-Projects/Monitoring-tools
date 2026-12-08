@@ -67,7 +67,9 @@ namespace MonitoringTools.UI
             if (!string.IsNullOrWhiteSpace(sub)) AutomationProperties.SetHelpText(Box, sub);
             Box.ToolTip = $"Type a number from {Format(min)} to {Format(max)}. Up and Down keys step it.";
             _plus = Stepper("+", "Increase " + label, +1);
-            if (compact) { Box.Height = 32; Box.FontSize = 12; _minus.Height = _plus.Height = 28; _minus.Width = _plus.Width = 28; }
+            // the steppers are as tall as the box beside them, so the three read as one control
+            if (compact) { Box.Height = 32; Box.FontSize = 12; _minus.Height = _plus.Height = 32; _minus.Width = _plus.Width = 32; }
+            else { _minus.Height = _plus.Height = 40; _minus.Width = _plus.Width = 40; }
             _minus.Margin = new Thickness(0, 0, 8, 0);
             row.Children.Add(_minus);
             row.Children.Add(Box);
@@ -93,7 +95,8 @@ namespace MonitoringTools.UI
         private Button Stepper(string glyph, string name, int dir)
         {
             var b = Ui.Button(glyph, null, "Btn.Chip");
-            b.Width = 36; b.Padding = new Thickness(0); b.FontSize = 16; b.Margin = new Thickness(0);
+            b.Width = 40; b.Padding = new Thickness(0); b.FontSize = 18; b.Margin = new Thickness(0);
+            b.HorizontalContentAlignment = HorizontalAlignment.Center; b.VerticalContentAlignment = VerticalAlignment.Center;
             AutomationProperties.SetName(b, name);
             b.ToolTip = name;
             b.Click += (s, e) => StepBy(dir);

@@ -35,8 +35,8 @@
                 </StackPanel>
                 <ScrollViewer x:Name="RailScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="10,0,6,8"/>
                 <StackPanel x:Name="FooterPanel" Grid.Row="2" Margin="22,10,12,14">
-                    <TextBlock x:Name="FooterState" Style="{StaticResource T.Mono}" Foreground="{DynamicResource B.TextMute}" FontSize="11.5"/>
-                    <TextBlock x:Name="FooterVersion" Style="{StaticResource T.Mono}" Foreground="{DynamicResource B.TextMute}" FontSize="11.5" Margin="0,4,0,0"/>
+                    <TextBlock x:Name="FooterState" Style="{StaticResource T.Body}" Foreground="{DynamicResource B.TextSoft}" FontSize="12.5" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="FooterVersion" Style="{StaticResource T.Body}" Foreground="{DynamicResource B.TextMute}" FontSize="11.5" LineHeight="16" TextWrapping="Wrap" Margin="0,4,0,0"/>
                 </StackPanel>
             </Grid>
         </Border>

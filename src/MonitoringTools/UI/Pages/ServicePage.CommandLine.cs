@@ -36,8 +36,16 @@ namespace MonitoringTools.UI
             var wash = brush == "B.Mint" ? "B.MintWash" : brush == "B.Amber" ? "B.AmberWash" : "B.Sunken";
             c.Children.Add(new Border { Background = Ui.Res(wash), CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 10, 12, 10), Margin = new Thickness(0, 0, 0, 10), Child = line });
             if (!ServiceHost.IsPortableBuild && !CommandOnPath.Check().onPath)
-                c.Children.Add(Ui.Button("Put it on PATH", () => { CommandOnPath.Ensure(); Navigate("service", animate: false); }, "Btn.Accent", Icons.Bolt));
-            c.Children.Add(Ui.Mono(CommandOnPath.CommandName + " --regex \"error|warn\" app.log", Ui.Res("B.TextMute"), 11));
+            {
+                // a button its own size at the start of the line, not a bar across the card
+                var put = Ui.Button("Put it on PATH", () => { CommandOnPath.Ensure(); Navigate("service", animate: false); }, "Btn.Accent", Icons.Bolt);
+                put.HorizontalAlignment = HorizontalAlignment.Left;
+                put.Margin = new Thickness(0, 2, 0, 12);
+                c.Children.Add(put);
+            }
+            var example = Ui.Mono(CommandOnPath.CommandName + " --regex \"error|warn\" app.log", Ui.Res("B.TextMute"), 12);
+            example.TextWrapping = TextWrapping.Wrap;
+            c.Children.Add(example);
             return c;
         }
     }

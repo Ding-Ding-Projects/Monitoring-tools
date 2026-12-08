@@ -69,7 +69,7 @@ namespace MonitoringTools.UI
             SourceInitialized += (s, e) => Native.ApplyDarkChrome(this);
             StateChanged += (s, e) => Shell.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
             FooterVersion.Text = "v" + (typeof(App).Assembly.GetName().Version?.ToString(3) ?? "1.0.0") + (ServiceHost.IsElevated ? ", admin" : "")
-                + Environment.NewLine + BuildInfo.UpdatedLabel.Replace(" (UTC", Environment.NewLine + "(UTC");
+                + Environment.NewLine + BuildInfo.UpdatedLabel;
             _tabs = new Tabs.TabStrip(this, _sections.Select(x => new Tabs.PageEntry(x.Id, x.Label, x.Icon)).ToList());
             _rail = new Rail.NavRail(this, NavigateSub);
             // a .vhd, .vhdx, .vhds, .avhd, .avhdx or .iso dropped anywhere on the window joins the virtual disk library
@@ -1525,12 +1525,19 @@ namespace MonitoringTools.UI
             sp.Children.Add(Switch("Watch the public IP", "Looks up your public IP address every few minutes and right after the network changes, and records every change. On by default.", s.PublicIpEnabled, v => s.PublicIpEnabled = v, "B.Violet"));
             sp.Children.Add(Number("Check every", "How often the public IP address is looked up. Default: 5 min.", s.PublicIpIntervalMinutes, 1, 1440, 1, v => s.PublicIpIntervalMinutes = (int)v, "min"));
 
-            sp.Children.Add(Ui.Mono("History repository", Ui.Res("B.TextMute"), 11));
-            var repo = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
-            repo.Children.Add(Ui.Mono(Net.PublicIpMonitor.RepoDir, Ui.Res("B.TextSoft")));
-            sp.Children.Add(repo);
-            var remoteRow = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
+            // the history's own Git folder, then where it can be pushed: a label over each, like the rest of the page
+            var repoTitle = new TextBlock { Text = "History repository", Style = Ui.Style("T.Body"), FontSize = 14, Foreground = Ui.Res("B.Text"), Margin = new Thickness(0, Appearance.Gap(6), 0, 2) };
+            sp.Children.Add(repoTitle);
+            sp.Children.Add(new TextBlock { Text = "Every change of address is saved as a commit in this folder.", Style = Ui.Style("T.Body"), FontSize = 12, Foreground = Ui.Res("B.TextMute"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
+            var repoPath = Ui.Mono(Net.PublicIpMonitor.RepoDir, Ui.Res("B.TextSoft"));
+            repoPath.TextWrapping = TextWrapping.Wrap;
+            Core.Language.SetLiteral(repoPath, true);
+            sp.Children.Add(repoPath);
+            var remoteLabel = new TextBlock { Text = "Git remote to push it to (optional)", Style = Ui.Style("T.Body"), FontSize = 12, Foreground = Ui.Res("B.TextSoft"), Margin = new Thickness(0, Appearance.Gap(12), 0, 6) };
+            sp.Children.Add(remoteLabel);
+            var remoteRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 0) };
             var remote = Input(s.IpHistoryRemote, 380, "Optional git remote URL, for example https://github.com/you/ip-history.git");
+            AutomationProperties.SetName(remote, "Git remote to push it to (optional)");
             remoteRow.Children.Add(remote);
             var status = Ui.Mono("", Ui.Res("B.TextMute"), 11);
             remoteRow.Children.Add(Ui.Button("Save remote", () => { s.IpHistoryRemote = remote.Text.Trim(); Settings.Save(); status.Text = "Saved. The next change pushes there."; }, "Btn.Ghost"));

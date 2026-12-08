@@ -69,6 +69,9 @@ namespace MonitoringTools.Core
             Add("Open", "打開"); Add("Copy link", "複製連結");
             Add("Live · version {0} · {1}", "上線咗 · 第 {0} 版 · {1}");
             Add("The deployment did not finish", "部署未做完");
+            // public IP history (Network)
+            Add("Every change of address is saved as a commit in this folder.", "每次地址有變都會喺呢個資料夾存做一個 commit。");
+            Add("Git remote to push it to (optional)", "推送去嘅 Git 遠端（可以唔填）");
             // hosting machines over SSH
             Add("Add a hosting machine", "加一部託管機"); Add("Hosting machine", "託管機"); Add("Saved hosting machines", "儲存咗嘅託管機"); Add("The hosting machine", "託管機");
             Add("Name", "名"); Add("Address", "地址"); Add("User", "用戶"); Add("SSH port", "SSH 埠"); Add("Folder on the server", "伺服器上面嘅資料夾");
