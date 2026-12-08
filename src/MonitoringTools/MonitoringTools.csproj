@@ -59,6 +59,11 @@
     <EmbeddedResource Include="$(DepsDir)quicktype-studio\**\*" LogicalName="quicktype/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <!-- The installer builder's bridge to the Installer Studio engine installed on the same computer. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Core\Installers\installer-bridge.js" LogicalName="installers/installer-bridge.js" />
+  </ItemGroup>
+
   <!-- The appliance kit the web studio writes next to each appliance build and runs with Docker. -->
   <ItemGroup>
     <EmbeddedResource Include="..\..\appliance\**\*" LogicalName="appliance/%(RecursiveDir)%(Filename)%(Extension)" />

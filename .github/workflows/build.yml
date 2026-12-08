@@ -244,7 +244,7 @@ jobs:
       # breakpoint overrides reach the CSS and clearing them removes them; unsafe markup never reaches the site; undo and
       # redo; a save and load round trip; the preview serves pages on 127.0.0.1 only; every palette element builds. Then the
       # profile folder choice: bad folders refused, a copy checked file by file, the old folder untouched, the pointer kept.
-      - name: Check the web studio, its hosting machines, quicktype Studio and the profile folders
+      - name: Check the web studio, its hosting machines, quicktype Studio, the installer builder and the profile folders
         id: webstudio
         shell: pwsh
         run: |
@@ -255,7 +255,7 @@ jobs:
           $r = Get-Content webstudio/selftest.json -Raw | ConvertFrom-Json
           foreach ($c in $r.results) { Write-Host ("{0}  {1}: {2}" -f $(if ($c.Pass) { 'pass' } else { 'FAIL' }), $c.Name, $c.Detail) }
           Write-Host "Passed: $($r.passed). Failed: $($r.failed)."
-          if ($r.failed -gt 0 -or $r.passed -lt 36) { throw "Web studio checks failed: $($r.failed) of $($r.passed + $r.failed); see selftest.json in the webstudio artifact." }
+          if ($r.failed -gt 0 -or $r.passed -lt 44) { throw "Web studio checks failed: $($r.failed) of $($r.passed + $r.failed); see selftest.json in the webstudio artifact." }
 
       - uses: actions/upload-artifact@v4
         if: always()

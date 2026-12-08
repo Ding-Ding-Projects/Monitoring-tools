@@ -197,6 +197,15 @@ namespace MonitoringTools.UI
             }
             Walk(aws, "deploy to AWS");
             aws.Close();
+
+            // the installer builder as it opens on a computer without Installer Studio
+            var installers = new Installers.InstallerBuilderWindow();
+            installers.Show();
+            await Task.WhenAny(installers.Ready.Task, Task.Delay(20000));
+            await Settle(200);
+            Scan(installers, "installer builder");
+            Walk(installers, "installer builder");
+            installers.Close();
         }
 
         private static async Task Surface(Window w, string surface, Action<Window> show = null)

@@ -101,6 +101,7 @@ namespace MonitoringTools.UI
                 if (Environment.GetEnvironmentVariable("MT_SHOTS_ONLY") == "webstudio")   // quick loop for the web studio and its deploy windows
                 {
                     await WebStudioScenes();
+                    await InstallerScenes();
                     File.WriteAllText(Path.Combine(_dir, "index.json"), JsonSerializer.Serialize(Index, new JsonSerializerOptions { WriteIndented = true }));
                     App.Current.Shutdown(0);
                     return;
@@ -288,6 +289,7 @@ namespace MonitoringTools.UI
                 await QuickAddScenes(cc);
                 cc.Close();
                 await WebStudioScenes();
+                await InstallerScenes();
 
                 var gate = new ConfirmWindow("Uninstall Monitoring Tools?", "This stops the background service, removes it from start-up and deletes the program.", "Uninstall", danger: true);
                 gate.Show();

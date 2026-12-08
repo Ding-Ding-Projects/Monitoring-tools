@@ -19,5 +19,11 @@ namespace MonitoringTools.Core
         public bool ForgePrivate { get; set; } = true;
         public bool ForgePush { get; set; } = true;
         public string ForgeLastFolder { get; set; } = "";
+
+        // Installer builder and test machines: where the person pointed at Installer Studio and the test machine tooling
+        // when they are not in their usual places. Paths only; neither tool is ever bundled or downloaded by the app.
+        public string InstallerStudioPath { get; set; } = "";
+        public string TestMachineToolPath { get; set; } = "";
+        public string InstallerLastProject { get; set; } = "";
     }
 }

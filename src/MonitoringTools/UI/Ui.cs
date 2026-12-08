@@ -55,6 +55,14 @@ namespace MonitoringTools.UI
         public const string Home = "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10";
         public const string Chevron = "M6 9l6 6 6-6";
         public const string Drag = "M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01";
+        public const string Download = "M12 3v12M7 10l5 5 5-5M4 17v3h16v-3";
+        public const string Warn = "M12 3L2 20h20L12 3zM12 10v4M12 17v.5";
+        public const string Pencil = "M4 20l4-1L19 8l-3-3L5 16l-1 4zM14 7l3 3";
+        public const string Lock = "M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3";
+        public const string Stop = "M6 6h12v12H6z";
+        public const string Camera = "M3 7h4l2-3h6l2 3h4v13H3zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z";
+        public const string Terminal = "M3 4h18v16H3zM7 9l3 3-3 3M13 15h4";
+        public const string Eye = "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z";
     }
 
     public static class Ui
