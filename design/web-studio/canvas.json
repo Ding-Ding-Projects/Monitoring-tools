@@ -25,6 +25,10 @@
   {
    "id": "hb-host",
    "name": "Web studio: your own server over SSH"
+  },
+  {
+   "id": "hb-appliance",
+   "name": "Web studio: the appliance image"
   }
  ],
  "boards": {
@@ -67,13 +71,24 @@
    "page": "hb-host",
    "expand": "fill",
    "is_interactive": true
+  },
+  "Appliance.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1260,
+   "title": "5 · The appliance image: boot-tested, with private network sign-in",
+   "page": "hb-appliance",
+   "expand": "fill",
+   "is_interactive": true
   }
  },
  "order": [
   "Studio.dc.html",
   "Deploy.dc.html",
   "Preview.dc.html",
-  "Host.dc.html"
+  "Host.dc.html",
+  "Appliance.dc.html"
  ],
  "notes": {
   "sticky-hb-studio": {
@@ -138,6 +153,22 @@
    "w": 360,
    "text": "Adding a hosting machine. Key sign-in through the system SSH client only, no password stored. First contact shows the host key fingerprint for approval, a changed key refuses everything, and five read-only checks must pass before it shows Ready. Try the state Tweak.",
    "page": "hb-host",
+   "fill": "teal"
+  },
+  "t-hb-appliance": {
+   "x": 0,
+   "y": -300,
+   "text": "Web studio: one-click appliance image",
+   "kind": "title1",
+   "maxW": 1840,
+   "page": "hb-appliance"
+  },
+  "sticky-hb-appliance": {
+   "x": 1480,
+   "y": 0,
+   "w": 360,
+   "text": "The appliance target. Minimal Alpine with Docker and Compose; three containers inside: the site, Tailscale (own state volume, sharing off) and the sign-in page. Raw, VHDX and QCOW2 with SHA-256 sums. Each image is boot-tested in QEMU inside Docker and handed over only after the site and the sign-in page answer.",
+   "page": "hb-appliance",
    "fill": "teal"
   }
  },
