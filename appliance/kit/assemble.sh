@@ -111,7 +111,13 @@ chmod +x "$ROOT/usr/local/bin/appliance-issue" "$ROOT/etc/local.d/appliance.star
 say "boot    UEFI (GRUB) and BIOS (SYSLINUX) on one EFI system partition"
 APPEND="root=LABEL=appliance rootfstype=ext4 modules=sd-mod,usb-storage,ext4,virtio_blk,virtio_scsi,hv_storvsc console=tty0 console=ttyS0,115200"
 cat > /work/grub.cfg <<EOF
+insmod part_gpt
+insmod part_msdos
+insmod fat
+insmod search_label
+insmod search_fs_file
 search --no-floppy --label --set=root APPLIANCE
+if [ "\$root" = "memdisk" ]; then search --no-floppy --file --set=root /boot/vmlinuz; fi
 set timeout=1
 menuentry "$DEVICE" {
   linux /boot/vmlinuz $APPEND
