@@ -1500,6 +1500,42 @@
     "height": 1576
   },
   {
+    "file": "coming-soon-building.png",
+    "caption": "About: Update coming soon while version 1.0.77 builds, with six stages, an estimate and what it will contain",
+    "width": 2088,
+    "height": 1576
+  },
+  {
+    "file": "coming-soon-detail.png",
+    "caption": "About: the run detail with every job and step, its runner, times and progress",
+    "width": 2088,
+    "height": 1576
+  },
+  {
+    "file": "coming-soon-failed.png",
+    "caption": "About: a failed build leads with its first problem and lists every recorded problem",
+    "width": 2088,
+    "height": 1576
+  },
+  {
+    "file": "coming-soon-stalled.png",
+    "caption": "About: a build with no stage change for 20 minutes says it is stalled",
+    "width": 2088,
+    "height": 1576
+  },
+  {
+    "file": "coming-soon-published.png",
+    "caption": "About: once published, the block becomes the ordinary update offer",
+    "width": 2088,
+    "height": 1576
+  },
+  {
+    "file": "coming-soon-cantonese.png",
+    "caption": "About: Update coming soon in Cantonese",
+    "width": 2088,
+    "height": 1576
+  },
+  {
     "file": "super-confirm-start.png",
     "caption": "Destructive actions need two keys and a full slide",
     "width": 960,
