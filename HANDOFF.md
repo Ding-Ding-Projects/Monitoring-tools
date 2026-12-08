@@ -44,7 +44,7 @@ checked; anything unchecked is labelled.
   and written next to each build by `Core/WebStudio/SiteAppliance.cs`; the Deploy panel has the formats, device name,
   sign-in port and disk size. The `Appliance image` workflow (`.github/workflows/appliance.yml`, Ubuntu with KVM)
   assembles a sample image in about a minute and boots it with UEFI and BIOS. First runs: assembly passed; the UEFI boot
-  reached GRUB, which could not find the partition by label (fixed in `62e3864`, not yet seen green). Self-tests in
+  reached GRUB, which could not find the partition by label (fixed in `62e3864`, green since). Self-tests in
   `UI/SelfTest.WebAppliance.cs`. Board 5 in `design/web-studio/`. Not checked: the build on Windows with Docker Desktop.
 - **Appliance boot proven (`62e3864`, `2472057`).** The `Appliance image` workflow assembles the sample in about 41 s and
   boots it with UEFI and with BIOS under KVM; the site and the sign-in page answer 28 s after power-on, and the sign-in
