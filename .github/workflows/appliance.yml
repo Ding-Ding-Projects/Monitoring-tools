@@ -1,0 +1,91 @@
+name: Appliance image
+
+# Builds a sample appliance image with the same kit the web studio uses, then boots it with UEFI and with BIOS and
+# checks that the site and the private network sign-in page answer.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'appliance/**'
+      - '.github/workflows/appliance.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: appliance-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  appliance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache: false
+
+      - name: Test the sign-in page
+        working-directory: appliance/kit/tailscale-login
+        run: |
+          go vet ./...
+          go test -count=1 -v ./...
+
+      - name: Let containers use KVM
+        run: |
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+            ls -l /dev/kvm
+          else
+            echo "No KVM on this runner: the test boot runs in software."
+          fi
+
+      - name: Build the sample site, the sign-in page and the kit
+        run: |
+          mkdir -p work/site out
+          printf 'FROM nginx:1.27-alpine\nRUN echo ok > /usr/share/nginx/html/health && echo "<h1>Sample site</h1>" > /usr/share/nginx/html/index.html\n' > work/site/Dockerfile
+          docker build -q -t monitoring-tools-site-sample:1 work/site
+          docker build -q -t monitoring-tools-sign-in:1 appliance/kit/tailscale-login
+          docker pull -q tailscale/tailscale:stable
+          docker save -o work/images.tar monitoring-tools-site-sample:1 tailscale/tailscale:stable monitoring-tools-sign-in:1
+          sed -e 's|{{SITE_IMAGE}}|monitoring-tools-site-sample:1|' -e 's|{{TAILSCALE_IMAGE}}|tailscale/tailscale:stable|' \
+              -e 's|{{LOGIN_IMAGE}}|monitoring-tools-sign-in:1|' -e 's|{{APP_NAME}}|Sample site|' -e 's|{{APP_PORT}}|8080|' \
+              -e 's|{{LOGIN_PORT}}|8099|' -e 's|{{DEVICE}}|sample-site|' appliance/kit/compose.template.yaml > work/compose.yaml
+          grep -q '{{' work/compose.yaml && { echo "a placeholder was left"; exit 1; } || true
+          docker build -q -t monitoring-tools-appliance-kit appliance/kit
+          ls -l work
+
+      - name: Assemble the appliance image
+        run: |
+          start=$(date +%s)
+          docker run --rm -v "$PWD/work:/in:ro" -v "$PWD/out:/out" \
+            -e OUT_NAME=sample-site-1 -e DEVICE=sample-site -e VERSION=1 -e SIZE_MB=3072 monitoring-tools-appliance-kit
+          echo "Assembled in $(( $(date +%s) - start )) s"
+          ls -l out
+          cat out/SHA256SUMS
+          (cd out && sha256sum -c SHA256SUMS)
+
+      - name: Boot it with UEFI and check the site and the sign-in page
+        run: |
+          kvm=(); [ -e /dev/kvm ] && kvm=(--device /dev/kvm)
+          docker run --rm "${kvm[@]}" -v "$PWD/out:/out" --entrypoint boot-test.sh monitoring-tools-appliance-kit /out/sample-site-1.img uefi
+
+      - name: Boot it with BIOS and check the site and the sign-in page
+        run: |
+          kvm=(); [ -e /dev/kvm ] && kvm=(--device /dev/kvm)
+          docker run --rm "${kvm[@]}" -v "$PWD/out:/out" --entrypoint boot-test.sh monitoring-tools-appliance-kit /out/sample-site-1.img bios
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: appliance-test
+          path: |
+            out/*.log
+            out/SHA256SUMS
+          if-no-files-found: warn
