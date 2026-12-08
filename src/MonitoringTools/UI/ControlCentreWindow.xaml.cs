@@ -684,7 +684,7 @@ namespace MonitoringTools.UI
             {
                 // The pointer says the message is not set, so the box to set it sits right here.
                 var quick = QuickAdd.For(QuickKeys.CommitTemplate, showSettingsLink: false);
-                quick.Saved += _ => Navigate("shortcuts", animate: false);
+                quick.Saved += v => { template.Text = v; template.Foreground = Ui.Res("B.Text"); };   // stays put so the Saved check is seen
                 push.Children.Add(quick);
             }
             root.Children.Add(Card(push));

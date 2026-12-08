@@ -33,7 +33,7 @@ namespace MonitoringTools.UI
         {
             Key = key;
             Tag = "quickadd:" + key.Id;
-            Background = Ui.Res("B.Sunken");
+            Background = Brushes.Transparent;   // the field itself is sunken, so the strip stays clear for it to show
             BorderBrush = Ui.Res("B.Line");
             BorderThickness = new Thickness(1);
             CornerRadius = new CornerRadius(12);
@@ -45,7 +45,7 @@ namespace MonitoringTools.UI
             var row = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
             string start = prefill ?? key.Read();
             {
-                Box = new FieldBox { Style = Ui.Style("Input"), Text = start, MinWidth = 260, Margin = new Thickness(0, 0, 8, 6), ToolTip = key.Placeholder };
+                Box = new FieldBox { Style = Ui.Style("Input"), Text = start, PreferredWidth = 380, MinWidth = 200, Margin = new Thickness(0, 0, 8, 6), ToolTip = key.Placeholder };
                 if (string.IsNullOrEmpty(start) && key.Kind == QuickKind.Text) Box.Text = key.Placeholder;
                 AutomationProperties.SetName(Box, key.Label);
                 Box.KeyDown += (s, e) => { if (e.Key == System.Windows.Input.Key.Enter) { Save(); e.Handled = true; } };

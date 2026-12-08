@@ -26,16 +26,22 @@ namespace MonitoringTools.UI
                 if (q != null) { q.Value = " "; q.Save(); }
                 await Shot(cc, "quick-add-refused", "Quick add: an empty message is refused inline with the reason, and the old value is kept", 300);
                 if (q != null) { q.Value = GitPush.SuggestedTemplate; q.Save(); }
-                await Shot(cc, "quick-add-saved", "Quick add: saved inline with a check, the same value the Settings row shows", 300);
+                await Shot(cc, "quick-add-saved", "Quick add: saved inline with a check, and the message beside it updates to the stored value", 300);
 
                 ControlCentreWindow.VsCodeMissingForTest = true;
-                await At("tools", QuickKeys.CustomEditor);
+                var ed = await At("tools", QuickKeys.CustomEditor);
+                // Captures for the public record never show a folder under the user profile (the clone folder line).
+                var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                foreach (var t in SelfTest.Descend<System.Windows.Controls.TextBlock>(cc))
+                    if (t.Text != null && t.Text.Contains(home, StringComparison.OrdinalIgnoreCase)) t.Text = t.Text.Replace(home, "%USERPROFILE%", StringComparison.OrdinalIgnoreCase);
+                if (ed != null) { cc.UpdateLayout(); var pt = ed.TranslatePoint(new System.Windows.Point(0, 0), cc.Scroller); cc.Scroller.ScrollToVerticalOffset(cc.Scroller.VerticalOffset + pt.Y - 360); cc.UpdateLayout(); }
                 await Shot(cc, "quick-add-editor", "Quick add: when Visual Studio Code is not found, the editor path box, Browse and a drop target sit right under the note", 400);
 
                 s.CommitTemplate = ""; Settings.Save();
                 cc.Width = 720;
-                await At("shortcuts", QuickKeys.CommitTemplate);
-                await Shot(cc, "quick-add-narrow", "Quick add in a narrow window: the box takes the width and the buttons wrap below it", 400);
+                var nq = await At("shortcuts", QuickKeys.CommitTemplate);
+                if (nq != null) { var np = nq.TranslatePoint(new System.Windows.Point(0, 0), cc.Scroller); cc.Scroller.ScrollToVerticalOffset(cc.Scroller.VerticalOffset + np.Y - 300); cc.UpdateLayout(); }
+                await Shot(cc, "quick-add-narrow", "Quick add in a narrow window: the box shrinks to fit and Save stays beside it", 400);
             }
             finally
             {

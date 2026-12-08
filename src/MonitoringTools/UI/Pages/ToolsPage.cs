@@ -423,7 +423,8 @@ namespace MonitoringTools.UI
                 "Choose the editor that opens your shortcut scripts and the files in clipboard history. Visual Studio Code opens a folder as a workspace, so its file tree is usable."));
 
             var detected = ExternalEditor.Detect();
-            foreach (var e in detected)
+            // The test switch hides VS Code from the list too, so the card never says found and not found at once.
+            foreach (var e in detected.Where(e => !VsCodeMissingForTest || !e.Id.StartsWith("vscode")))
             {
                 var line = new TextBlock
                 {
