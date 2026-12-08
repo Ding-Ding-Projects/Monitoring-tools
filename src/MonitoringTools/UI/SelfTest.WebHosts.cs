@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using System.IO.Compression;
 using System.Linq;
 using System.Net;
@@ -119,7 +120,8 @@ namespace MonitoringTools.UI
                         while ((e = tar.GetNextEntry()) != null)
                         {
                             names.Add(e.Name);
-                            if (e.Name == "public/menu/index.html") using (var r = new StreamReader(e.DataStream)) menu = r.ReadToEnd();
+                            // leaveOpen: the reader skips past this entry's data stream to reach the next entry, so it must stay open
+                            if (e.Name == "public/menu/index.html") using (var r = new StreamReader(e.DataStream, Encoding.UTF8, false, 1024, leaveOpen: true)) menu = r.ReadToEnd();
                         }
                     }
                     if (!names.Contains("Dockerfile") || !names.Contains("public/menu/index.html")) return "entries: " + string.Join(", ", names);
