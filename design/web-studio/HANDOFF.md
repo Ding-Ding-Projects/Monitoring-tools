@@ -97,3 +97,9 @@ See `REHEARSAL.md`.
 | Board | What it shows | Tweaks |
 | --- | --- | --- |
 | 7 · `SiteStudio.dc.html` | The same builder on the project site, running in the browser: palette, canvas at three widths with the selection and insertion line, layers, the inspector with every section; the deploy panel, where downloading the generated project works on the page and Docker, SSH, the appliance image and AWS open in the app and say so; and the one project file swapped with the app both ways. | accent, motion, theme, state (editing, phone, deploy, swap) |
+
+## The bigger library and the right-click editor
+
+| Board | What it shows | Tweaks |
+| --- | --- | --- |
+| 8 · `Library2.dc.html` | Over ninety elements in ten groups, with ready sections and smart features (pattern search with the builder, language, theme and motion switches, the command palette, a guided tour, toasts and the dim sum surprise); the right-click menu with a filter and submenus (wrap, convert, align, spacing, select); saved blocks, find and replace, and page templates. | accent, motion, theme |
