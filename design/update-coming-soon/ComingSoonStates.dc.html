@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Update coming soon · honest states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Roboto';src:url('./fonts/roboto-latin-1404ca34.woff2') format('woff2');font-weight:100 900;font-style:normal}
+@font-face{font-family:'Roboto Mono';src:url('./fonts/roboto-mono-latin-b81cd551.woff2') format('woff2');font-weight:100 700;font-style:normal}
+body{margin:0;background:#0A0F0D}
+*{box-sizing:border-box}
+.root{color-scheme:dark;--primary:var(--accent);--on-primary:color-mix(in srgb,var(--accent) 16%,#000);--primary-container:color-mix(in srgb,var(--accent) 30%,#0F1512);--on-primary-container:color-mix(in srgb,var(--accent) 52%,#fff);--secondary-container:#354B41;--on-secondary-container:#CFE9DB;--tertiary-container:#244C5D;--on-tertiary-container:#C2E8FD;--ground:#0A0F0D;--surface:#0F1512;--low:#171D1A;--container:#1B211E;--high:#262B28;--highest:#303633;--on-surface:#DEE4DF;--on-variant:#BFC9C2;--outline:#89938C;--outline-variant:#404943;--amber:#FFB95F;--amber-wash:#3B2A12;--on-amber-wash:#FFDDB8;--danger:#FFB4AB;--danger-wash:#93000A;--on-danger-wash:#FFDAD6;--violet:#CFBCFF;--violet-wash:#2B2640;--shadow:0 18px 40px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35)}
+.root.light{color-scheme:light;--primary:color-mix(in srgb,var(--accent) 46%,#000);--on-primary:#FFFFFF;--primary-container:color-mix(in srgb,var(--accent) 40%,#fff);--on-primary-container:color-mix(in srgb,var(--accent) 20%,#000);--secondary-container:#CFE9DB;--on-secondary-container:#09201A;--tertiary-container:#C2E8FD;--on-tertiary-container:#001F2A;--ground:#E9EFEA;--surface:#F5FBF6;--low:#EFF5F0;--container:#E9EFEA;--high:#FFFFFF;--highest:#DEE4DF;--on-surface:#171D1A;--on-variant:#404943;--outline:#5F6862;--outline-variant:#BFC9C2;--amber:#855300;--amber-wash:#FFDDB8;--on-amber-wash:#2A1700;--danger:#BA1A1A;--danger-wash:#FFDAD6;--on-danger-wash:#410002;--violet:#5B4A8E;--violet-wash:#E8DEFF;--shadow:0 18px 40px rgba(23,29,26,.16),0 2px 6px rgba(23,29,26,.12)}
+.root{background:var(--surface);color:var(--on-surface);font-family:'Roboto','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased;width:max-content;min-width:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.i{flex:none;display:inline-block;vertical-align:middle;fill:currentColor}
+.mono{font-family:'Roboto Mono',Consolas,monospace}
+.board{padding:40px 48px 56px}
+.bh{display:flex;align-items:flex-start;gap:16px;margin-bottom:32px}
+.bh .no{width:40px;height:40px;border-radius:20px;background:var(--secondary-container);color:var(--on-secondary-container);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:16px;flex:none}
+.bh h1{margin:0;font-size:28px;line-height:36px;font-weight:400}
+.bh p{margin:4px 0 0;max-width:900px;color:var(--on-variant);font-size:14px;line-height:21px}
+.bh .sp{flex:1}
+.cell{display:flex;flex-direction:column;gap:14px;min-width:0}
+.cap{display:flex;gap:10px;align-items:flex-start}
+.cap .k{width:24px;height:24px;border-radius:12px;background:var(--secondary-container);color:var(--on-secondary-container);font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.cap b{display:block;font-weight:500;font-size:14px;line-height:20px}
+.cap span{display:block;color:var(--on-variant);font-size:12.5px;line-height:18px;margin-top:2px}
+.kbd{font-family:'Roboto Mono',monospace;font-size:11.5px;line-height:1;padding:3px 6px;border-radius:6px;border:1px solid var(--outline-variant);color:var(--on-variant);background:var(--low);white-space:nowrap}
+.muted{color:var(--on-variant)}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1;min-width:0}
+/* buttons */
+.btn{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;line-height:1;white-space:nowrap;background:var(--secondary-container);color:var(--on-secondary-container);transition:background-color .2s cubic-bezier(.2,0,0,1),box-shadow .2s,transform .35s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.btn:hover{background:color-mix(in srgb,var(--on-secondary-container) 10%,var(--secondary-container))}
+.btn:active{transform:scale(.96)}
+.btn.p{background:var(--primary);color:var(--on-primary);padding:0 22px 0 18px}
+.btn.p:hover{background:color-mix(in srgb,var(--on-primary) 10%,var(--primary));box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.btn.g{background:transparent;color:var(--primary);padding:0 14px}
+.btn.g:hover{background:color-mix(in srgb,var(--primary) 10%,transparent)}
+.btn.d{background:var(--danger-wash);color:var(--on-danger-wash)}
+.btn.o{background:transparent;border:1px solid var(--outline-variant);color:var(--primary)}
+.btn.o:hover{background:color-mix(in srgb,var(--primary) 8%,transparent)}
+.btn.sm{height:32px;padding:0 14px;font-size:13px}
+.btn[disabled]{opacity:.38;pointer-events:none}
+.btn:focus-visible,.chip:focus-visible,.ibtn:focus-visible,.drv:focus-visible,.key:focus-visible,.cb:focus-visible,.swb:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--primary)}
+.btn.focus{box-shadow:0 0 0 2px var(--high),0 0 0 4px var(--primary)}
+.ibtn{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:var(--on-variant);flex:none;transition:background-color .2s}
+.ibtn:hover{background:color-mix(in srgb,var(--on-variant) 12%,transparent)}
+.chip{height:32px;padding:0 12px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;line-height:1;border:1px solid var(--outline-variant);color:var(--on-variant);white-space:nowrap;transition:background-color .22s cubic-bezier(.2,0,0,1),color .22s,border-color .22s}
+.chip:hover{background:color-mix(in srgb,var(--on-variant) 8%,transparent)}
+.chip.on{background:var(--secondary-container);color:var(--on-secondary-container);border-color:transparent}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:500;line-height:1;background:var(--secondary-container);color:var(--on-secondary-container);white-space:nowrap}
+.pill.ok{background:var(--primary-container);color:var(--on-primary-container)}
+.pill.warn{background:var(--amber-wash);color:var(--amber)}
+.pill.bad{background:var(--danger-wash);color:var(--on-danger-wash)}
+.pill.vio{background:var(--violet-wash);color:var(--violet)}
+.pill.line{background:transparent;border:1px solid var(--outline-variant);color:var(--on-variant)}
+/* cards */
+.card{background:var(--container);border:1px solid var(--outline-variant);border-radius:24px;padding:20px 22px}
+.card .ch{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.card .ch .t{font-size:18px;line-height:24px;font-weight:500}
+.card .ch .s{font-size:12.5px;line-height:18px;color:var(--on-variant);margin-top:2px}
+.bar{height:8px;border-radius:4px;background:var(--highest);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--primary);transition:width .5s cubic-bezier(.2,0,0,1)}
+.banner{border-radius:16px;padding:12px 14px;display:flex;gap:12px;font-size:12.5px;line-height:18px;align-items:flex-start;color:var(--on-surface)}
+.banner.danger{background:var(--danger-wash);color:var(--on-danger-wash)}
+.banner.danger .i{color:var(--danger)}
+.root:not(.light) .banner.danger{background:color-mix(in srgb,var(--danger-wash) 55%,var(--high))}
+.root:not(.light) .banner.danger .i{color:var(--danger)}
+.banner.amber{background:var(--amber-wash);color:var(--on-amber-wash)}
+.banner.amber .i{color:var(--amber)}
+.banner.info{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.banner.ok{background:var(--primary-container);color:var(--on-primary-container)}
+.banner.vio{background:var(--violet-wash);color:var(--on-surface)}
+.banner.vio .i{color:var(--violet)}
+.sw{width:52px;height:32px;border-radius:16px;border:2px solid var(--outline);background:var(--highest);position:relative;flex:none;display:inline-block;transition:background-color .25s cubic-bezier(.2,0,0,1),border-color .25s}
+.sw::after{content:"";position:absolute;top:50%;left:6px;width:16px;height:16px;border-radius:8px;background:var(--outline);transform:translateY(-50%);transition:left .3s cubic-bezier(.34,1.56,.64,1),width .3s,height .3s,background-color .25s}
+.sw.on{background:var(--primary);border-color:var(--primary)}
+.sw.on::after{left:24px;width:22px;height:22px;border-radius:11px;background:var(--on-primary)}
+.swb{border-radius:18px;display:inline-flex}
+/* motion */
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes rise40{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes heat{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.95;transform:scale(1.08)}}
+@keyframes fillw{from{width:0}}
+@keyframes flow{from{background-position:0 0}to{background-position:40px 0}}
+@keyframes sweep{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes draw{from{stroke-dashoffset:var(--len,800)}to{stroke-dashoffset:0}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes breathe{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c,var(--primary)) 55%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes leaveloop{0%,8%{opacity:0;transform:translateY(16px)}18%,62%{opacity:1;transform:none}70%,100%{opacity:0;transform:translateY(10px) scale(.98)}}
+@keyframes leave{to{opacity:0;transform:translateY(10px) scale(.98)}}
+.rise{animation:rise .48s cubic-bezier(.34,1.36,.64,1) both}
+.rise40{animation:rise40 .38s cubic-bezier(.05,.7,.1,1) both}
+.fill{animation:fillw .9s cubic-bezier(.05,.7,.1,1) both}
+.flowbar{background-image:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--on-primary) 22%,transparent) 0 10px,transparent 10px 20px);background-size:40px 100%;animation:flow .9s linear infinite}
+.draw{stroke-dasharray:var(--len,800);animation:draw 1.4s cubic-bezier(.2,0,0,1) both}
+.shim{background:linear-gradient(90deg,var(--highest) 0,color-mix(in srgb,var(--on-surface) 14%,var(--highest)) 50%,var(--highest) 100%);background-size:400px 100%;animation:shimmer 1.2s linear infinite}
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.root{font-family:'Roboto','Microsoft JhengHei UI','Microsoft JhengHei','Noto Sans HK','Segoe UI',system-ui,sans-serif}
+.yue{font-family:'Microsoft JhengHei UI','Microsoft JhengHei','Noto Sans HK','Roboto',sans-serif}
+.note{font-size:12.5px;line-height:18px;color:var(--on-variant)}
+.list{display:flex;flex-direction:column}
+.li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--outline-variant)}
+.li:first-child{border-top:0}
+.li .lic{width:32px;height:32px;border-radius:10px;background:var(--high);color:var(--on-variant);display:flex;align-items:center;justify-content:center;flex:none}
+.li .lic.ok{background:var(--primary-container);color:var(--on-primary-container)}
+.li b{display:block;font-size:13.5px;line-height:19px;font-weight:500}
+.li span.d{display:block;font-size:12.5px;line-height:18px;color:var(--on-variant);margin-top:1px}
+.tnum{font-variant-numeric:tabular-nums}
+/* control centre window */
+.win{border-radius:16px;background:var(--surface);border:1px solid var(--outline-variant);box-shadow:var(--shadow);overflow:hidden;position:relative}
+.win .wt{height:40px;display:flex;align-items:center;gap:10px;padding:0 6px 0 16px;font-size:12.5px;color:var(--on-variant);border-bottom:1px solid var(--outline-variant);background:var(--low)}
+.win .wt .ctl{margin-left:auto;display:flex;gap:2px}
+.win .wt .ctl span{width:40px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:6px}
+.nav{width:200px;flex:none;padding:12px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--outline-variant);background:var(--low)}
+.nav .ni{height:44px;border-radius:22px;display:flex;align-items:center;gap:12px;padding:0 16px;font-size:14px;font-weight:500;color:var(--on-variant)}
+.nav .ni.on{background:var(--secondary-container);color:var(--on-secondary-container)}
+.pgh{font-size:22px;line-height:28px;margin:0 0 2px}
+.swrow{display:flex;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--outline-variant);margin-top:14px}
+.ucard{background:var(--container);border:1px solid var(--outline-variant);border-radius:24px;padding:20px 22px}
+.ucard .ct{font-size:18px;line-height:24px;font-weight:500}
+.ucard .cs{font-size:12.5px;line-height:18px;color:var(--on-variant);margin-top:2px}
+.ucard .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+/* the coming soon block */
+.ucs{margin-top:14px;border-radius:20px;background:var(--low);border:1px solid color-mix(in srgb,var(--primary) 38%,var(--outline-variant));padding:16px 16px 14px;position:relative;overflow:hidden}
+.ucs::before{content:"";position:absolute;inset:0 0 auto 0;height:90px;background:linear-gradient(180deg,color-mix(in srgb,var(--primary) 9%,transparent),transparent);pointer-events:none}
+.ucs.calm{border-color:var(--outline-variant)}
+.ucs.calm::before{display:none}
+.uh{display:flex;gap:12px;align-items:flex-start;position:relative}
+.uic{width:40px;height:40px;border-radius:14px;background:var(--primary-container);color:var(--on-primary-container);display:flex;align-items:center;justify-content:center;flex:none}
+.uic.bad{background:color-mix(in srgb,var(--danger-wash) 60%,var(--high));color:var(--danger)}
+.uic.warn{background:var(--amber-wash);color:var(--amber)}
+.uic.mute{background:var(--high);color:var(--on-variant)}
+.ut{font-size:16px;line-height:22px;font-weight:500}
+.ut2{font-size:13.5px;line-height:19px;font-weight:500;color:var(--on-variant)}
+.us{font-size:12.5px;line-height:18px;color:var(--on-variant);margin-top:2px}
+.segbar{display:flex;gap:4px;margin-top:14px;height:10px;position:relative}
+.seg{flex:1;border-radius:3px;background:var(--highest);overflow:hidden;position:relative}
+.seg:first-child{border-radius:5px 3px 3px 5px}.seg:last-child{border-radius:3px 5px 5px 3px}
+.seg i{display:block;height:100%;background:var(--primary);transition:width .4s cubic-bezier(.05,.7,.1,1)}
+.seg.run i{background:color-mix(in srgb,var(--primary) 75%,var(--highest));background-image:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--on-primary) 26%,transparent) 0 6px,transparent 6px 12px);background-size:24px 100%;animation:flow .9s linear infinite}
+.seg.fail i{background:var(--danger)}
+.seg.skip{background:repeating-linear-gradient(-45deg,var(--highest) 0 4px,var(--high) 4px 8px)}
+.tline{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:10px;font-size:12.5px;line-height:18px;color:var(--on-variant);font-variant-numeric:tabular-nums}
+.tline .i{color:var(--outline)}
+.dotsep{width:3px;height:3px;border-radius:2px;background:var(--outline)}
+.est{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:10px;border:1px dashed var(--outline);font-size:11px;font-weight:500;color:var(--on-variant);letter-spacing:.2px}
+.ucs .banner{margin-top:12px}
+.srows{margin-top:12px;display:flex;flex-direction:column;border-top:1px solid var(--outline-variant)}
+.srow{display:grid;grid-template-columns:24px minmax(0,1fr) auto 64px 76px;gap:4px 10px;align-items:center;padding:8px 2px;border-bottom:1px solid color-mix(in srgb,var(--outline-variant) 60%,transparent);animation:rise .36s cubic-bezier(.05,.7,.1,1) both}
+.srow.job{padding-left:18px;grid-template-columns:24px minmax(0,1fr) auto 64px 76px}
+.srow .sic{display:flex;align-items:center;justify-content:center;color:var(--outline)}
+.srow.done .sic{color:var(--primary)}
+.srow.fail .sic{color:var(--danger)}
+.srow.skip{opacity:.62}
+.sn{min-width:0;display:flex;flex-direction:column}
+.snm{font-size:13.5px;line-height:19px;font-weight:500}
+.snm2{font-size:12.5px;line-height:17px;color:var(--on-variant)}
+.srow.wait .snm{color:var(--on-variant);font-weight:400}
+.runner{display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:15px;color:var(--on-variant);margin-top:1px}
+.srow .t{font-size:12px;color:var(--on-variant);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.srow .rbar{grid-column:2/-1;height:4px;border-radius:2px;background:var(--highest);overflow:hidden;position:relative;margin-top:2px}
+.srow .rbar i{display:block;height:100%;background:var(--primary);border-radius:2px;transition:width .4s cubic-bezier(.05,.7,.1,1)}
+.wave{position:absolute;top:0;bottom:0;width:38%;border-radius:2px;background:linear-gradient(90deg,transparent,var(--primary),transparent);animation:wave 1.6s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes wave{from{left:-40%}to{left:100%}}
+.rdet{grid-column:2/-1;font-size:11.5px;line-height:15px;color:var(--on-variant);font-variant-numeric:tabular-nums}
+.stc{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px 0 7px;border-radius:12px;font-size:11.5px;font-weight:500;line-height:1;white-space:nowrap;transition:background-color .25s cubic-bezier(.2,0,0,1),color .25s,border-color .25s}
+.stc.wait{border:1px solid var(--outline-variant);color:var(--on-variant)}
+.stc.run{background:var(--primary-container);color:var(--on-primary-container)}
+.stc.done{background:color-mix(in srgb,var(--primary) 14%,var(--high));color:var(--on-surface)}
+.stc.fail{background:color-mix(in srgb,var(--danger-wash) 65%,var(--high));color:var(--on-danger-wash)}
+.stc.skip{border:1px dashed var(--outline-variant);color:var(--on-variant)}
+.stc .i{opacity:.95}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid color-mix(in srgb,var(--primary) 28%,transparent);border-top-color:var(--primary);animation:spin .9s linear infinite;flex:none}
+.stc .spin{width:11px;height:11px;border-width:1.8px;border-color:color-mix(in srgb,var(--on-primary-container) 30%,transparent);border-top-color:var(--on-primary-container)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.contains{margin-top:14px}
+.contains .ch2{display:flex;align-items:baseline;gap:8px;font-size:12.5px;font-weight:500;color:var(--on-surface)}
+.contains .ch2 span{font-weight:400;color:var(--on-variant)}
+.cm{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:18px;color:var(--on-variant);padding:4px 0}
+.cm .i{color:var(--outline);margin-top:1px}
+.uact{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ufoot{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:11.5px;line-height:16px;color:var(--on-variant)}
+.ufoot .i{color:var(--outline)}
+.counts{display:flex;gap:6px;flex-wrap:wrap}
+.cnt{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:var(--high);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.cnt b{font-size:14px;font-weight:500}
+.cnt .dot{width:8px;height:8px;border-radius:4px}
+.sname{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--on-variant);letter-spacing:.2px;text-transform:uppercase;margin-bottom:12px}
+.sname .dot{width:8px;height:8px;border-radius:4px;background:var(--outline)}
+.stcard{background:var(--container);border:1px solid var(--outline-variant);border-radius:24px;padding:18px 20px 20px;transition:box-shadow .25s,border-color .25s}
+.stcard.sel{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.saywrap{margin-top:12px;display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:18px;color:var(--on-variant)}
+.minip{background:var(--container);border-radius:18px;padding:14px 16px;border:1px solid var(--outline-variant)}
+/* problem log */
+.prob{border:1px solid var(--outline-variant);border-radius:16px;background:var(--low);overflow:hidden;transition:border-color .2s}
+.prob+.prob{margin-top:8px}
+.prob .ph{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto 24px;gap:10px;align-items:start;padding:12px 12px 12px 14px;text-align:left}
+.prob .ph:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--primary);border-radius:16px}
+.prob .pic{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.prob.err .pic{background:color-mix(in srgb,var(--danger-wash) 60%,var(--high));color:var(--danger)}
+.prob.warn .pic{background:var(--amber-wash);color:var(--amber)}
+.prob.note .pic{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.prob .pm{font-size:13.5px;line-height:19px;color:var(--on-surface)}
+.prob .pw{font-size:11.5px;line-height:16px;color:var(--on-variant);margin-top:3px;font-variant-numeric:tabular-nums;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.prob .pw .mono{font-size:11px}
+.prob .pt{font-size:11.5px;color:var(--on-variant);font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:2px}
+.prob .chev{color:var(--on-variant);margin-top:2px;transition:transform .25s cubic-bezier(.2,0,0,1)}
+.prob.open .chev{transform:rotate(180deg)}
+.prob.open{border-color:color-mix(in srgb,var(--primary) 30%,var(--outline-variant))}
+.exc{margin:0 12px 12px 52px;border-radius:12px;background:#0B100E;border:1px solid #26302B;padding:10px 0;font-family:'Roboto Mono',monospace;font-size:12px;line-height:19px;color:#C9D3CD;animation:rise .3s cubic-bezier(.05,.7,.1,1) both;overflow:hidden}
+.exc .ln{display:grid;grid-template-columns:44px minmax(0,1fr);white-space:pre-wrap;word-break:break-word;padding-right:12px}
+.exc .ln .no{color:#5E6A64;text-align:right;padding-right:12px;user-select:none}
+.exc .ln.hl{background:color-mix(in srgb,var(--danger) 16%,transparent);box-shadow:inset 3px 0 0 var(--danger)}
+.exc .ln.hlw{background:color-mix(in srgb,var(--amber) 14%,transparent);box-shadow:inset 3px 0 0 var(--amber)}
+.exc .ln.hln{background:color-mix(in srgb,#7FC8EA 12%,transparent);box-shadow:inset 3px 0 0 #7FC8EA}
+.exc .ghl{display:flex;justify-content:flex-end;padding:6px 10px 0}
+.first{border-radius:20px;padding:16px 18px;background:color-mix(in srgb,var(--danger-wash) 34%,var(--container));border:1px solid color-mix(in srgb,var(--danger) 40%,transparent)}
+.flt{display:flex;gap:8px;flex-wrap:wrap}
+/* console */
+.con{border-radius:20px;background:#0A0E0C;border:1px solid #26302B;overflow:hidden;box-shadow:var(--shadow)}
+.con .tb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 10px 10px 14px;background:#121815;border-bottom:1px solid #26302B}
+.con .tb .stp{font-size:13px;font-weight:500;color:#DEE4DF;display:flex;align-items:center;gap:8px;min-width:0}
+.sfield{display:flex;align-items:center;gap:6px;height:36px;padding:0 4px 0 10px;border-radius:18px;background:#1B221E;border:1px solid #39443E;color:#BFC9C2;font-size:12.5px;min-width:250px}
+.sfield .q{font-family:'Roboto Mono',monospace;color:#DEE4DF;flex:1;white-space:nowrap}
+.sfield .mc{font-size:11px;color:#9AA59F;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rx{height:28px;min-width:34px;padding:0 6px;border-radius:14px;font-family:'Roboto Mono',monospace;font-size:12px;font-weight:500;color:#BFC9C2;border:1px solid #39443E}
+.rx.on{background:var(--primary-container);color:var(--on-primary-container);border-color:transparent}
+.rx:focus-visible{outline:none;box-shadow:0 0 0 2px #0A0E0C,0 0 0 4px var(--primary)}
+.cbtn{height:32px;padding:0 12px;border-radius:16px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:#DEE4DF;background:#1F2723;white-space:nowrap;transition:background-color .2s}
+.cbtn:hover{background:#28322D}
+.cbtn.on{background:var(--primary-container);color:var(--on-primary-container)}
+.cbtn:focus-visible{outline:none;box-shadow:0 0 0 2px #0A0E0C,0 0 0 4px var(--primary)}
+.cbody{padding:10px 0 12px;font-family:'Roboto Mono',monospace;font-size:12.5px;line-height:20px;color:#C9D3CD;position:relative;min-height:200px}
+.cl{display:grid;grid-template-columns:104px minmax(0,1fr);white-space:pre-wrap;word-break:break-word;padding:0 14px;animation:cin .16s cubic-bezier(.05,.7,.1,1) both}
+.cl.hit{background:color-mix(in srgb,var(--primary) 10%,transparent)}
+.cl.jump{background:color-mix(in srgb,var(--danger) 18%,transparent);box-shadow:inset 3px 0 0 var(--danger)}
+@keyframes cin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.a-dim{color:#66726C}.a-grn{color:#7BE0A6}.a-red{color:#FF8A80}.a-yel{color:#FFD27A}.a-cyn{color:#7FD3EA}.a-mag{color:#D7A8FF}.a-wht{color:#F2F5F3;font-weight:500}.a-txt{color:#C9D3CD}
+.mk{background:color-mix(in srgb,var(--primary) 34%,transparent);color:#fff;border-radius:3px}
+.cursor{display:inline-block;width:8px;height:15px;background:var(--primary);vertical-align:-3px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.cfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid #26302B;background:#101512;font-size:11.5px;color:#9AA59F}
+.cfoot .live{display:inline-flex;align-items:center;gap:6px;color:#C9D3CD}
+.cfoot .live i{width:8px;height:8px;border-radius:4px;background:var(--primary);animation:breathe 1.6s ease-out infinite}
+.cempty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:34px 30px;min-height:200px;font-family:'Roboto',sans-serif}
+.cempty .ei{width:52px;height:52px;border-radius:18px;background:#1B221E;color:#BFC9C2;display:flex;align-items:center;justify-content:center}
+.cempty b{font-size:15px;line-height:21px;font-weight:500;color:#E7ECE9}
+.cempty span{font-size:12.5px;line-height:18px;color:#9AA59F;max-width:440px}
+.newpill{position:absolute;right:16px;bottom:12px;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;background:var(--primary);color:var(--on-primary);font-family:'Roboto',sans-serif;font-size:12.5px;font-weight:500;box-shadow:0 6px 16px rgba(0,0,0,.4);animation:pop .35s cubic-bezier(.34,1.56,.64,1) both}
+.snack{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:12px;background:var(--highest);color:var(--on-surface);font-size:12.5px;box-shadow:var(--shadow);animation:rise .28s cubic-bezier(.05,.7,.1,1) both}
+/* phone frame */
+.phone{width:360px;border-radius:28px;background:var(--surface);border:1px solid var(--outline-variant);box-shadow:var(--shadow);overflow:hidden;flex:none}
+.phone .pbar2{height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:12px;color:var(--on-variant);font-variant-numeric:tabular-nums}
+.phone .papp{height:52px;display:flex;align-items:center;gap:10px;padding:0 8px 0 4px;border-bottom:1px solid var(--outline-variant)}
+.phone .pcontent{padding:14px 12px 18px}
+.phone .ucard{padding:16px 14px;border-radius:20px}
+.phone .ucs{padding:14px 12px 12px}
+.phone .srow{grid-template-columns:22px minmax(0,1fr) auto;padding:9px 0}
+.phone .srow.job{padding-left:12px}
+.phone .srow .t{display:none}
+.phone .srow .t.keep{display:block;grid-column:2/-1;text-align:left;margin-top:-2px}
+.phone .btn{min-height:48px}
+.phone .btn.sm{height:auto;min-height:48px}
+.phone .cbody{font-size:11.5px;line-height:18px}
+.phone .cl{grid-template-columns:1fr;padding:0 12px}
+.phone .sfield{min-width:0;flex:1;height:48px;border-radius:24px}
+.phone .cbtn{height:48px;border-radius:24px;padding:0 14px}
+.phone .rx{height:40px;min-width:40px;border-radius:20px}
+.nar .srow{grid-template-columns:22px minmax(0,1fr) auto}.nar .srow.job{padding-left:12px}.nar .srow .t{display:none}.nar .srow .t.keep{display:block;grid-column:2/-1;text-align:left;margin-top:-2px}.runner{white-space:nowrap}
+.focusring{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--primary)!important}
+/* motion tiles */
+.mt{background:var(--container);border:1px solid var(--outline-variant);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.mt .stage{height:220px;background:var(--low);border-bottom:1px solid var(--outline-variant);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.mt .meta{padding:16px 18px 18px}
+.mt .meta h3{margin:0;font-size:16px;line-height:22px;font-weight:500;display:flex;align-items:center;gap:8px}
+.mt .meta .tm{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.mt .meta p{margin:10px 0 0;font-size:12.5px;line-height:18px;color:var(--on-variant)}
+.mt .meta p b{color:var(--on-surface);font-weight:500}
+@keyframes segloop{0%,10%{width:0}55%,100%{width:100%}}
+@keyframes segloop2{0%,30%{width:0}70%,100%{width:62%}}
+@keyframes chipA{0%,40%{opacity:1}50%,90%{opacity:0}100%{opacity:1}}
+@keyframes chipB{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
+@keyframes chipW{0%,40%{width:92px;background:var(--primary-container)}50%,90%{width:84px;background:color-mix(in srgb,var(--primary) 14%,var(--high))}100%{width:92px;background:var(--primary-container)}}
+@keyframes rowloop{0%,8%{opacity:0;transform:translateY(10px)}18%,82%{opacity:1;transform:none}92%,100%{opacity:0;transform:translateY(0)}}
+@keyframes poploop{0%,30%{transform:scale(.4);opacity:0}38%{transform:scale(1.18);opacity:1}46%,100%{transform:scale(1);opacity:1}}
+@keyframes ringloop{0%,30%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 55%,transparent)}60%,100%{box-shadow:0 0 0 14px transparent}}
+@keyframes lineloop{0%{transform:translateY(0)}100%{transform:translateY(-20px)}}
+@keyframes newline{0%,70%{opacity:0;transform:translateY(8px)}80%,100%{opacity:1;transform:none}}
+</style>
+</helmet>
+<div class="root {{themeClass}} {{motionCls}}" style="--accent:{{accent}}">
+<div class="board" id="board">
+<header class="bh"><span class="no" aria-hidden="true">2</span><div><h1>Honest states: published, replaced, stalled, offline, unknown and absent</h1><p>When the block cannot see progress, it says so in its own words. It never invents a stage, a percentage or a log line.</p></div><span class="sp"></span></header>
+
+<div class="cell"><div class="cap"><span class="k">A</span><div><b>Each honest state has its own words</b><span>The block never shows a guess as progress. The state Tweak outlines one card.</span></div></div>
+<div style="display:flex;gap:20px;width:1344px;align-items:flex-start"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:20px"><div class="stcard {{sel_absent}}"><div class="sname"><span class="dot" style="background:var(--outline)"></span>No build in flight</div>
+<div class="ucard" style="padding:16px 18px;background:var(--low)"><div class="ct" style="font-size:16px">Updates</div><div class="cs">Monitoring Tools is up to date (1.0.76). Checked 14:11.</div></div>
+<div class="saywrap"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-record_voice_over"/></svg><span>The block is absent. The card reads as it does today.</span></div></div><div class="stcard {{sel_replaced}}"><div class="sname"><span class="dot" style="background:var(--outline)"></span>Replaced by a newer build</div>
+<div class="ucard" style="padding:16px 18px;background:var(--low)"><div class="ct" style="font-size:16px">Updates</div><div class="cs">Version 1.0.76 is installed.</div><sc-if value="{{m_replaced.full}}"><div class="ucs" role="region" aria-label="{{m_replaced.title}}">
+  <div class="uh"><span class="uic {{m_replaced.uicCls}}"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-new_releases"/></svg></span><div class="sp"><div class="ut">{{m_replaced.title}}</div><sc-if value="{{m_replaced.title2}}"><div class="ut2 yue">{{m_replaced.title2}}</div></sc-if><div class="us">{{m_replaced.sub}}</div><sc-if value="{{m_replaced.sub2}}"><div class="us yue">{{m_replaced.sub2}}</div></sc-if></div><span class="pill {{m_replaced.pillCls}}" style="">{{m_replaced.pill}}</span></div>
+  
+  <div class="segbar" role="img" aria-label="Whole run progress, one segment per stage"><sc-for list="{{m_replaced.segs}}" as="s"><span class="seg {{s.cls}}"><i style="width:{{s.fill}}%"></i></span></sc-for></div>
+  <div class="tline"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-schedule"/></svg><span>{{m_replaced.started}}</span><span class="dotsep"></span><span>{{m_replaced.elapsed}}</span><sc-if value="{{m_replaced.leftShow}}"><span class="dotsep"></span><span>{{m_replaced.left}}</span><span class="est">{{m_replaced.estimate}}</span></sc-if></div>
+  <sc-if value="{{m_replaced.failBanner}}"><div class="banner danger"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-error"/></svg><span>{{m_replaced.failText}}</span></div></sc-if>
+  <sc-if value="{{m_replaced.stallBanner}}"><div class="banner amber"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-hourglass_top"/></svg><span>{{m_replaced.stallText}}</span></div></sc-if>
+  <div class="srows" role="list"><sc-for list="{{m_replaced.rows}}" as="r"><div class="srow {{r.cls}}" role="listitem"><span class="sic"><sc-if value="{{r.isDone}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check_circle"/></svg></sc-if><sc-if value="{{r.isRun}}"><span class="spin"></span></sc-if><sc-if value="{{r.isWait}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-radio_button_unchecked"/></svg></sc-if><sc-if value="{{r.isFail}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-error"/></svg></sc-if><sc-if value="{{r.isSkip}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-skip_next"/></svg></sc-if></span><span class="sn"><span class="snm">{{r.name}}</span><sc-if value="{{r.name2}}"><span class="snm2 yue">{{r.name2}}</span></sc-if><sc-if value="{{r.sub}}"><span class="runner mono"><svg class="i " width="12" height="12" aria-hidden="true"><use href="#i-dns"/></svg>{{r.sub}}</span></sc-if></span><span class="stc {{r.st}}"><sc-if value="{{r.isDone}}"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-check"/></svg></sc-if><sc-if value="{{r.isRun}}"><span class="spin"></span></sc-if><sc-if value="{{r.isWait}}"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-hourglass_empty"/></svg></sc-if><sc-if value="{{r.isFail}}"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-close"/></svg></sc-if><sc-if value="{{r.isSkip}}"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-skip_next"/></svg></sc-if>{{r.label}}</span><span class="t mono ">{{r.start}}</span><span class="t mono">{{r.dur}}</span><sc-if value="{{r.hasBar}}"><span class="rbar"><sc-if value="{{r.det}}"><i style="width:{{r.pct}}%"></i></sc-if><sc-if value="{{r.indet}}"><b class="wave"></b></sc-if></span><sc-if value="{{r.detText}}"><span class="rdet">{{r.detText}}</span></sc-if></sc-if></div></sc-for></div>
+  <div class="contains"><div class="ch2">{{m_replaced.containsTitle}}<span>{{m_replaced.since}}</span></div><sc-for list="{{m_replaced.commits}}" as="c"><div class="cm"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-commit"/></svg><span>{{c}}</span></div></sc-for></div>
+  <div class="uact"><button class="btn o sm {{m_replaced.focusCls}}" onClick="{{m_replaced.toggle}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-expand_more"/></svg>{{m_replaced.detailBtn}}</button><button class="btn g sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-open_in_new"/></svg>{{m_replaced.ghBtn}}</button></div>
+  <div class="ufoot"><svg class="i " width="15" height="15" aria-hidden="true"><use href="#i-info"/></svg><span>{{m_replaced.foot}}</span></div>
+</div></sc-if>
+<sc-if value="{{m_replaced.ready}}"><div class="ucs"><div class="uh"><span class="uic"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-system_update"/></svg></span><div class="sp"><div class="ut">Version 1.0.77 is ready</div><div class="us">Published 14:12. It installs by itself at a quiet moment, or now if you choose.</div></div><span class="pill ok"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-check"/></svg>Published</span></div><div class="uact"><button class="btn p sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-system_update"/></svg>Install now</button><button class="btn g sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-open_in_new"/></svg>Release notes</button></div></div></sc-if>
+<sc-if value="{{m_replaced.replaced}}"><div class="ucs calm"><div class="uh"><span class="uic mute"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-swap_horiz"/></svg></span><div class="sp"><div class="ut">Replaced by a newer build</div><div class="us">The 1.0.77 build was cancelled when newer source arrived. 1.0.78 is being made instead.</div></div><span class="pill line">Replaced</span></div><div class="uact"><button class="btn o sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-arrow_downward"/></svg>Follow 1.0.78</button></div></div></sc-if>
+<sc-if value="{{m_replaced.offline}}"><div class="ucs calm"><div class="uh"><span class="uic mute"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-wifi_off"/></svg></span><div class="sp"><div class="ut">Offline: build progress cannot be read</div><div class="us">Last seen 14:08: version 1.0.77 was building. This updates when the connection is back.</div></div><span class="pill line">Offline</span></div></div></sc-if>
+<sc-if value="{{m_replaced.unknown}}"><div class="ucs calm"><div class="uh"><span class="uic mute"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-help"/></svg></span><div class="sp"><div class="ut">Build progress unknown</div><div class="us">GitHub answered, but the run did not say which stage it is in. Nothing is guessed.</div></div><span class="pill line">Unknown</span></div><div class="uact"><button class="btn o sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-replay"/></svg>Try again</button></div></div></sc-if></div>
+<div class="saywrap"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-record_voice_over"/></svg><span>Newer source cancelled this run; the block follows the new one.</span></div></div><div class="stcard {{sel_offline}}"><div class="sname"><span class="dot" style="background:var(--outline)"></span>Offline</div>
+<div class="ucard" style="padding:16px 18px;background:var(--low)"><div class="ct" style="font-size:16px">Updates</div><div class="cs">Version 1.0.76 is installed.</div><sc-if value="{{m_offline.full}}"><div class="ucs" role="region" aria-label="{{m_offline.title}}">
+  <div class="uh"><span class="uic {{m_offline.uicCls}}"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-new_releases"/></svg></span><div class="sp"><div class="ut">{{m_offline.title}}</div><sc-if value="{{m_offline.title2}}"><div class="ut2 yue">{{m_offline.title2}}</div></sc-if><div class="us">{{m_offline.sub}}</div><sc-if value="{{m_offline.sub2}}"><div class="us yue">{{m_offline.sub2}}</div></sc-if></div><span class="pill {{m_offline.pillCls}}" style="">{{m_offline.pill}}</span></div>
+  
+  <div class="segbar" role="img" aria-label="Whole run progress, one segment per stage"><sc-for list="{{m_offline.segs}}" as="s"><span class="seg {{s.cls}}"><i style="width:{{s.fill}}%"></i></span></sc-for></div>
+  <div class="tline"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-schedule"/></svg><span>{{m_offline.started}}</span><span class="dotsep"></span><span>{{m_offline.elapsed}}</span><sc-if value="{{m_offline.leftShow}}"><span class="dotsep"></span><span>{{m_offline.left}}</span><span class="est">{{m_offline.estimate}}</span></sc-if></div>
+  <sc-if value="{{m_offline.failBanner}}"><div class="banner danger"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-error"/></svg><span>{{m_offline.failText}}</span></div></sc-if>
+  <sc-if value="{{m_offline.stallBanner}}"><div class="banner amber"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-hourglass_top"/></svg><span>{{m_offline.stallText}}</span></div></sc-if>
+  <div class="srows" role="list"><sc-for list="{{m_offline.rows}}" as="r"><div class="srow {{r.cls}}" role="listitem"><span class="sic"><sc-if value="{{r.isDone}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check_circle"/></svg></sc-if><sc-if value="{{r.isRun}}"><span class="spin"></span></sc-if><sc-if value="{{r.isWait}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-radio_button_unchecked"/></svg></sc-if><sc-if value="{{r.isFail}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-error"/></svg></sc-if><sc-if value="{{r.isSkip}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-skip_next"/></svg></sc-if></span><span class="sn"><span class="snm">{{r.name}}</span><sc-if value="{{r.name2}}"><span class="snm2 yue">{{r.name2}}</span></sc-if><sc-if value="{{r.sub}}"><span class="runner mono"><svg class="i " width="12" height="12" aria-hidden="true"><use href="#i-dns"/></svg>{{r.sub}}</span></sc-if></span><span class="stc {{r.st}}"><sc-if value="{{r.isDone}}"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-check"/></svg></sc-if><sc-if value="{{r.isRun}}"><span class="spin"></span></sc-if><sc-if value="{{r.isWait}}"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-hourglass_empty"/></svg></sc-if><sc-if value="{{r.isFail}}"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-close"/></svg></sc-if><sc-if value="{{r.isSkip}}"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-skip_next"/></svg></sc-if>{{r.label}}</span><span class="t mono ">{{r.start}}</span><span class="t mono">{{r.dur}}</span><sc-if value="{{r.hasBar}}"><span class="rbar"><sc-if value="{{r.det}}"><i style="width:{{r.pct}}%"></i></sc-if><sc-if value="{{r.indet}}"><b class="wave"></b></sc-if></span><sc-if value="{{r.detText}}"><span class="rdet">{{r.detText}}</span></sc-if></sc-if></div></sc-for></div>
+  <div class="contains"><div class="ch2">{{m_offline.containsTitle}}<span>{{m_offline.since}}</span></div><sc-for list="{{m_offline.commits}}" as="c"><div class="cm"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-commit"/></svg><span>{{c}}</span></div></sc-for></div>
+  <div class="uact"><button class="btn o sm {{m_offline.focusCls}}" onClick="{{m_offline.toggle}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-expand_more"/></svg>{{m_offline.detailBtn}}</button><button class="btn g sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-open_in_new"/></svg>{{m_offline.ghBtn}}</button></div>
+  <div class="ufoot"><svg class="i " width="15" height="15" aria-hidden="true"><use href="#i-info"/></svg><span>{{m_offline.foot}}</span></div>
+</div></sc-if>
+<sc-if value="{{m_offline.ready}}"><div class="ucs"><div class="uh"><span class="uic"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-system_update"/></svg></span><div class="sp"><div class="ut">Version 1.0.77 is ready</div><div class="us">Published 14:12. It installs by itself at a quiet moment, or now if you choose.</div></div><span class="pill ok"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-check"/></svg>Published</span></div><div class="uact"><button class="btn p sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-system_update"/></svg>Install now</button><button class="btn g sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-open_in_new"/></svg>Release notes</button></div></div></sc-if>
+<sc-if value="{{m_offline.replaced}}"><div class="ucs calm"><div class="uh"><span class="uic mute"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-swap_horiz"/></svg></span><div class="sp"><div class="ut">Replaced by a newer build</div><div class="us">The 1.0.77 build was cancelled when newer source arrived. 1.0.78 is being made instead.</div></div><span class="pill line">Replaced</span></div><div class="uact"><button class="btn o sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-arrow_downward"/></svg>Follow 1.0.78</button></div></div></sc-if>
+<sc-if value="{{m_offline.offline}}"><div class="ucs calm"><div class="uh"><span class="uic mute"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-wifi_off"/></svg></span><div class="sp"><div class="ut">Offline: build progress cannot be read</div><div class="us">Last seen 14:08: version 1.0.77 was building. This updates when the connection is back.</div></div><span class="pill line">Offline</span></div></div></sc-if>
+<sc-if value="{{m_offline.unknown}}"><div class="ucs calm"><div class="uh"><span class="uic mute"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-help"/></svg></span><div class="sp"><div class="ut">Build progress unknown</div><div class="us">GitHub answered, but the run did not say which stage it is in. Nothing is guessed.</div></div><span class="pill line">Unknown</span></div><div class="uact"><button class="btn o sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-replay"/></svg>Try again</button></div></div></sc-if></div>
+<div class="saywrap"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-record_voice_over"/></svg><span>Shows what was last seen and when. No live rows.</span></div></div><div class="stcard {{sel_unknown}}"><div class="sname"><span class="dot" style="background:var(--outline)"></span>Unknown</div>
+<div class="ucard" style="padding:16px 18px;background:var(--low)"><div class="ct" style="font-size:16px">Updates</div><div class="cs">Version 1.0.76 is installed.</div><sc-if value="{{m_unknown.full}}"><div class="ucs" role="region" aria-label="{{m_unknown.title}}">
+  <div class="uh"><span class="uic {{m_unknown.uicCls}}"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-new_releases"/></svg></span><div class="sp"><div class="ut">{{m_unknown.title}}</div><sc-if value="{{m_unknown.title2}}"><div class="ut2 yue">{{m_unknown.title2}}</div></sc-if><div class="us">{{m_unknown.sub}}</div><sc-if value="{{m_unknown.sub2}}"><div class="us yue">{{m_unknown.sub2}}</div></sc-if></div><span class="pill {{m_unknown.pillCls}}" style="">{{m_unknown.pill}}</span></div>
+  
+  <div class="segbar" role="img" aria-label="Whole run progress, one segment per stage"><sc-for list="{{m_unknown.segs}}" as="s"><span class="seg {{s.cls}}"><i style="width:{{s.fill}}%"></i></span></sc-for></div>
+  <div class="tline"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-schedule"/></svg><span>{{m_unknown.started}}</span><span class="dotsep"></span><span>{{m_unknown.elapsed}}</span><sc-if value="{{m_unknown.leftShow}}"><span class="dotsep"></span><span>{{m_unknown.left}}</span><span class="est">{{m_unknown.estimate}}</span></sc-if></div>
+  <sc-if value="{{m_unknown.failBanner}}"><div class="banner danger"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-error"/></svg><span>{{m_unknown.failText}}</span></div></sc-if>
+  <sc-if value="{{m_unknown.stallBanner}}"><div class="banner amber"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-hourglass_top"/></svg><span>{{m_unknown.stallText}}</span></div></sc-if>
+  <div class="srows" role="list"><sc-for list="{{m_unknown.rows}}" as="r"><div class="srow {{r.cls}}" role="listitem"><span class="sic"><sc-if value="{{r.isDone}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check_circle"/></svg></sc-if><sc-if value="{{r.isRun}}"><span class="spin"></span></sc-if><sc-if value="{{r.isWait}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-radio_button_unchecked"/></svg></sc-if><sc-if value="{{r.isFail}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-error"/></svg></sc-if><sc-if value="{{r.isSkip}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-skip_next"/></svg></sc-if></span><span class="sn"><span class="snm">{{r.name}}</span><sc-if value="{{r.name2}}"><span class="snm2 yue">{{r.name2}}</span></sc-if><sc-if value="{{r.sub}}"><span class="runner mono"><svg class="i " width="12" height="12" aria-hidden="true"><use href="#i-dns"/></svg>{{r.sub}}</span></sc-if></span><span class="stc {{r.st}}"><sc-if value="{{r.isDone}}"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-check"/></svg></sc-if><sc-if value="{{r.isRun}}"><span class="spin"></span></sc-if><sc-if value="{{r.isWait}}"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-hourglass_empty"/></svg></sc-if><sc-if value="{{r.isFail}}"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-close"/></svg></sc-if><sc-if value="{{r.isSkip}}"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-skip_next"/></svg></sc-if>{{r.label}}</span><span class="t mono ">{{r.start}}</span><span class="t mono">{{r.dur}}</span><sc-if value="{{r.hasBar}}"><span class="rbar"><sc-if value="{{r.det}}"><i style="width:{{r.pct}}%"></i></sc-if><sc-if value="{{r.indet}}"><b class="wave"></b></sc-if></span><sc-if value="{{r.detText}}"><span class="rdet">{{r.detText}}</span></sc-if></sc-if></div></sc-for></div>
+  <div class="contains"><div class="ch2">{{m_unknown.containsTitle}}<span>{{m_unknown.since}}</span></div><sc-for list="{{m_unknown.commits}}" as="c"><div class="cm"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-commit"/></svg><span>{{c}}</span></div></sc-for></div>
+  <div class="uact"><button class="btn o sm {{m_unknown.focusCls}}" onClick="{{m_unknown.toggle}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-expand_more"/></svg>{{m_unknown.detailBtn}}</button><button class="btn g sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-open_in_new"/></svg>{{m_unknown.ghBtn}}</button></div>
+  <div class="ufoot"><svg class="i " width="15" height="15" aria-hidden="true"><use href="#i-info"/></svg><span>{{m_unknown.foot}}</span></div>
+</div></sc-if>
+<sc-if value="{{m_unknown.ready}}"><div class="ucs"><div class="uh"><span class="uic"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-system_update"/></svg></span><div class="sp"><div class="ut">Version 1.0.77 is ready</div><div class="us">Published 14:12. It installs by itself at a quiet moment, or now if you choose.</div></div><span class="pill ok"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-check"/></svg>Published</span></div><div class="uact"><button class="btn p sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-system_update"/></svg>Install now</button><button class="btn g sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-open_in_new"/></svg>Release notes</button></div></div></sc-if>
+<sc-if value="{{m_unknown.replaced}}"><div class="ucs calm"><div class="uh"><span class="uic mute"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-swap_horiz"/></svg></span><div class="sp"><div class="ut">Replaced by a newer build</div><div class="us">The 1.0.77 build was cancelled when newer source arrived. 1.0.78 is being made instead.</div></div><span class="pill line">Replaced</span></div><div class="uact"><button class="btn o sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-arrow_downward"/></svg>Follow 1.0.78</button></div></div></sc-if>
+<sc-if value="{{m_unknown.offline}}"><div class="ucs calm"><div class="uh"><span class="uic mute"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-wifi_off"/></svg></span><div class="sp"><div class="ut">Offline: build progress cannot be read</div><div class="us">Last seen 14:08: version 1.0.77 was building. This updates when the connection is back.</div></div><span class="pill line">Offline</span></div></div></sc-if>
+<sc-if value="{{m_unknown.unknown}}"><div class="ucs calm"><div class="uh"><span class="uic mute"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-help"/></svg></span><div class="sp"><div class="ut">Build progress unknown</div><div class="us">GitHub answered, but the run did not say which stage it is in. Nothing is guessed.</div></div><span class="pill line">Unknown</span></div><div class="uact"><button class="btn o sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-replay"/></svg>Try again</button></div></div></sc-if></div>
+<div class="saywrap"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-record_voice_over"/></svg><span>The run answered without a stage. Nothing is guessed.</span></div></div></div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:20px"><div class="stcard {{sel_published}}"><div class="sname"><span class="dot" style="background:var(--primary)"></span>Published</div>
+<div class="ucard" style="padding:16px 18px;background:var(--low)"><div class="ct" style="font-size:16px">Updates</div><div class="cs">Version 1.0.77 is ready to install.</div><sc-if value="{{m_published.full}}"><div class="ucs" role="region" aria-label="{{m_published.title}}">
+  <div class="uh"><span class="uic {{m_published.uicCls}}"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-new_releases"/></svg></span><div class="sp"><div class="ut">{{m_published.title}}</div><sc-if value="{{m_published.title2}}"><div class="ut2 yue">{{m_published.title2}}</div></sc-if><div class="us">{{m_published.sub}}</div><sc-if value="{{m_published.sub2}}"><div class="us yue">{{m_published.sub2}}</div></sc-if></div><span class="pill {{m_published.pillCls}}" style="">{{m_published.pill}}</span></div>
+  
+  <div class="segbar" role="img" aria-label="Whole run progress, one segment per stage"><sc-for list="{{m_published.segs}}" as="s"><span class="seg {{s.cls}}"><i style="width:{{s.fill}}%"></i></span></sc-for></div>
+  <div class="tline"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-schedule"/></svg><span>{{m_published.started}}</span><span class="dotsep"></span><span>{{m_published.elapsed}}</span><sc-if value="{{m_published.leftShow}}"><span class="dotsep"></span><span>{{m_published.left}}</span><span class="est">{{m_published.estimate}}</span></sc-if></div>
+  <sc-if value="{{m_published.failBanner}}"><div class="banner danger"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-error"/></svg><span>{{m_published.failText}}</span></div></sc-if>
+  <sc-if value="{{m_published.stallBanner}}"><div class="banner amber"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-hourglass_top"/></svg><span>{{m_published.stallText}}</span></div></sc-if>
+  <div class="srows" role="list"><sc-for list="{{m_published.rows}}" as="r"><div class="srow {{r.cls}}" role="listitem"><span class="sic"><sc-if value="{{r.isDone}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check_circle"/></svg></sc-if><sc-if value="{{r.isRun}}"><span class="spin"></span></sc-if><sc-if value="{{r.isWait}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-radio_button_unchecked"/></svg></sc-if><sc-if value="{{r.isFail}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-error"/></svg></sc-if><sc-if value="{{r.isSkip}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-skip_next"/></svg></sc-if></span><span class="sn"><span class="snm">{{r.name}}</span><sc-if value="{{r.name2}}"><span class="snm2 yue">{{r.name2}}</span></sc-if><sc-if value="{{r.sub}}"><span class="runner mono"><svg class="i " width="12" height="12" aria-hidden="true"><use href="#i-dns"/></svg>{{r.sub}}</span></sc-if></span><span class="stc {{r.st}}"><sc-if value="{{r.isDone}}"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-check"/></svg></sc-if><sc-if value="{{r.isRun}}"><span class="spin"></span></sc-if><sc-if value="{{r.isWait}}"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-hourglass_empty"/></svg></sc-if><sc-if value="{{r.isFail}}"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-close"/></svg></sc-if><sc-if value="{{r.isSkip}}"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-skip_next"/></svg></sc-if>{{r.label}}</span><span class="t mono ">{{r.start}}</span><span class="t mono">{{r.dur}}</span><sc-if value="{{r.hasBar}}"><span class="rbar"><sc-if value="{{r.det}}"><i style="width:{{r.pct}}%"></i></sc-if><sc-if value="{{r.indet}}"><b class="wave"></b></sc-if></span><sc-if value="{{r.detText}}"><span class="rdet">{{r.detText}}</span></sc-if></sc-if></div></sc-for></div>
+  <div class="contains"><div class="ch2">{{m_published.containsTitle}}<span>{{m_published.since}}</span></div><sc-for list="{{m_published.commits}}" as="c"><div class="cm"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-commit"/></svg><span>{{c}}</span></div></sc-for></div>
+  <div class="uact"><button class="btn o sm {{m_published.focusCls}}" onClick="{{m_published.toggle}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-expand_more"/></svg>{{m_published.detailBtn}}</button><button class="btn g sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-open_in_new"/></svg>{{m_published.ghBtn}}</button></div>
+  <div class="ufoot"><svg class="i " width="15" height="15" aria-hidden="true"><use href="#i-info"/></svg><span>{{m_published.foot}}</span></div>
+</div></sc-if>
+<sc-if value="{{m_published.ready}}"><div class="ucs"><div class="uh"><span class="uic"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-system_update"/></svg></span><div class="sp"><div class="ut">Version 1.0.77 is ready</div><div class="us">Published 14:12. It installs by itself at a quiet moment, or now if you choose.</div></div><span class="pill ok"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-check"/></svg>Published</span></div><div class="uact"><button class="btn p sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-system_update"/></svg>Install now</button><button class="btn g sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-open_in_new"/></svg>Release notes</button></div></div></sc-if>
+<sc-if value="{{m_published.replaced}}"><div class="ucs calm"><div class="uh"><span class="uic mute"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-swap_horiz"/></svg></span><div class="sp"><div class="ut">Replaced by a newer build</div><div class="us">The 1.0.77 build was cancelled when newer source arrived. 1.0.78 is being made instead.</div></div><span class="pill line">Replaced</span></div><div class="uact"><button class="btn o sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-arrow_downward"/></svg>Follow 1.0.78</button></div></div></sc-if>
+<sc-if value="{{m_published.offline}}"><div class="ucs calm"><div class="uh"><span class="uic mute"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-wifi_off"/></svg></span><div class="sp"><div class="ut">Offline: build progress cannot be read</div><div class="us">Last seen 14:08: version 1.0.77 was building. This updates when the connection is back.</div></div><span class="pill line">Offline</span></div></div></sc-if>
+<sc-if value="{{m_published.unknown}}"><div class="ucs calm"><div class="uh"><span class="uic mute"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-help"/></svg></span><div class="sp"><div class="ut">Build progress unknown</div><div class="us">GitHub answered, but the run did not say which stage it is in. Nothing is guessed.</div></div><span class="pill line">Unknown</span></div><div class="uact"><button class="btn o sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-replay"/></svg>Try again</button></div></div></sc-if></div>
+<div class="saywrap"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-record_voice_over"/></svg><span>The block becomes the ordinary update offer.</span></div></div><div class="stcard {{sel_stalled}}"><div class="sname"><span class="dot" style="background:var(--amber)"></span>Stalled</div>
+<div class="ucard" style="padding:16px 18px;background:var(--low)"><div class="ct" style="font-size:16px">Updates</div><div class="cs">Version 1.0.76 is installed.</div><sc-if value="{{m_stalled.full}}"><div class="ucs" role="region" aria-label="{{m_stalled.title}}">
+  <div class="uh"><span class="uic {{m_stalled.uicCls}}"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-new_releases"/></svg></span><div class="sp"><div class="ut">{{m_stalled.title}}</div><sc-if value="{{m_stalled.title2}}"><div class="ut2 yue">{{m_stalled.title2}}</div></sc-if><div class="us">{{m_stalled.sub}}</div><sc-if value="{{m_stalled.sub2}}"><div class="us yue">{{m_stalled.sub2}}</div></sc-if></div><span class="pill {{m_stalled.pillCls}}" style="">{{m_stalled.pill}}</span></div>
+  
+  <div class="segbar" role="img" aria-label="Whole run progress, one segment per stage"><sc-for list="{{m_stalled.segs}}" as="s"><span class="seg {{s.cls}}"><i style="width:{{s.fill}}%"></i></span></sc-for></div>
+  <div class="tline"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-schedule"/></svg><span>{{m_stalled.started}}</span><span class="dotsep"></span><span>{{m_stalled.elapsed}}</span><sc-if value="{{m_stalled.leftShow}}"><span class="dotsep"></span><span>{{m_stalled.left}}</span><span class="est">{{m_stalled.estimate}}</span></sc-if></div>
+  <sc-if value="{{m_stalled.failBanner}}"><div class="banner danger"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-error"/></svg><span>{{m_stalled.failText}}</span></div></sc-if>
+  <sc-if value="{{m_stalled.stallBanner}}"><div class="banner amber"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-hourglass_top"/></svg><span>{{m_stalled.stallText}}</span></div></sc-if>
+  <div class="srows" role="list"><sc-for list="{{m_stalled.rows}}" as="r"><div class="srow {{r.cls}}" role="listitem"><span class="sic"><sc-if value="{{r.isDone}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check_circle"/></svg></sc-if><sc-if value="{{r.isRun}}"><span class="spin"></span></sc-if><sc-if value="{{r.isWait}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-radio_button_unchecked"/></svg></sc-if><sc-if value="{{r.isFail}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-error"/></svg></sc-if><sc-if value="{{r.isSkip}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-skip_next"/></svg></sc-if></span><span class="sn"><span class="snm">{{r.name}}</span><sc-if value="{{r.name2}}"><span class="snm2 yue">{{r.name2}}</span></sc-if><sc-if value="{{r.sub}}"><span class="runner mono"><svg class="i " width="12" height="12" aria-hidden="true"><use href="#i-dns"/></svg>{{r.sub}}</span></sc-if></span><span class="stc {{r.st}}"><sc-if value="{{r.isDone}}"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-check"/></svg></sc-if><sc-if value="{{r.isRun}}"><span class="spin"></span></sc-if><sc-if value="{{r.isWait}}"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-hourglass_empty"/></svg></sc-if><sc-if value="{{r.isFail}}"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-close"/></svg></sc-if><sc-if value="{{r.isSkip}}"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-skip_next"/></svg></sc-if>{{r.label}}</span><span class="t mono ">{{r.start}}</span><span class="t mono">{{r.dur}}</span><sc-if value="{{r.hasBar}}"><span class="rbar"><sc-if value="{{r.det}}"><i style="width:{{r.pct}}%"></i></sc-if><sc-if value="{{r.indet}}"><b class="wave"></b></sc-if></span><sc-if value="{{r.detText}}"><span class="rdet">{{r.detText}}</span></sc-if></sc-if></div></sc-for></div>
+  <div class="contains"><div class="ch2">{{m_stalled.containsTitle}}<span>{{m_stalled.since}}</span></div><sc-for list="{{m_stalled.commits}}" as="c"><div class="cm"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-commit"/></svg><span>{{c}}</span></div></sc-for></div>
+  <div class="uact"><button class="btn o sm {{m_stalled.focusCls}}" onClick="{{m_stalled.toggle}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-expand_more"/></svg>{{m_stalled.detailBtn}}</button><button class="btn g sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-open_in_new"/></svg>{{m_stalled.ghBtn}}</button></div>
+  <div class="ufoot"><svg class="i " width="15" height="15" aria-hidden="true"><use href="#i-info"/></svg><span>{{m_stalled.foot}}</span></div>
+</div></sc-if>
+<sc-if value="{{m_stalled.ready}}"><div class="ucs"><div class="uh"><span class="uic"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-system_update"/></svg></span><div class="sp"><div class="ut">Version 1.0.77 is ready</div><div class="us">Published 14:12. It installs by itself at a quiet moment, or now if you choose.</div></div><span class="pill ok"><svg class="i " width="13" height="13" aria-hidden="true"><use href="#i-check"/></svg>Published</span></div><div class="uact"><button class="btn p sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-system_update"/></svg>Install now</button><button class="btn g sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-open_in_new"/></svg>Release notes</button></div></div></sc-if>
+<sc-if value="{{m_stalled.replaced}}"><div class="ucs calm"><div class="uh"><span class="uic mute"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-swap_horiz"/></svg></span><div class="sp"><div class="ut">Replaced by a newer build</div><div class="us">The 1.0.77 build was cancelled when newer source arrived. 1.0.78 is being made instead.</div></div><span class="pill line">Replaced</span></div><div class="uact"><button class="btn o sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-arrow_downward"/></svg>Follow 1.0.78</button></div></div></sc-if>
+<sc-if value="{{m_stalled.offline}}"><div class="ucs calm"><div class="uh"><span class="uic mute"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-wifi_off"/></svg></span><div class="sp"><div class="ut">Offline: build progress cannot be read</div><div class="us">Last seen 14:08: version 1.0.77 was building. This updates when the connection is back.</div></div><span class="pill line">Offline</span></div></div></sc-if>
+<sc-if value="{{m_stalled.unknown}}"><div class="ucs calm"><div class="uh"><span class="uic mute"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-help"/></svg></span><div class="sp"><div class="ut">Build progress unknown</div><div class="us">GitHub answered, but the run did not say which stage it is in. Nothing is guessed.</div></div><span class="pill line">Unknown</span></div><div class="uact"><button class="btn o sm"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-replay"/></svg>Try again</button></div></div></sc-if></div>
+<div class="saywrap"><svg class="i " width="16" height="16" aria-hidden="true"><use href="#i-record_voice_over"/></svg><span>No stage change for 20 minutes. Says so plainly; the rows stay as they were.</span></div></div></div>
+</div></div>
+<div class="cell" style="margin-top:28px;width:1344px"><div class="cap"><span class="k">B</span><div><b>Every state line, as shown</b><span>One line each. Failed and stalled keep the full block with a banner (see board 1).</span></div></div>
+<div class="card" style="padding:4px 20px"><div class="list">
+<div class="li" style="gap:20px;align-items:center"><span class="note" style="width:120px;flex:none">Failed</span><span style="color:var(--danger);display:flex"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-error"/></svg></span><span style="flex:1;font-size:13.5px">The build failed at Sweep every surface. 1.0.77 will not be offered; the next build replaces it.</span></div><div class="li" style="gap:20px;align-items:center"><span class="note" style="width:120px;flex:none">Stalled</span><span style="color:var(--amber);display:flex"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-hourglass_top"/></svg></span><span style="flex:1;font-size:13.5px">No stage change for 20 minutes. The build may be stuck; nothing is installed meanwhile.</span></div><div class="li" style="gap:20px;align-items:center"><span class="note" style="width:120px;flex:none">Replaced</span><span style="color:var(--on-variant);display:flex"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-swap_horiz"/></svg></span><span style="flex:1;font-size:13.5px">The 1.0.77 build was cancelled when newer source arrived. 1.0.78 is being made instead.</span></div><div class="li" style="gap:20px;align-items:center"><span class="note" style="width:120px;flex:none">Offline</span><span style="color:var(--on-variant);display:flex"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-wifi_off"/></svg></span><span style="flex:1;font-size:13.5px">Last seen 14:08: version 1.0.77 was building. This updates when the connection is back.</span></div><div class="li" style="gap:20px;align-items:center"><span class="note" style="width:120px;flex:none">Unknown</span><span style="color:var(--on-variant);display:flex"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-help"/></svg></span><span style="flex:1;font-size:13.5px">GitHub answered, but the run did not say which stage it is in. Nothing is guessed.</span></div><div class="li" style="gap:20px;align-items:center"><span class="note" style="width:120px;flex:none">Published</span><span style="color:var(--primary);display:flex"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-system_update"/></svg></span><span style="flex:1;font-size:13.5px">Version 1.0.77 is ready. It installs by itself at a quiet moment, or now if you choose.</span></div>
+</div></div></div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-record_voice_over" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="9" r="4"/><path d="M9 15c-2.67 0-8 1.34-8 4v1c0 .55.45 1 1 1h14c.55 0 1-.45 1-1v-1c0-2.66-5.33-4-8-4zm6.47-7.23c.32.79.32 1.67 0 2.46-.19.47-.11 1 .25 1.36l.03.03c.58.58 1.57.46 1.95-.27.76-1.45.76-3.15-.02-4.66-.38-.74-1.38-.88-1.97-.29l-.01.01c-.34.35-.42.89-.23 1.36zm3.71-4.88c-.4.4-.46 1.02-.13 1.48 1.97 2.74 1.96 6.41-.03 9.25-.32.45-.25 1.07.14 1.46l.03.03c.49.49 1.32.45 1.74-.1 2.75-3.54 2.76-8.37 0-12.02-.42-.55-1.26-.59-1.75-.1z"/></symbol><symbol id="i-new_releases" viewBox="0 0 24 24" fill="currentColor"><path d="m22.42 11.34-1.86-2.12.26-2.81c.05-.5-.29-.96-.77-1.07l-2.76-.63-1.44-2.43a.997.997 0 0 0-1.25-.41L12 3 9.41 1.89c-.46-.2-1-.02-1.25.41L6.71 4.72l-2.75.62c-.49.11-.83.56-.78 1.07l.26 2.8-1.86 2.13c-.33.38-.33.94 0 1.32l1.86 2.12-.26 2.82c-.05.5.29.96.77 1.07l2.76.63 1.44 2.42c.26.43.79.61 1.26.41L12 21l2.59 1.11c.46.2 1 .02 1.25-.41l1.44-2.43 2.76-.63c.49-.11.82-.57.77-1.07l-.26-2.81 1.86-2.12c.34-.36.34-.92.01-1.3zM13 17h-2v-2h2v2zm-1-4c-.55 0-1-.45-1-1V8c0-.55.45-1 1-1s1 .45 1 1v4c0 .55-.45 1-1 1z"/></symbol><symbol id="i-schedule" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm-.22-13h-.06c-.4 0-.72.32-.72.72v4.72c0 .35.18.68.49.86l4.15 2.49c.34.2.78.1.98-.24a.71.71 0 0 0-.25-.99l-3.87-2.3V7.72c0-.4-.32-.72-.72-.72z"/></symbol><symbol id="i-error" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 11c-.55 0-1-.45-1-1V8c0-.55.45-1 1-1s1 .45 1 1v4c0 .55-.45 1-1 1zm1 4h-2v-2h2v2z"/></symbol><symbol id="i-hourglass_top" viewBox="0 0 24 24" fill="currentColor"><path d="M8 2c-1.1 0-2 .9-2 2l.01 3.18c0 .53.21 1.03.58 1.41L10 12l-3.41 3.43c-.37.37-.58.88-.58 1.41L6 20c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2v-3.16c0-.53-.21-1.04-.58-1.41L14 12l3.41-3.4c.38-.38.59-.89.59-1.42V4c0-1.1-.9-2-2-2H8zm8 14.91V19c0 .55-.45 1-1 1H9c-.55 0-1-.45-1-1v-2.09c0-.27.11-.52.29-.71L12 12.5l3.71 3.71c.18.18.29.44.29.7z"/></symbol><symbol id="i-check_circle" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM9.29 16.29 5.7 12.7a.996.996 0 1 1 1.41-1.41L10 14.17l6.88-6.88a.996.996 0 1 1 1.41 1.41l-7.59 7.59a.996.996 0 0 1-1.41 0z"/></symbol><symbol id="i-radio_button_unchecked" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></symbol><symbol id="i-skip_next" viewBox="0 0 24 24" fill="currentColor"><path d="m7.58 16.89 5.77-4.07c.56-.4.56-1.24 0-1.63L7.58 7.11C6.91 6.65 6 7.12 6 7.93v8.14c0 .81.91 1.28 1.58.82zM16 7v10c0 .55.45 1 1 1s1-.45 1-1V7c0-.55-.45-1-1-1s-1 .45-1 1z"/></symbol><symbol id="i-dns" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-4c0-1.1-.9-2-2-2zM7 19c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM19 3H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM7 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17 5.53 12.7a.996.996 0 1 0-1.41 1.41l4.18 4.18c.39.39 1.02.39 1.41 0L20.29 7.71a.996.996 0 1 0-1.41-1.41L9 16.17z"/></symbol><symbol id="i-hourglass_empty" viewBox="0 0 24 24" fill="currentColor"><path d="M8 2c-1.1 0-2 .9-2 2v3.17c0 .53.21 1.04.59 1.42L10 12l-3.42 3.42c-.37.38-.58.89-.58 1.42V20c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2v-3.16c0-.53-.21-1.04-.58-1.41L14 12l3.41-3.4c.38-.38.59-.89.59-1.42V4c0-1.1-.9-2-2-2H8zm8 14.5V19c0 .55-.45 1-1 1H9c-.55 0-1-.45-1-1v-2.5l4-4 4 4zm-4-5-4-4V5c0-.55.45-1 1-1h6c.55 0 1 .45 1 1v2.5l-4 4z"/></symbol><symbol id="i-close" viewBox="0 0 24 24" fill="currentColor"><path d="M18.3 5.71a.996.996 0 0 0-1.41 0L12 10.59 7.11 5.7A.996.996 0 1 0 5.7 7.11L10.59 12 5.7 16.89a.996.996 0 1 0 1.41 1.41L12 13.41l4.89 4.89a.996.996 0 1 0 1.41-1.41L13.41 12l4.89-4.89c.38-.38.38-1.02 0-1.4z"/></symbol><symbol id="i-commit" viewBox="0 0 24 24" fill="currentColor"><path d="M21 13c.55 0 1-.45 1-1s-.45-1-1-1h-4.1a5 5 0 0 0-9.8 0H3c-.55 0-1 .45-1 1s.45 1 1 1h4.1a5 5 0 0 0 9.8 0H21zm-9 2c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"/></symbol><symbol id="i-expand_more" viewBox="0 0 24 24" fill="currentColor"><path d="M15.88 9.29 12 13.17 8.12 9.29a.996.996 0 1 0-1.41 1.41l4.59 4.59c.39.39 1.02.39 1.41 0l4.59-4.59a.996.996 0 0 0 0-1.41c-.39-.38-1.03-.39-1.42 0z"/></symbol><symbol id="i-open_in_new" viewBox="0 0 24 24" fill="currentColor"><path d="M18 19H6c-.55 0-1-.45-1-1V6c0-.55.45-1 1-1h5c.55 0 1-.45 1-1s-.45-1-1-1H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-6c0-.55-.45-1-1-1s-1 .45-1 1v5c0 .55-.45 1-1 1zM14 4c0 .55.45 1 1 1h2.59l-9.13 9.13a.996.996 0 1 0 1.41 1.41L19 6.41V9c0 .55.45 1 1 1s1-.45 1-1V4c0-.55-.45-1-1-1h-5c-.55 0-1 .45-1 1z"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 15c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1s1 .45 1 1v4c0 .55-.45 1-1 1zm1-8h-2V7h2v2z"/></symbol><symbol id="i-system_update" viewBox="0 0 24 24" fill="currentColor"><path d="M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14zm-2.21-6H13V9c0-.55-.45-1-1-1s-1 .45-1 1v4H9.21c-.45 0-.67.54-.35.85l2.79 2.79c.2.2.51.2.71 0l2.79-2.79a.5.5 0 0 0-.36-.85z"/></symbol><symbol id="i-swap_horiz" viewBox="0 0 24 24" fill="currentColor"><path d="m6.14 11.86-2.78 2.79c-.19.2-.19.51 0 .71l2.78 2.79c.31.32.85.09.85-.35V16H13c.55 0 1-.45 1-1s-.45-1-1-1H6.99v-1.79c0-.45-.54-.67-.85-.35zm14.51-3.21-2.78-2.79c-.31-.32-.85-.09-.85.35V8H11c-.55 0-1 .45-1 1s.45 1 1 1h6.01v1.79c0 .45.54.67.85.35l2.78-2.79c.2-.19.2-.51.01-.7z"/></symbol><symbol id="i-arrow_downward" viewBox="0 0 24 24" fill="currentColor"><path d="M11 5v11.17l-4.88-4.88c-.39-.39-1.03-.39-1.42 0a.996.996 0 0 0 0 1.41l6.59 6.59c.39.39 1.02.39 1.41 0l6.59-6.59a.996.996 0 1 0-1.41-1.41L13 16.17V5c0-.55-.45-1-1-1s-1 .45-1 1z"/></symbol><symbol id="i-wifi_off" viewBox="0 0 24 24" fill="currentColor"><path d="M20.06 10.14c.56.46 1.38.42 1.89-.09.59-.59.55-1.57-.1-2.1-3.59-2.94-8.2-4.03-12.55-3.26l2.59 2.59c2.89-.03 5.8.92 8.17 2.86zm-2.27 1.83c-.78-.57-1.63-1-2.52-1.3l2.95 2.95c.24-.58.1-1.27-.43-1.65zm-3.84 4.26a4.28 4.28 0 0 0-3.91 0c-.59.31-.7 1.12-.23 1.59l1.47 1.47c.39.39 1.02.39 1.41 0l1.47-1.47c.49-.47.39-1.28-.21-1.59zm5.73 1.67L4.12 2.34a.996.996 0 1 0-1.41 1.41L5.05 6.1c-1.01.5-1.99 1.11-2.89 1.85a1.42 1.42 0 0 0-.1 2.1c.51.51 1.32.56 1.87.1 1-.82 2.1-1.46 3.25-1.93l2.23 2.23c-1.13.3-2.21.8-3.19 1.51-.69.5-.73 1.51-.13 2.11l.01.01c.49.49 1.26.54 1.83.13a7.135 7.135 0 0 1 3.97-1.29l6.37 6.37c.39.39 1.02.39 1.41 0 .39-.37.39-1 0-1.39z"/></symbol><symbol id="i-help" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75-.9.92c-.5.51-.86.97-1.04 1.69-.08.32-.13.68-.13 1.14h-2v-.5a3.997 3.997 0 0 1 1.17-2.83l1.24-1.26c.46-.44.68-1.1.55-1.8a1.99 1.99 0 0 0-1.39-1.53c-1.11-.31-2.14.32-2.47 1.27-.12.37-.43.65-.82.65h-.3C8.4 9 8 8.44 8.16 7.88a4.008 4.008 0 0 1 3.23-2.83c1.52-.24 2.97.55 3.87 1.8 1.18 1.63.83 3.38-.19 4.4z"/></symbol><symbol id="i-replay" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V2.21c0-.45-.54-.67-.85-.35l-3.8 3.79c-.2.2-.2.51 0 .71l3.79 3.79c.32.31.86.09.86-.36V7c3.73 0 6.68 3.42 5.86 7.29-.47 2.27-2.31 4.1-4.57 4.57-3.57.75-6.75-1.7-7.23-5.01a1 1 0 0 0-.98-.85c-.6 0-1.08.53-1 1.13.62 4.39 4.8 7.64 9.53 6.72 3.12-.61 5.63-3.12 6.24-6.24C20.84 9.48 16.94 5 12 5z"/></symbol></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6FDBB4","options":["#6FDBB4","#8AB4FF","#FFB870","#CFBCFF"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"state":{"editor":"enum","options":["absent","published","replaced","stalled","offline","unknown"],"default":"stalled","section":"State"},"$preview":{"width":1440,"height":1000}}'>
+function ucsModel(phase, lang) {
+  const Y = {
+    'Update coming soon': '更新即將推出',
+    'Source received': '收到原始碼', 'Waiting its turn': '排緊隊', 'Building: windows': '建置：windows', 'Building: site': '建置：site',
+    'Packaging': '打包', 'Publishing': '發佈', 'Update feed moved': '更新來源已切換',
+    'waiting': '等緊', 'running': '執行中', 'done': '已完成', 'failed': '失敗', 'skipped': '略過',
+    'Started': '開始', 'Elapsed': '已用', 'estimate': '預計', 'What it will contain': '會包括咩', 'since 1.0.76': '由 1.0.76 起',
+    'Show run detail': '睇執行詳情', 'Open on GitHub': '喺 GitHub 打開',
+    'Nothing is downloaded or installed until the build is published.': '未正式發佈之前，乜都唔會下載或者安裝。',
+    'Version 1.0.77 is being made. It is not ready to install yet.': '1.0.77 版製作緊，未可以安裝。',
+    'Not started': '未開始', 'Version 1.0.77 did not build. It will not be offered.': '1.0.77 版建置唔成功，唔會推出。', 'Version 1.0.77 is being made, but it has not moved for a while.': '1.0.77 版製作緊，但係好耐冇郁過。',
+    'Building': '建置緊', 'Packaging now': '打包緊', 'Publishing now': '發佈緊', 'Moving the feed': '切換緊來源', 'Received': '收到', 'Queued': '排緊隊', 'Failed': '失敗', 'Stalled': '卡住咗',
+    'The build failed at Sweep every surface. 1.0.77 will not be offered; the next build replaces it.': '建置喺 Sweep every surface 失敗。唔會推出 1.0.77，下一個建置會取代佢。',
+    'No stage change for 20 minutes. The build may be stuck; nothing is installed meanwhile.': '20 分鐘冇轉過階段。建置可能卡住咗；期間乜都唔會安裝。',
+    'stage': '階段', 'of': '/',
+  };
+  const T = s => (lang === 'yue' && Y[s]) ? Y[s] : s;
+  const order = ['received', 'waiting', 'building', 'packaging', 'publishing', 'feed', 'published'];
+  const base = [
+    { k: 'received', name: 'Source received', start: '14:02:08', dur: '1 s' },
+    { k: 'waiting', name: 'Waiting its turn', start: '14:02:09', dur: '1 min 48 s', runDur: '58 s' },
+    { k: 'build-windows', name: 'Building: windows', start: '14:03:57', dur: '6 min 40 s', runDur: '5 min 15 s', sub: 'windows-latest', pct: 64, det: '41 of 64 surfaces swept' },
+    { k: 'build-site', name: 'Building: site', start: '14:03:57', dur: '2 min 05 s', sub: 'ubuntu-latest' },
+    { k: 'packaging', name: 'Packaging', start: '14:10:37', dur: '1 min 10 s', runDur: '38 s', pct: 55, det: 'Squirrel installer, 3 of 5 files' },
+    { k: 'publishing', name: 'Publishing', start: '14:11:47', dur: '35 s', runDur: '12 s' },
+    { k: 'feed', name: 'Update feed moved', start: '14:12:22', dur: '4 s', runDur: '2 s' },
+  ];
+  const stageOf = k => k.indexOf('build') === 0 ? 'building' : k;
+  const effective = { failed: 'building', stalled: 'packaging', replaced: 'building' }[phase] || phase;
+  const pi = order.indexOf(effective);
+  const LBL = { wait: 'waiting', run: 'running', done: 'done', fail: 'failed', skip: 'skipped' };
+  const rows = base.map(r => {
+    const idx = order.indexOf(stageOf(r.k));
+    let st;
+    if (phase === 'failed') st = r.k === 'build-windows' ? 'fail' : idx < 2 || r.k === 'build-site' ? 'done' : 'skip';
+    else if (idx < pi) st = 'done';
+    else if (idx === pi) st = r.k === 'build-site' ? 'done' : 'run';
+    else st = 'wait';
+    const running = st === 'run';
+    return {
+      k: r.k, name: T(r.name), sub: r.sub || '', st, label: T(LBL[st]),
+      isWait: st === 'wait', isRun: running, isDone: st === 'done', isFail: st === 'fail', isSkip: st === 'skip',
+      start: st === 'wait' ? T('Not started') : st === 'skip' ? '' : r.start,
+      dur: st === 'done' ? r.dur : running ? (r.runDur || '') : st === 'fail' ? '5 min 15 s' : '',
+      hasBar: running, det: running && r.pct != null, indet: running && r.pct == null, pct: running ? (r.pct || 0) : 0, detText: running ? (r.det || '') : '',
+      cls: (r.k.indexOf('build') === 0 ? 'job ' : '') + st,
+    };
+  });
+  const segs = rows.map(r => ({ cls: r.st, fill: r.isDone || r.isFail ? 100 : r.isRun ? (r.pct || 35) : 0 }));
+  const elapsed = { received: '4 s', waiting: '58 s', building: '9 min 12 s', packaging: '8 min 58 s', publishing: '9 min 51 s', feed: '10 min 16 s', failed: '9 min 12 s', stalled: '29 min 40 s', replaced: '6 min 02 s' }[phase] || '';
+  const left = { received: 'about 10 min left', waiting: 'about 9 min left', building: 'about 4 min left', packaging: 'about 2 min left', publishing: 'about 1 min left', feed: 'under a minute left' }[phase] || '';
+  const leftY = { received: '大約仲有 10 分鐘', waiting: '大約仲有 9 分鐘', building: '大約仲有 4 分鐘', packaging: '大約仲有 2 分鐘', publishing: '大約仲有 1 分鐘', feed: '唔使一分鐘' }[phase] || '';
+  const pillTxt = { received: 'Received', waiting: 'Queued', building: 'Building', packaging: 'Packaging now', publishing: 'Publishing now', feed: 'Moving the feed', failed: 'Failed', stalled: 'Stalled', replaced: 'Building' }[phase] || '';
+  const stageNo = Math.min(Math.max(order.indexOf(effective) + 1, 1), 6);
+  const commits = [
+    'Show an update coming soon block while a newer build is being made',
+    'Fix the drop helper label clipping at 125% scale',
+    'Skip the clean-up reminder during quiet hours',
+    'Speed up the disk health scan on large drives',
+  ];
+  const m = {
+    full: ['received', 'waiting', 'building', 'packaging', 'publishing', 'feed', 'failed', 'stalled'].indexOf(phase) >= 0,
+    ready: phase === 'published', replaced: phase === 'replaced', offline: phase === 'offline', unknown: phase === 'unknown', absent: phase === 'absent',
+    title: T('Update coming soon'), sub: phase === 'failed' ? T('Version 1.0.77 did not build. It will not be offered.') : phase === 'stalled' ? T('Version 1.0.77 is being made, but it has not moved for a while.') : T('Version 1.0.77 is being made. It is not ready to install yet.'), uicCls: phase === 'failed' ? 'bad' : phase === 'stalled' ? 'warn' : '',
+    pill: T(pillTxt) + (phase === 'failed' || phase === 'stalled' ? '' : (lang === 'yue' ? ' · 階段 ' + stageNo + ' / 6' : ' · stage ' + stageNo + ' of 6')),
+    pillCls: phase === 'failed' ? 'bad' : phase === 'stalled' ? 'warn' : 'ok',
+    segs, rows, commits,
+    started: T('Started') + ' 14:02', elapsed: T('Elapsed') + ' ' + (lang === 'yue' ? elapsed.replace(' min ', ' 分 ').replace(/ s$/, ' 秒').replace(/^(\d+) s$/, '$1 秒') : elapsed),
+    left: lang === 'yue' ? leftY : left, leftShow: !!left, estimate: T('estimate'),
+    failBanner: phase === 'failed', stallBanner: phase === 'stalled',
+    failText: T('The build failed at Sweep every surface. 1.0.77 will not be offered; the next build replaces it.'),
+    stallText: T('No stage change for 20 minutes. The build may be stuck; nothing is installed meanwhile.'),
+    containsTitle: T('What it will contain'), since: T('since 1.0.76'),
+    detailBtn: T('Show run detail'), ghBtn: T('Open on GitHub'),
+    foot: T('Nothing is downloaded or installed until the build is published.'),
+    running: phase === 'building' || phase === 'packaging' || phase === 'publishing' || phase === 'feed' || phase === 'waiting' || phase === 'received',
+  };
+  return m;
+}
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = {}; }
+  base() { const p = this.props; return { accent: p.accent || "#6FDBB4", motionCls: p.motion === false ? "still" : "", themeClass: "" }; }
+  renderVals() {
+    const v = {}; const f = this.props.state || "stalled";
+    ["absent", "published", "replaced", "stalled", "offline", "unknown"].forEach(k => { v["m_" + k] = ucsModel(k, "en"); v["sel_" + k] = k === f ? "sel" : ""; });
+    v.m_stalled.toggle = () => {};
+    return Object.assign(this.base(), v);
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-07T12:00:00Z"
+  },
+  "title": "Update Coming Soon Design",
+  "launch": {
+    "view": "canvas",
+    "page": "block"
+  },
+  "pages": [
+    {
+      "id": "block",
+      "name": "Coming soon block"
+    },
+    {
+      "id": "detail",
+      "name": "Run detail"
+    },
+    {
+      "id": "console",
+      "name": "Live console"
+    },
+    {
+      "id": "narrow",
+      "name": "Narrow and motion"
+    }
+  ],
+  "boards": {
+    "ComingSoon.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1320,
+      "title": "1 · Update coming soon",
+      "page": "block",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ComingSoonStates.dc.html": {
+      "x": 1960,
+      "y": 0,
+      "w": 1440,
+      "h": 1848,
+      "title": "2 · Honest states",
+      "page": "block",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ComingSoonCantonese.dc.html": {
+      "x": 3920,
+      "y": 0,
+      "w": 1440,
+      "h": 1884,
+      "title": "3 · Cantonese and bilingual",
+      "page": "block",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "RunDetail.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1159,
+      "title": "4 · Run detail: jobs and steps",
+      "page": "detail",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ProblemLog.dc.html": {
+      "x": 1960,
+      "y": 0,
+      "w": 1440,
+      "h": 1153,
+      "title": "5 · Problem log",
+      "page": "detail",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "LiveConsole.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 774,
+      "title": "6 · Live console",
+      "page": "console",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Narrow.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1716,
+      "title": "7 · Narrow window, 360 px",
+      "page": "narrow",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Motion.dc.html": {
+      "x": 1960,
+      "y": 0,
+      "w": 1440,
+      "h": 1156,
+      "title": "8 · Motion",
+      "page": "narrow",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "ComingSoon.dc.html",
+    "ComingSoonStates.dc.html",
+    "ComingSoonCantonese.dc.html",
+    "RunDetail.dc.html",
+    "ProblemLog.dc.html",
+    "LiveConsole.dc.html",
+    "Narrow.dc.html",
+    "Motion.dc.html"
+  ],
+  "notes": {
+    "t-block": {
+      "x": 0,
+      "y": -300,
+      "text": "Update coming soon: a block in the Updates card while a newer build is being made, never an install",
+      "kind": "title1",
+      "maxW": 5880,
+      "page": "block"
+    },
+    "t-detail": {
+      "x": 0,
+      "y": -300,
+      "text": "Run detail: every job and step of the build, and a problem log that leads a failed run",
+      "kind": "title1",
+      "maxW": 5880,
+      "page": "detail"
+    },
+    "t-console": {
+      "x": 0,
+      "y": -300,
+      "text": "Live console: the build log as it streams, with honest states when it cannot be shown",
+      "kind": "title1",
+      "maxW": 5880,
+      "page": "console"
+    },
+    "t-narrow": {
+      "x": 0,
+      "y": -300,
+      "text": "Narrow and motion: everything at 360 px, and every animation with its reduced motion end state",
+      "kind": "title1",
+      "maxW": 5880,
+      "page": "narrow"
+    },
+    "sticky-block": {
+      "x": 1480,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "block",
+      "text": "The block inside the Updates card on the About page: version, segmented progress bar, one row per stage with a state chip, 24-hour start and elapsed times, a time left labelled estimate, and what the build will contain.\nTry: Next stage, Fail the sweep, Stall it and Start over; Show run detail opens live counts; Tweaks > stage walks every phase.\nUnbuilt: nothing of this block exists in the app yet. Stage names, times and commits are examples."
+    },
+    "sticky-states": {
+      "x": 3440,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "block",
+      "text": "Every honest state: absent (no block at all), replaced by a newer build, offline, unknown, published (becomes the normal update offer) and stalled, plus a table of the line each state shows.\nTry: Tweaks > state outlines one state.\nUnbuilt: the stall threshold (20 minutes) and the offline and unknown wording are proposals; the app has no source for run state yet."
+    },
+    "sticky-cantonese": {
+      "x": 5400,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "block",
+      "text": "The block in English, Hong Kong Cantonese and bilingual (Cantonese under every English line), at the narrow width, with the full string table.\nTry: Tweaks > language outlines the version that matches the app setting.\nUnbuilt: bilingual chips and two-line buttons are design only. Cantonese strings need a native review."
+    },
+    "sticky-detail": {
+      "x": 1480,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "detail",
+      "text": "Every job of the build with its runner, steps, state and times; running steps show a determinate bar when a count is known and an indeterminate one when not; live counts sit on top.\nTry: click a job to expand its steps; Tweaks > run switches between building and failed.\nUnbuilt: job and step data would come from the GitHub run API; no client exists yet. Runner names are examples."
+    },
+    "sticky-problems": {
+      "x": 3440,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "detail",
+      "text": "The problem log, newest first. Each problem names the job, step, line and time, expands to its log excerpt and opens on GitHub at that line. A failed run puts its first problem at the top.\nTry: filter chips, expand and collapse; Tweaks > run shows a warnings only run.\nUnbuilt: problem extraction from logs is not built; the excerpts are examples."
+    },
+    "sticky-console": {
+      "x": 1480,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "console",
+      "text": "The live log of the selected job: ANSI colours, auto-follow with pause, search with the .* regex builder button, copy, and Jump to first problem. Empty states for sign-in needed and unavailable; banners for delayed and truncated.\nTry: Tweaks > consoleState walks streaming, paused, delayed, truncated, signin and unavailable.\nUnbuilt: log streaming, the regex builder wiring and sign-in are not built."
+    },
+    "sticky-narrow": {
+      "x": 1480,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "narrow",
+      "text": "The block, a failed run with its first problem, and the console in a 360 px window. Nothing is removed: rows stack, times move under names, the console toolbar wraps, every button is 48 px tall, and keyboard focus shows a 2 px accent ring.\nTry: Tweaks > state and console.\nUnbuilt: the 360 px layout has not been built or measured in the app."
+    },
+    "sticky-motion": {
+      "x": 3440,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "narrow",
+      "text": "Six motions with timing and reason: segment fill, chip morph with a check pop (the dramatic one), row reveal, the running wave and bar fill, console lines arriving, and a failure arriving.\nTry: Tweaks > motion off rests every tile on its end state, the same as reduced motion.\nUnbuilt: none of these animations exist in the app yet."
+    }
+  },
+  "designSystems": []
+}

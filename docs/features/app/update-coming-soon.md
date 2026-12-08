@@ -6,8 +6,8 @@ While a newer version is being built but is not published yet, the Updates card 
 ## What it shows
 
 - The coming version number (the latest release plus one, the same rule the release workflow uses).
-- A bar with one segment per stage, and the six stages as rows: Source received, Waiting its turn, Building,
-  Packaging, Publishing, Update feed moved. Each stage is Waiting, Running, Done, Failed or Skipped, taken from the
+- A bar with one segment per stage, and the six stages as rows: Source received, Waiting its turn, Building and
+  checking, Packaging, Publishing, Update feed moved. Each stage is Waiting, Running, Done, Failed or Skipped, taken from the
   real state of the workflow's steps; nothing moves without a real change behind it.
 - When the build started and how long it has run, in 24-hour time, and the time left, labelled as an estimate from
   recent successful builds.
@@ -47,4 +47,9 @@ While a newer version is being built but is not published yet, the Updates card 
   stalled, replaced, published, offline and nothing-in-flight from recorded replies, and check that the updater was
   never launched. Forcing the update feed stage to Done turned the first check red; restoring it turned it green.
 - Captures: `docs/evidence/2026-12-07-update-coming-soon/` in the repository (`coming-soon-*.png`).
-- Not tested yet: a real build watched live from waiting to published in the running app, and a narrow window.
+- Live: on 2026-12-07 the block read the real record mid-build (version 1.0.77 building, one build queued behind it);
+  that run showed two fixes: follow the oldest unfinished run, and name the stage "Building and checking".
+- Design: [boards](../../../design/update-coming-soon/HANDOFF.md) in `design/update-coming-soon/`.
+- Not built yet from the boards: per-stage start times and durations in the stage rows, kind filter chips and log
+  excerpts in the problem log, the console's pause, search and copy, and the 360 px layout.
+- Not tested yet: one build followed all the way from waiting to published, and a narrow window.

@@ -65,6 +65,19 @@ namespace MonitoringTools.UI
                     App.Current.Shutdown(0);
                     return;
                 }
+                if (Environment.GetEnvironmentVariable("MT_SHOTS_ONLY") == "comingsoonlive")   // the real release record, read live
+                {
+                    var lcc = new ControlCentreWindow { Width = 1180, Height = 820 };
+                    lcc.Show(); await Task.Delay(1200);
+                    var snap = await BuildWatch.RefreshAsync(new Version(1, 0, 76));
+                    lcc.Navigate("about", animate: false); await Task.Delay(800);
+                    HidePaths(lcc);
+                    await Shot(lcc, "coming-soon-live", $"About: Update coming soon reading the real release record ({snap.State})", 600);
+                    lcc.Close();
+                    File.WriteAllText(Path.Combine(_dir, "index.json"), JsonSerializer.Serialize(Index, new JsonSerializerOptions { WriteIndented = true }));
+                    App.Current.Shutdown(0);
+                    return;
+                }
                 if (Environment.GetEnvironmentVariable("MT_SHOTS_ONLY") == "comingsoon")   // quick loop for Update coming soon
                 {
                     var csc = new ControlCentreWindow { Width = 1180, Height = 820 };

@@ -8,11 +8,12 @@
 | `coming-soon-stalled.png` | No stage change for 20 minutes: the build says it is stalled |
 | `coming-soon-published.png` | Once published, the block becomes the ordinary update offer |
 | `coming-soon-cantonese.png` | The building state in Cantonese |
+| `coming-soon-live.png` | The real release record read live on 2026-12-07 while version 1.0.77 was building, with a second build queued behind it |
 
 - Source: the commit that adds this folder, built in Debug with `dotnet build`.
 - Route: `MonitoringTools.exe --screenshots DIR` with `MT_SHOTS_ONLY=comingsoon`, launched on a named hidden desktop.
   The application renders its own windows to PNG at 2x; nothing ran on the visible desktop.
-- Data: recorded release-workflow replies (the same ones the self-test uses), not a live build, so every state can be
+- Data: `coming-soon-live.png` reads the real public record (`MT_SHOTS_ONLY=comingsoonlive`); the others use recorded release-workflow replies (the same ones the self-test uses), not a live build, so every state can be
   shown on demand. Times are shown in the capture machine's local time.
 - Privacy: the About page's "Where things live" card lists real folder paths, so the capture run hides it. An earlier
   take showed it and was discarded.

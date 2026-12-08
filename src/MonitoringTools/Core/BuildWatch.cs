@@ -114,7 +114,10 @@ namespace MonitoringTools.Core
             var runs = runsDoc.RootElement.GetProperty("workflow_runs").EnumerateArray()
                 .Where(r => Str(r, "name") == WorkflowName).ToList();
             if (runs.Count == 0) return new Snapshot { State = Overall.None };
-            var newest = runs[0];
+            // The oldest unfinished run publishes next (the workflow runs one at a time); newer ones queue behind it.
+            var unfinished = runs.Where(r => Str(r, "status") != "completed").ToList();
+            var newest = unfinished.Count > 0 ? unfinished[^1] : runs[0];
+            var queuedBehind = Math.Max(0, unfinished.Count - 1);
             var status = Str(newest, "status");
             var conclusion = Str(newest, "conclusion");
             var coming = latestTag == null ? new Version(1, 0, 0) : new Version(latestTag.Major, latestTag.Minor, latestTag.Build + 1);
@@ -151,6 +154,8 @@ namespace MonitoringTools.Core
                 state = Overall.Stalled; note = $"No stage has changed for {(int)(Now - lastChange).TotalMinutes} minutes.";
             }
             else state = Overall.InFlight;
+            if (queuedBehind > 0 && state is Overall.InFlight or Overall.Stalled)
+                note = (note == null ? "" : note + " ") + (queuedBehind == 1 ? "1 more build is queued after this one." : $"{queuedBehind} more builds are queued after this one.");
 
             var problems = new List<Problem>();
             foreach (var j in jobs.Where(j => j.State == StepState.Failed || state == Overall.Failed))
@@ -177,7 +182,7 @@ namespace MonitoringTools.Core
             {
                 new Stage("received", "Source received", StepState.Done),
                 new Stage("queued", "Waiting its turn", anyStarted ? StepState.Done : runStatus is "queued" or "waiting" or "pending" or "requested" ? StepState.Running : StepState.Done),
-                new Stage("build", "Building", Combine(building, anyStarted)),
+                new Stage("build", "Building and checking", Combine(building, anyStarted)),
                 new Stage("package", "Packaging", Combine(packaging, anyStarted)),
                 new Stage("publish", "Publishing", Combine(publishing, anyStarted)),
                 new Stage("feed", "Update feed moved", published ? StepState.Done : runStatus == "completed" ? StepState.Skipped : StepState.Waiting),
@@ -186,7 +191,7 @@ namespace MonitoringTools.Core
 
         internal static bool IsPackaging(string name) => name.IndexOf("installer", StringComparison.OrdinalIgnoreCase) >= 0
             || name.IndexOf("package", StringComparison.OrdinalIgnoreCase) >= 0 || name.IndexOf("Squirrel", StringComparison.OrdinalIgnoreCase) >= 0;
-        internal static bool IsPublishing(string name) => name.IndexOf("release", StringComparison.OrdinalIgnoreCase) >= 0
+        internal static bool IsPublishing(string name) => name.StartsWith("Post ", StringComparison.Ordinal) || name.IndexOf("release", StringComparison.OrdinalIgnoreCase) >= 0
             || name.IndexOf("publish", StringComparison.OrdinalIgnoreCase) >= 0 || name.IndexOf("deploy", StringComparison.OrdinalIgnoreCase) >= 0;
 
         private static StepState Combine(List<Step> steps, bool anyStarted)

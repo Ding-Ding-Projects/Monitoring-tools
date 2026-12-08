@@ -19,6 +19,7 @@ namespace MonitoringTools.Core
             Add("Published", "已發佈");
             Add("Done", "完成"); Add("Running", "運行中"); Add("Waiting", "等候中"); Add("Failed", "失敗"); Add("Skipped", "略過");
             Add("Source received", "收到原始碼");
+            Add("Building and checking", "建置同檢查");
             Add("Waiting its turn", "排隊等緊");
             Add("Packaging", "打包");
             Add("Publishing", "發佈");
@@ -69,6 +70,8 @@ namespace MonitoringTools.Core
                 "版本 $1 已經發佈。開咗自動更新就會喺靜嘅時候自己安裝，或者撳「立即檢查」。");
             Add(@"^and (\d+) more$", "仲有 $1 項");
             Add(@"^Runner (\S+)$", "執行機 $1");
+            Add(@"^1 more build is queued after this one\.$", "後面仲有 1 次建置排緊隊。");
+            Add(@"^(\d+) more builds are queued after this one\.$", "後面仲有 $1 次建置排緊隊。");
         }
     }
 }

@@ -10,7 +10,7 @@ namespace MonitoringTools.UI
     {
         /// <summary>Recorded release-workflow replies for one scenario, keyed by the start of the request path.</summary>
         internal static Dictionary<string, string> ComingSoonFixture(string latestTag, string runStatus, string runConclusion, string jobStatus,
-            string jobConclusion, string stepStarted = "2026-12-07T10:02:00Z", bool annotation = false)
+            string jobConclusion, string stepStarted = "2026-12-07T10:02:00Z", bool annotation = false, bool queuedNewer = false)
         {
             string Step(int n, string name, string status, string concl, string start, string end) =>
                 $"{{\"number\":{n},\"name\":\"{name}\",\"status\":\"{status}\",\"conclusion\":{(concl == null ? "null" : $"\"{concl}\"")},\"started_at\":{(start == null ? "null" : $"\"{start}\"")},\"completed_at\":{(end == null ? "null" : $"\"{end}\"")}}}";
@@ -29,7 +29,7 @@ namespace MonitoringTools.UI
             {
                 ["/releases/latest"] = $"{{\"tag_name\":\"v{latestTag}\"}}",
                 ["/actions/runs?branch=main&event=push&status=success"] = $"{{\"workflow_runs\":[{past}]}}",
-                ["/actions/runs?branch=main&event=push&per_page"] = $"{{\"workflow_runs\":[{run},{past}]}}",
+                ["/actions/runs?branch=main&event=push&per_page"] = $"{{\"workflow_runs\":[{(queuedNewer ? "{\"id\":901,\"name\":\"Build and release\",\"status\":\"pending\",\"conclusion\":null,\"head_sha\":\"def456\",\"created_at\":\"2026-12-07T10:05:00Z\"}," : "")}{run},{past}]}}",
                 ["/actions/runs/900/jobs"] = $"{{\"jobs\":[{{\"id\":77,\"name\":\"windows\",\"status\":\"{jobStatus}\",\"conclusion\":{(jobConclusion == null ? "null" : $"\"{jobConclusion}\"")},\"labels\":[\"windows-latest\"],\"started_at\":\"2026-12-07T10:00:30Z\",\"completed_at\":null,\"html_url\":\"https://github.com/x/job/77\",\"steps\":[{steps}]}}]}}",
                 ["/check-runs/77/annotations"] = annotation
                     ? "[{\"annotation_level\":\"failure\",\"message\":\"The every-surface sweep found 2 problems\",\"start_line\":10,\"blob_href\":\"https://github.com/x/blob\"}]" : "[]",
@@ -106,6 +106,16 @@ namespace MonitoringTools.UI
                     BuildWatch.FetchForTest = _ => Task.FromResult<string>(null);   // the connection drops
                     s = await BuildWatch.RefreshAsync(installed);
                     if (s.State != BuildWatch.Overall.Offline || s.Stages.Count != 6) return "offline should keep the last stages, was " + s.State + " with " + s.Stages.Count;
+                    return null;
+                });
+
+                await CheckAsync("update coming soon: with a newer build queued, it follows the one that publishes next and says one is queued", async () =>
+                {
+                    UseFixture(ComingSoonFixture("1.0.76", "in_progress", null, "in_progress", null, queuedNewer: true), now);
+                    var s = await BuildWatch.RefreshAsync(installed);
+                    if (s.RunId != 900) return "followed run " + s.RunId;
+                    if (s.Coming != new Version(1, 0, 77)) return "coming version " + s.Coming;
+                    if (!(s.Note ?? "").Contains("1 more build is queued")) return "note: " + s.Note;
                     return null;
                 });
 
