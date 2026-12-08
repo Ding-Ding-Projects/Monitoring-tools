@@ -5,6 +5,33 @@ checked; anything unchecked is labelled.
 
 ## Current state
 
+### Sweep fixes, web studio, page template and profile folders (2026-12-08)
+
+- **Sweep fixes (`698d18a`, `faa5ce7`).** The every-surface sweep had failed with 10 cut-off texts since the redesign
+  stage 1 commit. Fixed at the source: `Ui.Button` icon buttons wrap and grow (`Ui.LetGrow`), `Ui.UpTo` holds the Help
+  search to the page width, `TimeField` is a wrap panel, `Segmented` wraps inside its outline, history and Ollama rows
+  use `Ui.BesideOrBelow`, model names wrap, rail and top tabs show bilingual names on two lines. Run `48047082470`
+  (`698d18a`) went from 10 gating findings and 400 trimmed to 1 and 116; the last one (Ollama catalogue) is fixed in
+  `faa5ce7`, not yet seen green.
+- **Web studio (`5594bb4`).** `Core/WebStudio/` (model, catalogue of 36 elements, generator, store and history, preview
+  server, deploy) and `UI/WebStudio/` (window: palette, layers, pages, canvas, nine-section inspector; deploy window).
+  Opened from Tools and a Home quick action. Compiled and built on Windows in runs `48052453385` and later. Deploy to
+  this computer uses Docker Compose with a `/health` check and keeps versions for roll back; server, appliance and AWS
+  targets are listed as not available yet. Self-tests in `UI/SelfTest.WebStudio.cs` (`MT_ONLY=webstudio`, a new
+  workflow step). Article: `docs/features/tools/web-studio.md`. Boards: `design/web-studio/`.
+- **Page template (`303e033`).** Page titles 28 px, supporting lines 14 px at most 720 wide, cards with 20 px corners,
+  card titles 18 px, descriptions 13 px; sibling chips ("Also in <group>") under each sub-page title; the breadcrumb
+  wraps.
+- **Profile and save folders (`fb755cf`).** `Core/ProfileFolder.cs` (pointer file `%LOCALAPPDATA%\MonitoringTools.location`,
+  validation, checked copy, `ProfileRepo` keeping the profile in Git) and `UI/Pages/ServicePage.Folders.cs`. Self-tests in
+  `UI/SelfTest.Folders.cs`, run in the web studio lane. Article: `docs/features/app/profile-and-save-folders.md`. Board:
+  `design/profile-folders/`. Not built: pushing the profile to a remote.
+- **Open problem.** The sweep in runs `48053884996` (`303e033`) and `48057683707` (`fb755cf`) did not finish within its
+  25 minutes (it normally takes about 9). `15eb5a4` makes the sweep write `sweep/progress.txt` and the workflow print it on
+  a timeout, to name the surface it stops on. Until that is found and fixed, no release is published from these commits.
+- **Not checked:** any of the above on a real desktop by hand; a real Docker deployment from the web studio; a real profile
+  move and restart.
+
 ### Clean-up reminder and path drop helper (2026-12-07)
 
 - New: `Core/CleanMess.cs`, `Core/Settings.CleanMess.cs`, `App.CleanMess.cs` (a one-minute check), `UI/ToastManager.CleanMess.cs`,
