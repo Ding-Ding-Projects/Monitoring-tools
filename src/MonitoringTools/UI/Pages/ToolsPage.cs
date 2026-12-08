@@ -22,8 +22,8 @@ namespace MonitoringTools.UI
         // The tools page: drawing and annotation, Base64 beside a file, publishing a folder to GitHub, and the external editor.
         private FrameworkElement ToolsPage()
         {
-            var root = PageRoot("Tools", "Draw, publish and edit",
-                "Annotate pictures, write Base64 beside a file, publish a folder to GitHub and choose which editor opens your files. Each control says what it does and what it starts as.");
+            var root = PageRoot("Tools", "Draw, build and publish",
+                "Annotate pictures, build and deploy a site, turn JSON into types, write Base64 beside a file, publish a folder to GitHub and choose which editor opens your files. Each control says what it does and what it starts as.");
             root.Children.Add(ToolsDrawCard());
             root.Children.Add(ToolsWebStudioCard());
             root.Children.Add(ToolsQuicktypeCard());
