@@ -49,6 +49,7 @@ namespace MonitoringTools.UI
         public static async Task RunAsync(string dir)
         {
             Directory.CreateDirectory(dir);
+            _progressFile = Path.Combine(dir, "progress.txt");
             var s = Settings.Current;
             var started = DateTime.UtcNow;
             s.MotionMode = "on";            // no entrance animations: every scan sees the settled layout
@@ -95,6 +96,7 @@ namespace MonitoringTools.UI
             await Settle(400);
             foreach (var page in cc.SectionIds.ToList())
             {
+                Progress("opening control centre: " + page);
                 cc.Navigate(page, animate: false);
                 await Settle(120);
                 Scan(cc, "control centre: " + page);
@@ -163,6 +165,7 @@ namespace MonitoringTools.UI
 
         private static async Task Surface(Window w, string surface, Action<Window> show = null)
         {
+            Progress("opening " + surface);
             if (show != null) show(w); else w.Show();
             await Settle(300);
             Scan(w, surface);
@@ -179,9 +182,19 @@ namespace MonitoringTools.UI
 
         // ------------------------------------------------------------------ the layout scan
 
+        private static string _progressFile;
+
+        /// <summary>Writes where the sweep is, so a run that stops answering says which surface it stopped on.</summary>
+        private static void Progress(string what)
+        {
+            if (_progressFile == null) return;
+            try { File.WriteAllText(_progressFile, DateTime.UtcNow.ToString("HH:mm:ss") + "  " + _config + "  " + what + Environment.NewLine); } catch { }
+        }
+
         private static void Scan(Window w, string surface)
         {
             _scans++;
+            Progress("scanning " + surface);
             w.UpdateLayout();
             if (w.ActualWidth > _area.Width + 1 || w.ActualHeight > _area.Height + 1)
                 Add("window-too-big", surface, "window", $"{w.ActualWidth:0} x {w.ActualHeight:0} on a {_area.Width:0} x {_area.Height:0} screen");

@@ -115,7 +115,7 @@ jobs:
         run: |
           $env:MT_ONLY = 'sweep'
           $p = Start-Process -FilePath out/MonitoringTools.exe -ArgumentList '--screenshots', "$PWD/sweep" -PassThru
-          if (-not $p.WaitForExit(1500000)) { $p.Kill(); throw "The sweep timed out" }
+          if (-not $p.WaitForExit(1500000)) { $p.Kill(); if (Test-Path sweep/progress.txt) { Write-Host "Last surface reached:"; Get-Content sweep/progress.txt }; throw "The sweep timed out" }
           if (Test-Path sweep/error.txt) { Get-Content sweep/error.txt; throw "The sweep could not run" }
           if (-not (Test-Path sweep/sweep.json)) { throw "The sweep wrote no results" }
           $r = Get-Content sweep/sweep.json -Raw | ConvertFrom-Json
