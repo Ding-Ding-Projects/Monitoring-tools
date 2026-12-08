@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>quicktype Studio inside Monitoring Tools</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Roboto';src:url('./fonts/roboto-latin-1404ca34.woff2') format('woff2');font-weight:100 900;font-style:normal}
+@font-face{font-family:'Roboto Mono';src:url('./fonts/roboto-mono-latin-b81cd551.woff2') format('woff2');font-weight:100 700;font-style:normal}
+body{margin:0;background:#0A0F0D}
+*{box-sizing:border-box}
+.root{color-scheme:dark;--primary:var(--accent);--on-primary:color-mix(in srgb,var(--accent) 16%,#000);--primary-container:color-mix(in srgb,var(--accent) 30%,#0F1512);--on-primary-container:color-mix(in srgb,var(--accent) 52%,#fff);--secondary-container:#354B41;--on-secondary-container:#CFE9DB;--tertiary-container:#244C5D;--on-tertiary-container:#C2E8FD;--ground:#0A0F0D;--surface:#0F1512;--low:#171D1A;--container:#1B211E;--high:#262B28;--highest:#303633;--on-surface:#DEE4DF;--on-variant:#BFC9C2;--outline:#89938C;--outline-variant:#404943;--amber:#FFB95F;--amber-wash:#3B2A12;--on-amber-wash:#FFDDB8;--danger:#FFB4AB;--danger-wash:#93000A;--on-danger-wash:#FFDAD6;--sel:#8AB4FF;--guide:#FF8FB1;--shadow:0 18px 40px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35)}
+.root.light{color-scheme:light;--primary:color-mix(in srgb,var(--accent) 46%,#000);--on-primary:#FFFFFF;--primary-container:color-mix(in srgb,var(--accent) 40%,#fff);--on-primary-container:color-mix(in srgb,var(--accent) 20%,#000);--secondary-container:#CFE9DB;--on-secondary-container:#09201A;--tertiary-container:#C2E8FD;--on-tertiary-container:#001F2A;--ground:#E9EFEA;--surface:#F5FBF6;--low:#EFF5F0;--container:#E9EFEA;--high:#FFFFFF;--highest:#DEE4DF;--on-surface:#171D1A;--on-variant:#404943;--outline:#5F6862;--outline-variant:#BFC9C2;--amber:#855300;--amber-wash:#FFDDB8;--on-amber-wash:#2A1800;--danger:#BA1A1A;--danger-wash:#FFDAD6;--on-danger-wash:#410002;--sel:#1F5FCC;--guide:#C2185B;--shadow:0 18px 40px rgba(0,0,0,.14),0 2px 6px rgba(0,0,0,.08)}
+.root{background:var(--surface);color:var(--on-surface);font-family:'Roboto','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased;min-width:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+input,select{font:inherit;color:inherit}
+.i{flex:none;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:'Roboto Mono',Consolas,monospace}
+.muted{color:var(--on-variant)}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1;min-width:0}
+.board{padding:40px 48px 56px;max-width:1440px}
+.bh{display:flex;align-items:flex-start;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+.bh .no{width:40px;height:40px;border-radius:20px;background:var(--secondary-container);color:var(--on-secondary-container);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:16px;flex:none}
+.bh h1{margin:0;font-size:28px;line-height:36px;font-weight:400}
+.bh p{margin:4px 0 0;max-width:900px;color:var(--on-variant);font-size:14px;line-height:21px}
+.btn{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;line-height:1;white-space:nowrap;background:var(--secondary-container);color:var(--on-secondary-container);transition:background-color .2s cubic-bezier(.2,0,0,1),box-shadow .2s,transform .35s cubic-bezier(.34,1.56,.64,1)}
+.btn:hover{background:color-mix(in srgb,var(--on-secondary-container) 10%,var(--secondary-container))}
+.btn:active{transform:scale(.96)}
+.btn.p{background:var(--primary);color:var(--on-primary)}
+.btn.g{background:transparent;color:var(--primary);padding:0 14px}
+.btn.o{background:transparent;border:1px solid var(--outline-variant);color:var(--primary)}
+.btn.d{background:var(--danger-wash);color:var(--on-danger-wash)}
+.btn.sm{height:32px;padding:0 14px;font-size:13px}
+.btn:focus-visible,.ibtn:focus-visible,.chip:focus-visible,.tile:focus-visible,.lrow:focus-visible,.tgt:focus-visible,.seg button:focus-visible,.itab:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--primary)}
+.ibtn{width:40px;height:40px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;color:var(--on-variant);flex:none;transition:background-color .2s}
+.ibtn:hover{background:color-mix(in srgb,var(--on-variant) 12%,transparent)}
+.ibtn.sm{width:32px;height:32px;border-radius:16px}
+.chip{height:32px;padding:0 12px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;line-height:1;border:1px solid var(--outline-variant);color:var(--on-variant);white-space:nowrap;transition:background-color .22s cubic-bezier(.2,0,0,1),color .22s}
+.chip.on{background:var(--secondary-container);color:var(--on-secondary-container);border-color:transparent}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:500;line-height:1;background:var(--secondary-container);color:var(--on-secondary-container);white-space:nowrap}
+.pill.ok{background:var(--primary-container);color:var(--on-primary-container)}
+.pill.warn{background:var(--amber-wash);color:var(--amber)}
+.pill.bad{background:var(--danger-wash);color:var(--on-danger-wash)}
+.pill.sel{background:color-mix(in srgb,var(--sel) 22%,transparent);color:var(--sel)}
+.seg{display:inline-flex;border:1px solid var(--outline);border-radius:20px;overflow:hidden;flex:none}
+.seg button{height:36px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--on-variant);border-right:1px solid var(--outline-variant);transition:background-color .22s}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--secondary-container);color:var(--on-secondary-container)}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:12px;font-weight:500;color:var(--on-variant)}
+.inp{height:40px;border-radius:12px;background:var(--low);border:1px solid var(--outline-variant);padding:0 12px;display:flex;align-items:center;gap:8px;font-size:13.5px;min-width:0}
+.inp.focus{border:2px solid var(--primary);padding:0 11px}
+.inp .ov{width:8px;height:8px;border-radius:4px;background:var(--sel);flex:none}
+.card{background:var(--container);border:1px solid var(--outline-variant);border-radius:24px;padding:20px 22px;min-width:0}
+.card .ct{font-size:18px;line-height:24px;font-weight:500;margin:0}
+.card .cs{font-size:12.5px;line-height:18px;color:var(--on-variant);margin:2px 0 14px}
+.sw{width:44px;height:26px;border-radius:13px;border:2px solid var(--outline);background:var(--highest);position:relative;flex:none;display:inline-block}
+.sw::after{content:"";position:absolute;top:50%;left:4px;width:12px;height:12px;border-radius:6px;background:var(--outline);transform:translateY(-50%)}
+.sw.on{background:var(--primary);border-color:var(--primary)}
+.sw.on::after{left:21px;width:16px;height:16px;border-radius:8px;background:var(--on-primary)}
+.ann{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
+.ann .a{display:flex;gap:12px;align-items:flex-start}
+.ann .k{width:26px;height:26px;border-radius:13px;background:var(--secondary-container);color:var(--on-secondary-container);font-size:12.5px;font-weight:500;display:flex;align-items:center;justify-content:center;flex:none}
+.ann b{display:block;font-weight:500;font-size:14px;line-height:20px}
+.ann span{display:block;color:var(--on-variant);font-size:12.5px;line-height:18px;margin-top:2px}
+.win{border:1px solid var(--outline-variant);border-radius:20px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.tbar{height:56px;display:flex;align-items:center;gap:10px;padding:0 12px 0 16px;background:var(--low);border-bottom:1px solid var(--outline-variant);flex-wrap:wrap;min-height:56px}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center;flex:none}
+.tt{font-weight:500;font-size:15px}
+.kbd{font-family:'Roboto Mono',monospace;font-size:11px;line-height:1;padding:3px 6px;border-radius:6px;border:1px solid var(--outline-variant);color:var(--on-variant);background:var(--low);white-space:nowrap}
+.sbar{height:32px;display:flex;align-items:center;gap:16px;padding:0 16px;background:var(--low);border-top:1px solid var(--outline-variant);font-size:12px;color:var(--on-variant);white-space:nowrap;overflow:hidden}
+.dot{width:8px;height:8px;border-radius:4px;background:var(--primary);flex:none}
+.dot.live{animation:breathe 2.4s infinite}
+@keyframes breathe{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 55%,transparent)}70%{box-shadow:0 0 0 5px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes march{to{stroke-dashoffset:-16}}
+@keyframes slidein{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes float{0%,100%{transform:translate(0,0) rotate(-2deg)}50%{transform:translate(6px,-4px) rotate(1deg)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes shimmer{0%{background-position:-240px 0}100%{background-position:240px 0}}
+.rise{animation:rise .42s cubic-bezier(.05,.7,.1,1) both}
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.qa{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:1100px){.qa{grid-template-columns:minmax(0,1fr)}}
+.tcard{background:var(--container);border:1px solid var(--outline-variant);border-radius:20px;padding:22px 24px}
+.tcard h3{margin:0;font-size:18px;line-height:24px;font-weight:500}
+.tcard p{margin:4px 0 14px;font-size:13px;line-height:19px;color:var(--on-variant)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.host{border:1px solid var(--outline-variant);border-radius:20px;overflow:hidden;background:#0D0F14;box-shadow:var(--shadow)}
+.hbar{height:52px;display:flex;align-items:center;gap:10px;padding:0 12px 0 16px;background:var(--low);border-bottom:1px solid var(--outline-variant);flex-wrap:wrap}
+.studio{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr);min-height:440px;color:#E6E8F0;font-size:13px}
+.snav{background:#12151C;border-right:1px solid #262B36;padding:16px 10px}
+.snav .it{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;color:#A8AEBF;margin-bottom:2px}
+.snav .it.on{background:#2A2F45;color:#E6E8F0}
+.pane{padding:14px 16px;border-right:1px solid #262B36;min-width:0}
+.pane:last-child{border-right:0}
+.ph{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;color:#A8AEBF;text-transform:uppercase;letter-spacing:.4px;flex-wrap:wrap}
+.sel{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:#1B1F2A;border:1px solid #2F3545;color:#E6E8F0;font-size:12.5px;text-transform:none;letter-spacing:0}
+.code{font-family:'Roboto Mono',monospace;font-size:12px;line-height:19px;white-space:pre;overflow:hidden;color:#C9CEDD}
+.code .k{color:#B39DFF}.code .s{color:#7EE2B8}.code .n{color:#FFCF8A}.code .t{color:#8AB4FF}.code .c{color:#6B7286}
+.ln{color:#4A5063;display:inline-block;width:22px}
+.state{border-radius:16px;padding:16px 18px;border:1px solid var(--outline-variant);background:var(--container);margin-top:14px;font-size:13px;line-height:19px}
+.state b{display:block;font-size:14.5px;font-weight:500;margin-bottom:4px}
+</style>
+</helmet>
+<div class="root {{ themeClass }} {{ motionCls }}" style="--accent: {{ accent }}"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/></symbol><symbol id="i-data" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></symbol><symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.3-4.3"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol><symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M3 15h18M9 5v14"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-wand" viewBox="0 0 24 24"><path d="m4 20 11-11M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1zM19 11l.7 1.3L21 13l-1.3.7L19 15l-.7-1.3L17 13l1.3-.7z"/></symbol><symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></symbol><symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol><symbol id="i-web" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/><circle cx="6.5" cy="6.5" r=".6"/><circle cx="9" cy="6.5" r=".6"/></symbol></svg><div class="board"><div class="bh"><span class="no">1</span><div><h1>quicktype Studio inside Monitoring Tools</h1><p>The complete quicktype Studio, the reference app’s own interface, built from a pinned version and hosted in its own window. It is served only from inside the app and every network request is blocked, so pasted data never leaves this computer. Try the Tweaks: state.</p></div></div><div class="qa"><div><div class="tcard"><h3>Types from JSON, and a JSON editor</h3><p>quicktype Studio turns JSON, JSON Schema and GraphQL into typed models with serializers in 27 languages, live as you type, and edits JSON in tree, code, split and table views.</p><div class="chips"><span class="pill">27 languages</span><span class="pill">JSON editor</span><span class="pill ok"><svg class="i" width="12" height="12" aria-hidden="true"><use href="#i-lock"></use></svg>Nothing is sent</span></div><div class="row" style="flex-wrap:wrap"><button class="btn p"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-code"></use></svg>Open quicktype Studio</button><button class="btn o"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-import"></use></svg>Open a JSON file…</button></div></div><sc-if value="{{ isMissing }}" hint-placeholder-val="{{ false }}"><div class="state"><b><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-warn"></use></svg> WebView2 is not installed</b>The studio runs in Microsoft’s WebView2, which comes with Windows 11 and most Windows 10 updates. Install the WebView2 Runtime from Microsoft, then open it again.<div class="row" style="margin-top:10px"><button class="btn o sm"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-open"></use></svg>Get WebView2</button></div></div></sc-if><sc-if value="{{ isNoBundle }}" hint-placeholder-val="{{ false }}"><div class="state"><b><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-warn"></use></svg> This build has no studio inside</b>Builds made on a computer without the studio step leave it out. Release builds always include it.</div></sc-if></div><div class="host"><div class="hbar"><span class="logo"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-code"></use></svg></span><span class="tt">quicktype Studio</span><span class="chip">24.0.0 · 7c9fb26</span><span class="sp"></span><span class="pill ok"><svg class="i" width="14" height="14" aria-hidden="true"><use href="#i-shield"></use></svg>Offline · nothing leaves this computer</span><button class="ibtn" aria-label="Close"><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-close"></use></svg></button></div><div class="studio"><div class="snav"><div class="it on"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-wand"></use></svg>Generate</div><div class="it"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-data"></use></svg>JSON editor</div><div class="it"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-tune"></use></svg>Settings</div><div class="it"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-list"></use></svg>Docs</div></div><div class="pane"><div class="ph">Source <span class="sel">JSON</span><span class="sel">Shop</span></div><div class="code"><div><span class="ln">1</span><span class="c">// paste a sample</span></div><div><span class="ln">2</span>{</div><div><span class="ln">3</span>  <span class="s">"id"</span>: <span class="n">42</span>,</div><div><span class="ln">4</span>  <span class="s">"name"</span>: <span class="s">"Harbour Café"</span>,</div><div><span class="ln">5</span>  <span class="s">"open"</span>: <span class="k">true</span>,</div><div><span class="ln">6</span>  <span class="s">"tags"</span>: [<span class="s">"bakery"</span>, <span class="s">"coffee"</span>],</div><div><span class="ln">7</span>  <span class="s">"opened"</span>: <span class="s">"2019-04-02"</span></div><div><span class="ln">8</span>}</div></div></div><div class="pane"><div class="ph">Output <span class="sel">C#</span><span class="sel">Newtonsoft</span><span class="sp"></span><span class="sel"><svg class="i" width="14" height="14" aria-hidden="true"><use href="#i-copy"></use></svg>Copy</span></div><div class="code"><div><span class="ln">1</span><span class="k">public partial class</span> <span class="t">Shop</span></div><div><span class="ln">2</span>{</div><div><span class="ln">3</span>    [<span class="t">JsonProperty</span>(<span class="s">"id"</span>)]</div><div><span class="ln">4</span>    <span class="k">public</span> <span class="t">long</span> Id { <span class="k">get</span>; <span class="k">set</span>; }</div><div><span class="ln">5</span>    [<span class="t">JsonProperty</span>(<span class="s">"name"</span>)]</div><div><span class="ln">6</span>    <span class="k">public</span> <span class="t">string</span> Name { <span class="k">get</span>; <span class="k">set</span>; }</div><div><span class="ln">7</span>    [<span class="t">JsonProperty</span>(<span class="s">"open"</span>)]</div><div><span class="ln">8</span>    <span class="k">public</span> <span class="t">bool</span> Open { <span class="k">get</span>; <span class="k">set</span>; }</div><div><span class="ln">9</span>    [<span class="t">JsonProperty</span>(<span class="s">"tags"</span>)]</div><div><span class="ln">10</span>    <span class="k">public</span> <span class="t">string</span>[] Tags { <span class="k">get</span>; <span class="k">set</span>; }</div><div><span class="ln">11</span>    [<span class="t">JsonProperty</span>(<span class="s">"opened"</span>)]</div><div><span class="ln">12</span>    <span class="k">public</span> <span class="t">DateTimeOffset</span> Opened { <span class="k">get</span>; <span class="k">set</span>; }</div><div><span class="ln">13</span>}</div></div></div></div></div></div><div class="ann"><div class="a"><span class="k">1</span><div><b>The reference app, not a copy of it</b><span>Built from quicktype Studio at a pinned commit, so the generator, the JSON editor and every option are the reference’s own.</span></div></div><div class="a"><span class="k">2</span><div><b>Local only</b><span>Files are served from inside the app; any other request is blocked and links open in your browser instead.</span></div></div><div class="a"><span class="k">3</span><div><b>Says why when it cannot run</b><span>No WebView2, or a build without the studio, shows the exact reason; TypeScript input says it needs the compiler.</span></div></div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#8AB4FF","options":["#6FDBB4","#8AB4FF","#FFB870","#CFBCFF"]},"motion":{"editor":"boolean","default":true},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"state":{"editor":"enum","options":["open","nowebview","nobundle"],"default":"open"},"$preview":{"width":1440,"height":860}}'>
+
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props, s = p.state || "open";
+    return { accent: p.accent || "#8AB4FF", motionCls: p.motion === false ? "still" : "", themeClass: p.theme === "light" ? "light" : "", isMissing: s === "nowebview", isNoBundle: s === "nobundle" };
+  }
+}
+
+</script>
+</body>
+</html>

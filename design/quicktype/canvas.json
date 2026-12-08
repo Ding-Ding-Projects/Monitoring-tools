@@ -1,0 +1,44 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-08T15:05:00Z"
+ },
+ "title": "quicktype Studio in Monitoring Tools",
+ "launch": {
+  "view": "canvas",
+  "page": "qt-studio"
+ },
+ "pages": [
+  {
+   "id": "qt-studio",
+   "name": "quicktype Studio in Monitoring Tools"
+  }
+ ],
+ "boards": {
+  "Studio.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "1 · quicktype Studio hosted offline in its own window",
+   "page": "qt-studio",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Studio.dc.html"
+ ],
+ "notes": {
+  "t": {
+   "x": 0,
+   "y": -300,
+   "text": "quicktype Studio inside Monitoring Tools",
+   "kind": "title1",
+   "maxW": 1840,
+   "page": "qt-studio"
+  }
+ },
+ "designSystems": []
+}
