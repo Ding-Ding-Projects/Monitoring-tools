@@ -259,15 +259,18 @@ namespace MonitoringTools.UI
                     g.ColumnDefinitions.Add(new ColumnDefinition());
                     g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                     // avatar tile with the model's initial, its name, then size, family, parameters and quantisation as chips
-                    var info = new StackPanel { Orientation = Orientation.Horizontal };
+                    // a dock panel, so the name and chips get the width left after the avatar and wrap instead of running off
+                    var info = new DockPanel { LastChildFill = true };
                     var initial = string.IsNullOrEmpty(m.Name) ? "?" : m.Name.Substring(0, 1).ToUpperInvariant();
-                    info.Children.Add(new Border
+                    var avatar = new Border
                     {
                         Width = 40, Height = 40, CornerRadius = new CornerRadius(12), Background = Ui.Res("B.TertiaryContainer"), Margin = new Thickness(0, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center,
                         Child = new TextBlock { Text = initial, FontWeight = FontWeights.Bold, FontSize = 14, Foreground = Ui.Res("B.OnTertiaryContainer"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, FontFamily = Ui.Font("F.Body") }
-                    });
+                    };
+                    DockPanel.SetDock(avatar, Dock.Left);
+                    info.Children.Add(avatar);
                     var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-                    words.Children.Add(new TextBlock { Text = m.Name, Foreground = Ui.Res("B.Text"), FontSize = 14, FontFamily = Ui.Font("F.Body") });
+                    words.Children.Add(new TextBlock { Text = m.Name, Foreground = Ui.Res("B.Text"), FontSize = 14, FontFamily = Ui.Font("F.Body"), TextWrapping = TextWrapping.Wrap });
                     var chipsRow = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
                     foreach (var x in new[] { Ollama.Bytes(m.Size), m.Family, m.ParameterSize, m.Quantization }.Where(x => !string.IsNullOrWhiteSpace(x)))
                         chipsRow.Children.Add(Ui.Pill(x));
@@ -292,7 +295,9 @@ namespace MonitoringTools.UI
                     AutomationProperties.SetName(del, "Delete " + m.Name);
                     var btnRow = new StackPanel { Orientation = Orientation.Horizontal };
                     btnRow.Children.Add(detailBtn); btnRow.Children.Add(del);
+                    btnRow.VerticalAlignment = VerticalAlignment.Center;
                     Grid.SetColumn(btnRow, 1); g.Children.Add(btnRow);
+                    Ui.BesideOrBelow(g, btnRow, 1, 0, 200);
                     SearchScope.SetItem(g, "model " + m.Name + " " + m.Family);
                     modelsHost.Children.Add(bulk.Wrap(m, g, m.Name));
                 }
@@ -354,7 +359,7 @@ namespace MonitoringTools.UI
                         g.ColumnDefinitions.Add(new ColumnDefinition());
                         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                         var info = new StackPanel();
-                        info.Children.Add(new TextBlock { Text = r.Name, Foreground = Ui.Res("B.Text"), FontSize = 14, FontFamily = Ui.Font("F.Body") });
+                        info.Children.Add(new TextBlock { Text = r.Name, Foreground = Ui.Res("B.Text"), FontSize = 14, FontFamily = Ui.Font("F.Body"), TextWrapping = TextWrapping.Wrap });
                         var where = r.SizeVram >= r.Size && r.Size > 0 ? "fully on the GPU" : r.SizeVram > 0 ? $"{Ollama.Bytes(r.SizeVram)} on the GPU" : "on the CPU";
                         info.Children.Add(Ui.Mono($"{Ollama.Bytes(r.Size)} in memory · {where}" + (r.Expires > DateTime.Now ? $" · unloads at {r.Expires:HH:mm}" : ""), Ui.Res("B.TextMute"), 11));
                         // GPU and CPU share as one split bar: mint for the GPU part, amber for the rest.

@@ -111,15 +111,47 @@ namespace MonitoringTools.UI
             object content = label;
             if (icon != null)
             {
-                var sp = new StackPanel { Orientation = Orientation.Horizontal };
+                // A dock panel, not a horizontal stack: the label gets the width that is left after the icon and wraps
+                // onto a second line when the button is narrower than the label (large text, a narrow window).
+                var dp = new DockPanel { LastChildFill = true };
                 var fg = style == "Btn.Accent" ? Res("B.MintInk") : style == "Btn.Alert" ? Res("B.AmberInk") : style == "Btn.Danger" ? Res("B.Danger") : Res("B.TextSoft");
-                sp.Children.Add(new ContentControl { Content = Icon(icon, fg, 14), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
-                sp.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center });
-                content = sp;
+                var ic = new ContentControl { Content = Icon(icon, fg, 14), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, Focusable = false };
+                DockPanel.SetDock(ic, Dock.Left);
+                dp.Children.Add(ic);
+                dp.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
+                content = dp;
             }
             var b = new Button { Content = content, Style = Style(style), Margin = new Thickness(0, 0, 8, 8) };
+            if (icon != null) LetGrow(b);
             b.Click += (s, e) => onClick?.Invoke();
             return b;
+        }
+
+        /// <summary>
+        /// Holds an element at the full width it is given, up to <paramref name="max"/>, aligned to the left. Unlike a set
+        /// width or minimum width, it never asks for more room than its parent has, so nothing inside it is cut off.
+        /// </summary>
+        public static Grid UpTo(FrameworkElement e, double max)
+        {
+            var g = new Grid();
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MaxWidth = max });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.0001, GridUnitType.Star) });
+            g.Children.Add(e);
+            return g;
+        }
+
+        /// <summary>
+        /// Turns a button's fixed style height into a minimum, so a label that wraps makes the button taller instead of
+        /// being cut at the top and bottom. A one-line label keeps exactly the style's height.
+        /// </summary>
+        public static void LetGrow(Control b)
+        {
+            double h = b.Height;
+            if (double.IsNaN(h)) return;
+            b.MinHeight = h;
+            b.Height = double.NaN;
+            var p = b.Padding;
+            b.Padding = new Thickness(p.Left, Math.Max(p.Top, 6), p.Right, Math.Max(p.Bottom, 6));
         }
 
         /// <summary>

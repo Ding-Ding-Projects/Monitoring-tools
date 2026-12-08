@@ -141,6 +141,20 @@ namespace MonitoringTools.UI.Tabs
                         Core.Language.SetLiteral(label, true);   // already in its final wording; the strip is rebuilt when the language changes
                     }
                 }
+                else
+                {
+                    // across the top the tab keeps its height, so a bilingual name goes on two smaller lines that fit it
+                    // instead of one long line cut short after a few words
+                    int dot = info.Label.IndexOf(" · ", StringComparison.Ordinal);
+                    if (!Appearance.Compact && Core.Language.Mode == Core.LanguageMode.Bilingual && dot > 0 && Core.Language.HasCjk(info.Label.Substring(dot + 3)))
+                    {
+                        label.Text = info.Label.Substring(0, dot) + "\n" + info.Label.Substring(dot + 3);
+                        label.FontSize = 12;
+                        label.LineHeight = 15;
+                        label.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+                        Core.Language.SetLiteral(label, true);
+                    }
+                }
                 if (info.Active && look.Nav == "sticker") label.FontWeight = FontWeights.Bold;
                 LabelBlock = label;
                 Grid.SetColumn(label, c0 + 1);

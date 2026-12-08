@@ -34,19 +34,31 @@ namespace MonitoringTools.UI.Dialogs
         {
             _name = name; _choices = choices.ToList(); SelectedId = selected;
             Focusable = true; KeyboardNavigation.SetIsTabStop(this, true); FocusVisualStyle = null;
-            BorderBrush = Ui.Res("B.LineStrong"); BorderThickness = new Thickness(1); CornerRadius = new CornerRadius(20); Height = 40;
+            BorderBrush = Ui.Res("B.LineStrong"); BorderThickness = new Thickness(1); CornerRadius = new CornerRadius(20); MinHeight = 40;
             HorizontalAlignment = HorizontalAlignment.Left; SnapsToDevicePixels = true;
-            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            // A wrap panel: when the row is too narrow for every choice (large text, a narrow dialog) the choices continue on a
+            // second line inside the same outline instead of running past its edge, and each segment becomes a full pill.
+            var row = new WrapPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            var radii = new List<CornerRadius>();
             foreach (var c in _choices)
             {
                 bool firstSeg = _segments.Count == 0, lastSeg = _segments.Count == _choices.Count - 1;
-                var seg = new Border { Tag = c, Padding = new Thickness(18, 0, 18, 0), MinWidth = 64, Cursor = Cursors.Hand, Background = Brushes.Transparent, CornerRadius = new CornerRadius(firstSeg ? 19 : 0, lastSeg ? 19 : 0, lastSeg ? 19 : 0, firstSeg ? 19 : 0) };
+                var radius = new CornerRadius(firstSeg ? 19 : 0, lastSeg ? 19 : 0, lastSeg ? 19 : 0, firstSeg ? 19 : 0);
+                radii.Add(radius);
+                var seg = new Border { Tag = c, Padding = new Thickness(18, 0, 18, 0), MinWidth = 64, MinHeight = 36, Cursor = Cursors.Hand, Background = Brushes.Transparent, CornerRadius = radius };
                 var inner = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
                 seg.Child = inner;
                 seg.MouseLeftButtonUp += (s, e) => { if (c.Enabled) Select(c.Id); Focus(); };
                 _segments.Add(seg); row.Children.Add(seg);
             }
             Child = row;
+            row.SizeChanged += (s, e) =>
+            {
+                if (!e.HeightChanged) return;
+                bool wrapped = e.NewSize.Height > 44;
+                for (int i = 0; i < _segments.Count; i++) _segments[i].CornerRadius = wrapped ? new CornerRadius(18) : radii[i];
+                CornerRadius = new CornerRadius(wrapped ? 22 : 20);
+            };
             AutomationProperties.SetName(this, name);
             PreviewKeyDown += (s, e) =>
             {

@@ -59,10 +59,12 @@ namespace MonitoringTools.UI
         private FrameworkElement HelpPage()
         {
             var root = PageRoot("Help", "Help and docs", "Every feature explained, offline. Pick a task, browse a topic, or search.");
-            _helpSearch = new SearchField("help:articles", "Search the docs") { MinWidth = 360 };
+            // The field fills the page up to the article width and never asks for more room than the page has, so its
+            // buttons stay inside it at large text or in a narrow window.
+            _helpSearch = new SearchField("help:articles", "Search the docs");
             _helpSearch.SampleSource = () => Docs.All.Select(a => a.Title + ". " + a.Summary);
             _helpHost = new StackPanel { MaxWidth = 780, HorizontalAlignment = HorizontalAlignment.Left };
-            root.Children.Add(_helpSearch);
+            root.Children.Add(Ui.UpTo(_helpSearch, 780));
             root.Children.Add(_helpHost);
 
             var field = _helpSearch;

@@ -12,7 +12,8 @@ namespace MonitoringTools.UI
     /// A time picker: an hour and a minute, each a typed number field with steppers (hour 0 to 23, minute 0 to 59), read and written as the
     /// 24-hour text "HH:mm" that the schedule rules store. It cannot hold an unreadable time.
     /// </summary>
-    public sealed class TimeField : StackPanel
+    /// <remarks>A wrap panel, so the minute box moves under the hour box when the row is too narrow for both (large text).</remarks>
+    public sealed class TimeField : WrapPanel
     {
         private readonly NumberField _hour, _minute;
         private int _h, _m;

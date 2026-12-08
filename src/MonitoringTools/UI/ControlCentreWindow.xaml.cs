@@ -570,6 +570,8 @@ namespace MonitoringTools.UI
             acts.Margin = new Thickness(0);
             btns.Children.Add(again); btns.Children.Add(acts);
             Grid.SetColumn(btns, c0 + 2); g.Children.Add(btns);
+            // in a narrow card or at large text the two buttons move under the copied text instead of squeezing it to nothing
+            Ui.BesideOrBelow(g, btns, c0 + 2, c0 + 1, 180);
             var row = new Border { CornerRadius = new CornerRadius(12), Padding = new Thickness(6, Appearance.Gap(6), 6, Appearance.Gap(6)), Child = g, Background = Brushes.Transparent };
             SearchScope.SetItem(row, $"{it.Kind} {it.Text} {string.Join(" ", it.Files ?? Array.Empty<string>())}");
             if (selectable) _historyRows.Add((it, row));

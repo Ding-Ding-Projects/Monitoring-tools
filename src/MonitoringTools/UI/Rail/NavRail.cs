@@ -104,7 +104,8 @@ namespace MonitoringTools.UI.Rail
 
         private Button BuildHeader(NavGroup g)
         {
-            var b = new Button { Style = Ui.Style("Btn.Row"), Height = 48, Padding = new Thickness(_narrow ? 0 : 16, 0, 12, 0), Margin = new Thickness(0, 0, 0, 2) };
+            // a minimum height, not a set one: a label that needs two lines (bilingual, large text) makes the row taller
+            var b = new Button { Style = Ui.Style("Btn.Row"), MinHeight = 48, Height = double.NaN, Padding = new Thickness(_narrow ? 0 : 16, 6, 12, 6), Margin = new Thickness(0, 0, 0, 2) };
             b.HorizontalContentAlignment = _narrow ? HorizontalAlignment.Center : HorizontalAlignment.Stretch;
             var row = new Grid();
             string label = T(g.Label);
@@ -123,8 +124,9 @@ namespace MonitoringTools.UI.Rail
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             row.Children.Add(icon);
-            var text = new TextBlock { Text = label, FontSize = 14, FontWeight = FontWeights.Medium, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+            var text = new TextBlock { Text = Stacked(g.Label), FontSize = 14, FontWeight = FontWeights.Medium, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
             text.SetResourceReference(TextBlock.ForegroundProperty, "B.Text");
+            Language.SetLiteral(text, true);   // already in its final wording; the rail is rebuilt when the language changes
             Grid.SetColumn(text, 1); row.Children.Add(text);
             var count = new TextBlock { Text = g.Pages.Count.ToString(), FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 10, 0) };
             count.SetResourceReference(TextBlock.ForegroundProperty, "B.TextMute");
@@ -143,13 +145,14 @@ namespace MonitoringTools.UI.Rail
 
         private Button BuildItem(SubPage p)
         {
-            var b = new Button { Style = Ui.Style("Btn.Row"), Height = 40, Padding = new Thickness(20, 0, 16, 0), Margin = new Thickness(30, 0, 0, 2), HorizontalContentAlignment = HorizontalAlignment.Left };
+            var b = new Button { Style = Ui.Style("Btn.Row"), MinHeight = 40, Height = double.NaN, Padding = new Thickness(20, 6, 16, 6), Margin = new Thickness(30, 0, 0, 2), HorizontalContentAlignment = HorizontalAlignment.Left };
             var grid = new Grid();
             var bar = new Border { Width = 3, Height = 20, CornerRadius = new CornerRadius(2), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(-14, 0, 0, 0), Visibility = Visibility.Collapsed, Tag = "bar" };
             bar.SetResourceReference(Border.BackgroundProperty, "B.Mint");
             grid.Children.Add(bar);
-            var t = new TextBlock { Text = T(p.Label), FontSize = 14, FontWeight = FontWeights.Normal, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+            var t = new TextBlock { Text = Stacked(p.Label), FontSize = 14, FontWeight = FontWeights.Normal, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 0) };
             t.SetResourceReference(TextBlock.ForegroundProperty, "B.TextSoft");
+            Language.SetLiteral(t, true);
             grid.Children.Add(t);
             b.Content = grid;
             AutomationProperties.SetName(b, T(p.Label));

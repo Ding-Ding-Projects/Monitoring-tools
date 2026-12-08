@@ -178,7 +178,7 @@ namespace MonitoringTools.UI
 
         protected static void SetButtonText(Button b, string text)
         {
-            if (b.Content is StackPanel sp && sp.Children.OfType<TextBlock>().FirstOrDefault() is TextBlock tb) tb.Text = text;
+            if (b.Content is Panel sp && sp.Children.OfType<TextBlock>().FirstOrDefault() is TextBlock tb) tb.Text = text;
             else b.Content = text;
         }
 

@@ -154,7 +154,7 @@ namespace MonitoringTools.UI
                 var dlg = new Microsoft.Win32.OpenFolderDialog { Title = "Choose where converted files go" };
                 if (dlg.ShowDialog(this) != true) return;
                 _outFolder = dlg.FolderName;
-                ((TextBlock)((StackPanel)where.Content).Children.OfType<TextBlock>().First()).Text = "Save in " + PathDisplay.Shown(_outFolder);
+                ((TextBlock)((Panel)where.Content).Children.OfType<TextBlock>().First()).Text = "Save in " + PathDisplay.Shown(_outFolder);
                 Render();
             }
 

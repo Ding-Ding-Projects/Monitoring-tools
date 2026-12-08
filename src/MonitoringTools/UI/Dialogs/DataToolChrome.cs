@@ -458,7 +458,7 @@ namespace MonitoringTools.UI.Dialogs
         internal static string LabelOf(Button b)
         {
             if (b.Content is string s) return s;
-            if (b.Content is StackPanel sp) return string.Concat(sp.Children.OfType<TextBlock>().Select(t => t.Text));
+            if (b.Content is Panel sp) return string.Concat(sp.Children.OfType<TextBlock>().Select(t => t.Text));
             return AutomationProperties.GetName(b);
         }
 
