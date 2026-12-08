@@ -143,7 +143,7 @@ namespace MonitoringTools.UI.WebStudio
                 sp.Children.Add(d);
                 var pills = new WrapPanel();
                 if (t.Blocked == null) pills.Children.Add(Pill("Ready", "B.Mint"));
-                else pills.Children.Add(Pill(t.Id == SiteDeploy.Host ? "Needs a hosting machine" : t.Blocked.StartsWith("Docker") ? "Docker not found" : t.Blocked.StartsWith("The AWS command line") ? "AWS command line not found" : "Not available yet", "B.Amber"));
+                else pills.Children.Add(Pill(t.Id == SiteDeploy.Host ? "Needs a hosting machine" : t.Blocked.StartsWith("Docker") ? "Docker not found" : t.Blocked.StartsWith("The AWS command line") ? "AWS command line not found" : t.Blocked.StartsWith("Build the appliance") ? "Needs an appliance image" : "Not available yet", "B.Amber"));
                 if (t.Id == SiteDeploy.Host && _host != null) { var hp = Pill(_host.Name, "B.TextSoft"); Core.Language.SetLiteral(hp, true); pills.Children.Add(hp); }
                 if (t.Billed) pills.Children.Add(Pill("Billed to your account", "B.Amber"));
                 sp.Children.Add(pills);
@@ -246,7 +246,7 @@ namespace MonitoringTools.UI.WebStudio
                 _plan.Children.Add(bb);
             }
             var row2 = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
-            _go = Ui.Button(t.Id == SiteDeploy.Aws ? "Start the AWS wizard" : t.Billed ? "Create and deploy" : "Deploy version " + NextVersion(), Deploy, "Btn.Accent", Icons.Bolt);
+            _go = Ui.Button(t.Id == SiteDeploy.Aws || t.Id == SiteDeploy.AwsImage ? "Start the AWS wizard" : t.Billed ? "Create and deploy" : "Deploy version " + NextVersion(), Deploy, "Btn.Accent", Icons.Bolt);
             _go.IsEnabled = t.Blocked == null && _cts == null;
             if (t.Blocked != null) _go.ToolTip = t.Blocked;
             row2.Children.Add(_go);
@@ -317,10 +317,10 @@ namespace MonitoringTools.UI.WebStudio
             var t = Current;
             if (t == null || t.Blocked != null || _cts != null) return;
             if (t.Id == SiteDeploy.Appliance && SiteAppliance.Validate(_p) is string why) { Say(why); return; }
-            if (t.Id == SiteDeploy.Aws)
+            if (t.Id == SiteDeploy.Aws || t.Id == SiteDeploy.AwsImage)
             {
-                // the AWS target has its own guided wizard: sign in, confirm, cost and reach, deploy, manage
-                new AwsWizardWindow(this, _p, rec => { _recorded(rec); RenderHistory(); }).ShowDialog();
+                // the AWS targets have their own guided wizard: sign in, confirm, cost and reach, deploy, manage
+                new AwsWizardWindow(this, _p, rec => { _recorded(rec); RenderHistory(); }, image: t.Id == SiteDeploy.AwsImage).ShowDialog();
                 RenderPlan(); RenderHistory();
                 return;
             }

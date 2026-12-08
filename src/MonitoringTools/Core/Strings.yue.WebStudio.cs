@@ -144,6 +144,17 @@ namespace MonitoringTools.Core
             Add("Pushes to a container registry, runs on Fargate behind a load balancer and hands back the link once it answers. A guided wizard signs in with the AWS command line and confirms the account first.",
                 "推送去容器登錄庫，喺負載平衡器後面用 Fargate 行，有回應先交返連結。引導精靈會先用 AWS 指令列登入同確認帳戶。");
             Add("The AWS command line was not found. Install it (winget install Amazon.AWSCLI), then try again.", "搵唔到 AWS 指令列。裝好佢（winget install Amazon.AWSCLI）再試。");
+            // AWS appliance image
+            Add("Imports the boot-tested appliance image as a machine image and starts an instance whose security group opens only the site's port. The same guided wizard signs in and confirms the account first.",
+                "將試過開機嘅開機映像匯入做機器映像，再開一部實例，安全群組淨係開網站嘅埠。同一個引導精靈會先登入同確認帳戶。");
+            Add("Build the appliance image first (Appliance image, with the raw format), then come back.", "先建立開機映像（開機映像，揀原始格式），再返嚟。"); Add("Needs an appliance image", "要先有開機映像");
+            Add("Upload the appliance image to temporary storage", "上載開機映像去臨時儲存"); Add("Import it as a machine image", "匯入做機器映像");
+            Add("Create the security group (the site's port only)", "建立安全群組（淨係網站嘅埠）"); Add("Launch the instance", "啟動實例"); Add("Wait for boot and health", "等開機同健康檢查");
+            Add("The appliance image becomes a machine image and an instance starts from it in the default network of {0}. Its security group opens only the site's port {1}.",
+                "開機映像會變成機器映像，喺 {0} 嘅預設網絡由佢開一部實例。安全群組淨係開網站嘅 {1} 埠。");
+            Add("Temporary storage {0} holds the image while it is imported. It is listed under Manage and removed only when you confirm.", "匯入期間映像放喺臨時儲存 {0}。佢會列喺「管理」，你確認先會移除。");
+            Add("instance", "實例"); Add("machine image", "機器映像"); Add("snapshot", "快照"); Add("security group (instance)", "安全群組（實例）"); Add("image import role", "映像匯入角色"); Add("import storage", "匯入儲存");
+            Add("EBS volume for the system", "系統用嘅 EBS 磁碟區"); Add("Machine image snapshot", "機器映像快照"); Add("Temporary storage while the image is imported, removed when you confirm", "匯入映像期間嘅臨時儲存，你確認先移除");
             // hosting machines over SSH
             Add("Add a hosting machine", "加一部託管機"); Add("Hosting machine", "託管機"); Add("Saved hosting machines", "儲存咗嘅託管機"); Add("The hosting machine", "託管機");
             Add("Name", "名"); Add("Address", "地址"); Add("User", "用戶"); Add("SSH port", "SSH 埠"); Add("Folder on the server", "伺服器上面嘅資料夾");

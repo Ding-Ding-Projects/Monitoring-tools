@@ -39,7 +39,7 @@ namespace MonitoringTools.Core.WebStudio
         public static readonly string[] StageNames = { "Export the site", "Build the image", "Start it", "Check health", "Live" };
         public static readonly string[] HostStageNames = { "Export the site", "Check the server", "Copy to the server", "Build and start it", "Check health", "Live" };
 
-        public static string[] StagesFor(string target) => target == Host ? HostStageNames : target == Appliance ? SiteAppliance.StageNames : target == Aws ? SiteAws.StageNames : StageNames;
+        public static string[] StagesFor(string target) => target == Host ? HostStageNames : target == Appliance ? SiteAppliance.StageNames : target == Aws ? SiteAws.StageNames : target == AwsImage ? SiteAws.ImageStageNames : StageNames;
 
         public static IReadOnlyList<DeployTarget> Targets(SiteProject p, bool dockerReady, HostMachine host = null, string awsCli = null)
         {
@@ -104,10 +104,11 @@ namespace MonitoringTools.Core.WebStudio
                 new DeployTarget
                 {
                     Id = AwsImage, Name = "AWS appliance image", Billed = true,
-                    Description = "Imports the appliance image as a machine image and starts an instance that opens only the site's port.",
-                    Blocked = later,
-                    Plan = new[] { "Sign in with the AWS command line", "Upload and import the appliance image", "Launch an instance that opens only the site's port", "Wait for boot and health, then hand back the link" },
-                    BilledResources = new[] { "EC2 instance", "EBS volume", "Image storage" }
+                    Description = "Imports the boot-tested appliance image as a machine image and starts an instance whose security group opens only the site's port. The same guided wizard signs in and confirms the account first.",
+                    Blocked = awsCli == null ? "The AWS command line was not found. Install it (winget install Amazon.AWSCLI), then try again."
+                            : SiteAws.LatestApplianceImage(p) == null ? "Build the appliance image first (Appliance image, with the raw format), then come back." : null,
+                    Plan = new[] { "Sign in with the AWS command line in its own browser page, and confirm the account and region", "Upload the boot-tested appliance image to temporary storage in your account, named before it is created", "Import it as a machine image through AWS's image import, with a role of this app's own", "Launch an instance whose security group opens only port " + p.Port + ", internal unless you choose otherwise", "Wait for boot and health, then hand back the link only after it answers" },
+                    BilledResources = new[] { "EC2 instance (" + SiteAws.InstanceType + ")", "EBS volume for the system", "Machine image snapshot", "Temporary storage while the image is imported, removed when you confirm" }
                 },
             };
         }

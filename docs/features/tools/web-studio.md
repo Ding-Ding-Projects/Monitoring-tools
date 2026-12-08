@@ -72,7 +72,7 @@ Deploy shows five targets. Each lists exactly what will happen before anything i
 | A hosting machine over SSH | Works with a server of your own that runs Docker with Compose (see below). Exports and packs the version, checks the server, streams the site into its own release folder there, starts it with `docker compose up -d --build` under the project's own name, checks `GET /health` from this computer, and shows the link only after it answers. If the site answers on the server but not from here, the result says a firewall may block the port. |
 | Appliance image | Works when Docker is installed and running (see below). Builds a small bootable system that starts the site, Tailscale and the private network sign-in page at boot, writes raw, VHDX and QCOW2 images with SHA-256 sums, boots one in a test machine inside Docker, and hands the files over only after the site and the sign-in page answered. |
 | AWS container service | Built; not yet run against a real AWS account (see below). Needs Docker and the AWS command line. A guided wizard signs in through the AWS command line's browser page, confirms the account and region, lists what is billed and asks who can reach it, then pushes the image, runs it on Fargate behind a load balancer and shows the link only after it answers. |
-| AWS appliance image | Not available in this version yet; listed with its plan and what would be billed. |
+| AWS appliance image | Built; not yet run against a real AWS account. Needs the AWS command line and a boot-tested appliance image. The same wizard uploads the image to temporary storage in your account (named before it is created, private, listed under Manage), imports it as a machine image with a role of the app's own, and launches an instance whose security group opens only the site's port. The link is shown only after it answers. |
 
 Every deployment is recorded with its version, time, result and link. The project as it was at each deployment is
 saved, so **Roll back** deploys any earlier version exactly as it was without changing the project you are editing.
@@ -160,6 +160,14 @@ Choose **AWS container service** in Deploy and press **Start the AWS wizard**. I
    target group, security groups, log group, cluster and role if it created them), and keeps the image repository
    unless you tick it. Resources it did not create are never shown, changed or removed.
 
+**AWS appliance image** uses the same wizard. It needs a raw appliance image built and boot-tested first. The image is
+uploaded to private temporary storage named `mt-import-<project>-<account>` (shown before it is created), imported as a
+snapshot through AWS's image import with the app's own role `mt-vmimport-<project>` (the account's own `vmimport`
+role is never changed), registered as a machine image that boots with UEFI or BIOS, and launched as a `t3.small`
+instance. Its security group opens only the site's port, to the network's own range unless internet-facing was chosen.
+Removing terminates the instance first, then deregisters the image, deletes the snapshot, the security group, the role
+and the temporary storage.
+
 Not run yet against a real AWS account: there is none for the build. The self-test runs the whole wizard's logic
 against a stand-in AWS command line instead.
 
@@ -191,8 +199,11 @@ For AWS it checks, with a stand-in AWS command line and docker: names fit AWS's 
 region names reach the command line; the task runs the image by digest on Fargate with no environment or secret; an
 internal load balancer stays internal; the build workflow assumes a role and stores no key; nothing is created
 without a confirmed identity or when the signed-in account changed; a refused call stops the deploy, names the reason,
-keeps what was created for removal, and the registry password never reaches the log; and removal deletes only what was
-recorded, in order, keeping the registry unless asked.
+keeps what was created for removal, and the registry password never reaches the log; removal deletes only what was
+recorded, in order, keeping the registry unless asked; the appliance image's temporary storage and import role are
+named before they exist and the role reads only that storage; and nothing is created without a boot-tested image,
+the storage is private, the account's own `vmimport` role is never touched, and the instance opens only the site's
+port inside the network.
 
 Not checked yet: a real deployment to AWS, a real deployment through Docker on the build machine or to a real server over SSH, the appliance
 build on Windows with Docker Desktop (the same kit is built and boot-tested on Linux by the `Appliance image`

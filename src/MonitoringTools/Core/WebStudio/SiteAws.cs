@@ -23,6 +23,8 @@ namespace MonitoringTools.Core.WebStudio
         public string Scheme { get; set; } = "internal";
         public List<AwsResource> Resources { get; set; } = new List<AwsResource>();
         public string Url { get; set; } = "";
+        /// <summary>The appliance instance's address once it answered or was launched.</summary>
+        public string InstanceUrl { get; set; } = "";
     }
 
     /// <summary>One resource the studio created and tagged, so it can be updated or removed later and nothing else is touched.</summary>
@@ -51,7 +53,7 @@ namespace MonitoringTools.Core.WebStudio
     /// link is shown only after a real request to it answered. No key, password or token is typed here, logged or saved:
     /// the AWS command line keeps its own sign-in, and the registry password goes straight from it to docker.
     /// </summary>
-    public static class SiteAws
+    public static partial class SiteAws
     {
         public const string TagKey = "monitoring-tools:site";
         public const string Cluster = "mt-sites";
@@ -383,7 +385,7 @@ namespace MonitoringTools.Core.WebStudio
                             roleArn = (string)s.Call("iam create-role --role-name mt-ecs-task-execution --assume-role-policy-document " + trust + " --tags " + tags)["Role"]["Arn"];
                             s.Call("iam attach-role-policy --role-name mt-ecs-task-execution --policy-arn arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy");
                             s.Record("task execution role", "mt-ecs-task-execution", roleArn);
-                            await Task.Delay(10000, ct);   // a new role takes a few seconds to be usable
+                            await Task.Delay(RoleSettle, ct);   // a new role takes a few seconds to be usable
                         }
                     }
                     if (s.Has("cluster") == null && s.Call("ecs describe-clusters --clusters " + Cluster)["clusters"]?.AsArray().Any(c => (string)c["status"] == "ACTIVE") != true)
@@ -458,7 +460,7 @@ namespace MonitoringTools.Core.WebStudio
         /// Removes every recorded resource, newest dependency first, and checks each step. The container registry is removed
         /// only when <paramref name="includeRegistry"/> is set. Returns what was removed and what was left, by name.
         /// </summary>
-        public static Task<(List<string> Removed, List<string> Left)> RemoveAsync(AwsSettings a, bool includeRegistry, Action<string> log, CancellationToken ct) => Task.Run(async () =>
+        public static Task<(List<string> Removed, List<string> Left)> RemoveAsync(AwsSettings a, bool includeRegistry, Action<string> log, CancellationToken ct, bool includeStorage = true) => Task.Run(async () =>
         {
             var s = new Step(a, log, Path.GetTempPath());
             var removed = new List<string>(); var left = new List<string>();
@@ -470,6 +472,10 @@ namespace MonitoringTools.Core.WebStudio
                     catch (AwsStepException ex) { left.Add(kind + " " + r.Name + ": " + ex.Message); }
                 }
             }
+            // the appliance's instance first: its security group cannot go while it runs
+            Try("instance", r => "ec2 terminate-instances --instance-ids " + r.Id, r => s.Call("ec2 wait instance-terminated --instance-ids " + r.Id, allowFail: true));
+            Try("machine image", r => "ec2 deregister-image --image-id " + r.Id);
+            Try("snapshot", r => "ec2 delete-snapshot --snapshot-id " + r.Id);
             Try("Fargate service", r => "ecs delete-service --cluster " + Cluster + " --service " + r.Name.Split('/').Last() + " --force",
                 r => s.Call("ecs wait services-inactive --cluster " + Cluster + " --services " + r.Name.Split('/').Last(), allowFail: true));
             Try("listener", r => "elbv2 delete-listener --listener-arn " + r.Id);
@@ -482,6 +488,7 @@ namespace MonitoringTools.Core.WebStudio
                 var before = left.Count;
                 Try("security group (tasks)", r => "ec2 delete-security-group --group-id " + r.Id);
                 Try("security group (load balancer)", r => "ec2 delete-security-group --group-id " + r.Id);
+                Try("security group (instance)", r => "ec2 delete-security-group --group-id " + r.Id);
                 if (!a.Resources.Any(x => x.Kind.StartsWith("security group"))) { left.RemoveAll(l => l.StartsWith("security group")); break; }
                 left.RemoveRange(before, left.Count - before);
                 await Task.Delay(15000, ct);
@@ -492,7 +499,11 @@ namespace MonitoringTools.Core.WebStudio
             Try("task execution role", r => "iam detach-role-policy --role-name " + r.Name + " --policy-arn arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy",
                 r => s.Call("iam delete-role --role-name " + r.Name));
             if (includeRegistry) Try("registry", r => "ecr delete-repository --repository-name " + r.Name + " --force");
+            Try("image import role", r => "iam delete-role-policy --role-name " + r.Name + " --policy-name import", r => s.Call("iam delete-role --role-name " + r.Name));
+            // the temporary import storage was named before it was created; the remove confirmation names it again
+            if (includeStorage) Try("import storage", r => "s3 rb s3://" + r.Name + " --force");
             if (!a.Resources.Any(r => r.Kind == "load balancer")) a.Url = "";
+            if (!a.Resources.Any(r => r.Kind == "instance")) a.InstanceUrl = "";
             return (removed, left);
         }, ct);
 

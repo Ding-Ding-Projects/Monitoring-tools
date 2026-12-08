@@ -38,17 +38,22 @@ namespace MonitoringTools.UI.WebStudio
         private CancellationTokenSource _cts;
         private readonly string[] _stageStates = Enumerable.Repeat("waiting", 6).ToArray();
         private SiteDeployment _last;
+        /// <summary>True for the appliance image target (an EC2 instance from the imported image), false for the container service.</summary>
+        private readonly bool _image;
+        private string TargetId => _image ? SiteDeploy.AwsImage : SiteDeploy.Aws;
+        private string[] StageList => _image ? SiteAws.ImageStageNames : SiteAws.StageNames;
+        private string LinkUrl => _image ? _p.Aws.InstanceUrl : _p.Aws.Url;
         // what the AWS command line said, read off the window's thread and kept, so drawing a step never waits on it
         private bool _loaded, _checkingWho;
         private string _version, _whoError, _whoFor;
         private System.Collections.Generic.List<AwsProfile> _profiles = new System.Collections.Generic.List<AwsProfile>();
 
-        public AwsWizardWindow(Window owner, SiteProject p, Action<SiteDeployment> recorded)
+        public AwsWizardWindow(Window owner, SiteProject p, Action<SiteDeployment> recorded, bool image = false)
         {
-            _p = p; _recorded = recorded;
+            _p = p; _recorded = recorded; _image = image;
             _p.Aws ??= new AwsSettings();
             Owner = owner;
-            Title = "Deploy " + p.Title + " to AWS";
+            Title = "Deploy " + p.Title + " to AWS" + (image ? " as an appliance" : "");
             Width = Math.Min(1180, Ui.WorkArea.Width - 60); Height = Math.Min(800, Ui.WorkArea.Height - 60);
             MinWidth = 760; MinHeight = 480;
             WindowStartupLocation = owner != null ? WindowStartupLocation.CenterOwner : WindowStartupLocation.CenterScreen;
@@ -130,7 +135,7 @@ namespace MonitoringTools.UI.WebStudio
             }
             _plan.Children.Clear();
             int k = 1;
-            foreach (var line in SiteDeploy.Targets(_p, true, null, "x").First(t => t.Id == SiteDeploy.Aws).Plan)
+            foreach (var line in SiteDeploy.Targets(_p, true, null, "x").First(t => t.Id == TargetId).Plan)
             { var x = Text(k++ + ".  " + L.T(line), 12.5, "B.Text"); x.Margin = new Thickness(0, 6, 0, 0); L.SetLiteral(x, true); _plan.Children.Add(x); }
             _main.Content = _step switch { 0 => SignIn(), 1 => Confirm(), 2 => CostAndReach(), 3 => Deploying(), _ => Manage() };
         }
@@ -165,7 +170,7 @@ namespace MonitoringTools.UI.WebStudio
         private static WrapPanel Buttons(params Button[] b)
         {
             var w = new WrapPanel { Margin = new Thickness(0, 14, 0, 0) };
-            foreach (var x in b) w.Children.Add(x);
+            foreach (var x in b) if (x != null) w.Children.Add(x);
             return w;
         }
 
@@ -283,10 +288,19 @@ namespace MonitoringTools.UI.WebStudio
 
         private FrameworkElement CostAndReach()
         {
-            var sp = Head("What it creates and who can reach it", string.Format(L.T("The site's container runs on Fargate behind an Application Load Balancer in the default network of {0}."), _p.Aws.Region));
+            var sp = Head("What it creates and who can reach it", _image
+                ? string.Format(L.T("The appliance image becomes a machine image and an instance starts from it in the default network of {0}. Its security group opens only the site's port {1}."), _p.Aws.Region, _p.Port)
+                : string.Format(L.T("The site's container runs on Fargate behind an Application Load Balancer in the default network of {0}."), _p.Aws.Region));
+            if (_image)
+            {
+                var name = SiteAws.ImportBucket(_p, _p.Aws.Account);
+                var store = Literal(string.Format(L.T("Temporary storage {0} holds the image while it is imported. It is listed under Manage and removed only when you confirm."), name), 12.5, "B.TextSoft");
+                store.Margin = new Thickness(0, 0, 0, 10);
+                sp.Children.Add(store);
+            }
             var bill = new StackPanel();
             bill.Children.Add(Literal(string.Format(L.T("Billed to account {0} while it runs"), _p.Aws.Account), 14, "B.Amber"));
-            foreach (var x in SiteDeploy.Targets(_p, true, null, "x").First(t => t.Id == SiteDeploy.Aws).BilledResources) { var t = Text("•  " + L.T(x), 13); L.SetLiteral(t, true); bill.Children.Add(t); }
+            foreach (var x in SiteDeploy.Targets(_p, true, null, "x").First(t => t.Id == TargetId).BilledResources) { var t = Text("•  " + L.T(x), 13); L.SetLiteral(t, true); bill.Children.Add(t); }
             var bb = new Border { Child = bill, Padding = new Thickness(14, 12, 14, 12), CornerRadius = new CornerRadius(16), BorderThickness = new Thickness(1) };
             bb.SetResourceReference(Border.BorderBrushProperty, "B.Amber");
             bb.SetResourceReference(Border.BackgroundProperty, "B.AmberWash");
@@ -323,7 +337,10 @@ namespace MonitoringTools.UI.WebStudio
             _log.Clear(); _last = null;
             _step = 3; Render();
             _cts = new CancellationTokenSource();
-            var rec = await SiteAws.DeployAsync(_p, _p.Aws, _who, (i, st) => Dispatcher.BeginInvoke(new Action(() => { _stageStates[i] = st; if (_step == 3) Render(); })), Log, _cts.Token);
+            Action<int, string> stage = (i, st) => Dispatcher.BeginInvoke(new Action(() => { _stageStates[i] = st; if (_step == 3) Render(); }));
+            var rec = _image
+                ? await SiteAws.DeployImageAsync(_p, _p.Aws, _who, stage, Log, _cts.Token)
+                : await SiteAws.DeployAsync(_p, _p.Aws, _who, stage, Log, _cts.Token);
             _cts.Dispose(); _cts = null;
             _last = rec;
             _recorded(rec);
@@ -333,7 +350,7 @@ namespace MonitoringTools.UI.WebStudio
         private FrameworkElement Deploying()
         {
             var sp = Head(_last == null ? "Deploying" : _last.Ok ? "Live and answering" : "The deployment did not finish", string.Format(L.T("Every resource is tagged {0} = {1} and recorded, so it can be updated or removed later."), SiteAws.TagKey, SiteGenerator.Slug(_p.Name)));
-            for (int i = 0; i < SiteAws.StageNames.Length; i++)
+            for (int i = 0; i < StageList.Length; i++)
             {
                 var st = _stageStates[i];
                 var row = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
@@ -341,8 +358,8 @@ namespace MonitoringTools.UI.WebStudio
                 dot.SetResourceReference(Border.BorderBrushProperty, st == "done" ? "B.Mint" : st == "failed" ? "B.Danger" : st == "running" ? "B.Violet" : "B.TextMute");
                 if (st == "done") dot.SetResourceReference(Border.BackgroundProperty, "B.Mint");
                 row.Children.Add(dot);
-                row.Children.Add(Text(SiteAws.StageNames[i], 13.5, st == "waiting" ? "B.TextSoft" : "B.Text"));
-                AutomationProperties.SetName(row, L.T(SiteAws.StageNames[i]) + ", " + L.T(st));
+                row.Children.Add(Text(StageList[i], 13.5, st == "waiting" ? "B.TextSoft" : "B.Text"));
+                AutomationProperties.SetName(row, L.T(StageList[i]) + ", " + L.T(st));
                 sp.Children.Add(row);
             }
             if (_cts != null) sp.Children.Add(Buttons(Ui.Button("Cancel", () => _cts?.Cancel(), "Btn.Ghost")));
@@ -355,7 +372,7 @@ namespace MonitoringTools.UI.WebStudio
                     sp.Children.Add(Buttons(
                         Ui.Button("Open", () => Launch(_last.Url, ""), "Btn.Accent", Icons.Globe),
                         Ui.Button("Copy link", () => { try { Clipboard.SetText(_last.Url); } catch { } }, "Btn.Ghost", Icons.Clipboard),
-                        Ui.Button("Save the build workflow…", SaveWorkflow, "Btn.Ghost", Icons.Git)));
+                        _image ? null : Ui.Button("Save the build workflow…", SaveWorkflow, "Btn.Ghost", Icons.Git)));
                 }
                 else
                 {
@@ -370,15 +387,16 @@ namespace MonitoringTools.UI.WebStudio
 
         private async void CheckAgain()
         {
-            if (string.IsNullOrEmpty(_p.Aws.Url)) return;
+            var link = LinkUrl;
+            if (string.IsNullOrEmpty(link)) return;
             try
             {
                 using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(6) };
-                var r = await http.GetAsync(_p.Aws.Url + "health");
-                Log("health  GET " + _p.Aws.Url + "health  " + (int)r.StatusCode);
+                var r = await http.GetAsync(link + "health");
+                Log("health  GET " + link + "health  " + (int)r.StatusCode);
                 if (r.IsSuccessStatusCode)
                 {
-                    _last = new SiteDeployment { Version = _p.Version, Target = SiteDeploy.Aws, At = DateTime.Now, Ok = true, Url = _p.Aws.Url, Note = "answered through the " + _p.Aws.Scheme + " load balancer" };
+                    _last = new SiteDeployment { Version = _p.Version, Target = TargetId, At = DateTime.Now, Ok = true, Url = link, Note = _image ? "the instance answered" : "answered through the " + _p.Aws.Scheme + " load balancer" };
                     _recorded(_last);
                     _stageStates[5] = "done";
                 }
@@ -408,7 +426,7 @@ namespace MonitoringTools.UI.WebStudio
                 box.Children.Add(Literal(r.Id, 11.5, "B.TextSoft", true));
                 sp.Children.Add(box);
             }
-            if (!string.IsNullOrEmpty(_p.Aws.Url)) { var u = Literal(_p.Aws.Url, 13, "B.Mint", true); u.Margin = new Thickness(0, 4, 0, 0); sp.Children.Add(u); }
+            foreach (var link in new[] { _p.Aws.Url, _p.Aws.InstanceUrl }.Where(x => !string.IsNullOrEmpty(x))) { var u = Literal(link, 13, "B.Mint", true); u.Margin = new Thickness(0, 4, 0, 0); sp.Children.Add(u); }
             var keepRegistry = DialogParts.SwitchRow("Also remove the container image repository", "Off by default: the images stay, so a later deploy is quick.", false, out var keepRow);
             sp.Children.Add(keepRow);
             var update = Ui.Button(string.Format(L.T("Update to version {0}"), _p.Version), () => { _step = 0; Render(); }, "Btn.Accent", Icons.Restart);
@@ -430,7 +448,7 @@ namespace MonitoringTools.UI.WebStudio
                 var (removed, left) = await SiteAws.RemoveAsync(_p.Aws, includeRegistry, Log, _cts.Token);
                 _cts.Dispose(); _cts = null;
                 Log("removed " + removed.Count + (left.Count > 0 ? "; left " + left.Count + ": " + string.Join("; ", left) : ""));
-                _recorded(new SiteDeployment { Version = _p.Version, Target = SiteDeploy.Aws, At = DateTime.Now, Ok = left.Count == 0, Note = left.Count == 0 ? "removed everything it created" : "some resources were left: " + string.Join("; ", left) });
+                _recorded(new SiteDeployment { Version = _p.Version, Target = TargetId, At = DateTime.Now, Ok = left.Count == 0, Note = left.Count == 0 ? "removed everything it created" : "some resources were left: " + string.Join("; ", left) });
                 Render();
             };
             dlg.ShowDialog();

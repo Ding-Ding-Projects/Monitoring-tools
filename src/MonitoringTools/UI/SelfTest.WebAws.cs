@@ -118,6 +118,58 @@ namespace MonitoringTools.UI
                     if (calls.Any(c => c.StartsWith("ecs delete-cluster") || c.StartsWith("iam "))) return "removed a cluster or role it did not record";
                     return null;
                 });
+
+                Check("aws image: the temporary storage and the import role are named before they exist, and the role reads only that storage", () =>
+                {
+                    var p = SiteStore.Blank("a-very-long-project-name-that-goes-on-and-on-and-on-and-on");
+                    var b = SiteAws.ImportBucket(p, "482155300193");
+                    if (b.Length > 63 || b != b.ToLowerInvariant() || !b.StartsWith("mt-import-")) return "storage name " + b;
+                    if (SiteAws.ImportRole(p).Length > 64 || SiteAws.ImportRole(p) == "vmimport") return "role name " + SiteAws.ImportRole(p);
+                    var pol = SiteAws.ImportRolePolicy("mt-import-x-1");
+                    if (!pol.Contains("arn:aws:s3:::mt-import-x-1/*") || pol.Contains("arn:aws:s3:::*")) return "the import role reaches beyond its storage";
+                    return null;
+                });
+
+                await CheckAsync("aws image: nothing is created without a boot-tested image, and the instance opens only the site's port, inside the network", async () =>
+                {
+                    var p = SiteStore.Blank("selftest-awsimg");
+                    var a = new AwsSettings { Profile = "default", Region = "ca-central-1", Scheme = "internal" };
+                    var id = new AwsIdentity { Account = account, Profile = "default", Region = "ca-central-1" };
+                    var root = System.IO.Path.Combine(SiteStore.FolderOf(p), "appliance");
+                    if (System.IO.Directory.Exists(root)) System.IO.Directory.Delete(root, true);
+                    calls.Clear();
+                    var none = await SiteAws.DeployImageAsync(p, a, id, (i, st) => { }, l => { }, CancellationToken.None);
+                    if (none.Ok || calls.Any(c => c.Contains("create") || c.StartsWith("s3"))) return "it went ahead without an appliance image";
+                    var outDir = System.IO.Path.Combine(root, "v1", "out");
+                    System.IO.Directory.CreateDirectory(outDir);
+                    System.IO.File.WriteAllText(System.IO.Path.Combine(outDir, "selftest-awsimg-1.img"), "x");
+                    System.IO.File.WriteAllText(System.IO.Path.Combine(outDir, "SHA256SUMS"), new string('c', 64) + "  selftest-awsimg-1.img\n");
+                    var savedPoll = SiteAws.ImportPoll; var savedSettle = SiteAws.RoleSettle;
+                    SiteAws.ImportPoll = SiteAws.RoleSettle = TimeSpan.FromMilliseconds(10);
+                    var realish = SiteAws.Cli;
+                    SiteAws.Cli = (args, stdin) =>
+                    {
+                        if (args.StartsWith("ec2 import-snapshot")) { lock (calls) calls.Add(args); return (0, "{\"ImportTaskId\":\"import-snap-1\"}", ""); }
+                        if (args.StartsWith("ec2 describe-import-snapshot-tasks")) { lock (calls) calls.Add(args); return (0, "{\"ImportSnapshotTasks\":[{\"SnapshotTaskDetail\":{\"Status\":\"completed\",\"SnapshotId\":\"snap-1\"}}]}", ""); }
+                        if (args.StartsWith("ec2 register-image")) { lock (calls) calls.Add(args); return (0, "{\"ImageId\":\"ami-1\"}", ""); }
+                        if (args.StartsWith("iam create-role")) { lock (calls) calls.Add(args); return (0, "{\"Role\":{\"Arn\":\"arn:aws:iam::1:role/r\"}}", ""); }
+                        return realish(args, stdin);
+                    };
+                    calls.Clear(); failOn = "ec2 run-instances";
+                    var r = await SiteAws.DeployImageAsync(p, a, id, (i, st) => { }, l => { }, CancellationToken.None);
+                    failOn = null; SiteAws.Cli = realish; SiteAws.ImportPoll = savedPoll; SiteAws.RoleSettle = savedSettle;
+                    if (r.Ok) return "it claimed success";
+                    if (!calls.Any(c => c.StartsWith("s3api put-public-access-block") && c.Contains("BlockPublicAcls=true"))) return "the temporary storage was not made private";
+                    if (calls.Any(c => c.Contains("--role-name vmimport ") || c.EndsWith("--role-name vmimport"))) return "it touched the account's own vmimport role";
+                    if (!calls.Any(c => c.StartsWith("ec2 import-snapshot --role-name mt-vmimport-selftest-awsimg"))) return "the import does not use this app's own role";
+                    var rule = calls.FirstOrDefault(c => c.StartsWith("ec2 authorize-security-group-ingress"));
+                    if (rule == null || !rule.Contains("--port " + p.Port + " ") || !rule.Contains("--cidr 172.31.0.0/16")) return "the instance's security group opens more than the site's port inside the network: " + rule;
+                    if (calls.Count(c => c.StartsWith("ec2 authorize-security-group-ingress")) != 1) return "more than one port was opened";
+                    var kinds = a.Resources.Select(x => x.Kind).ToList();
+                    foreach (var need in new[] { "import storage", "image import role", "snapshot", "machine image", "security group (instance)" }) if (!kinds.Contains(need)) return "not recorded for removal: " + need;
+                    if (kinds.Contains("instance")) return "an instance that was refused was recorded";
+                    return null;
+                });
             }
             finally { SiteAws.Cli = realCli; SiteAws.DockerCli = realDocker; }
         }
