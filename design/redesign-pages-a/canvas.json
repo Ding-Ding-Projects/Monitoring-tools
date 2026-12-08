@@ -1,0 +1,114 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-08T12:00:00Z"
+  },
+  "title": "Control Centre Redesign: pages A",
+  "launch": {
+    "view": "canvas",
+    "page": "clipboard"
+  },
+  "pages": [
+    {
+      "id": "clipboard",
+      "name": "Clipboard"
+    },
+    {
+      "id": "files",
+      "name": "Files and media"
+    },
+    {
+      "id": "system",
+      "name": "Network and system"
+    }
+  ],
+  "boards": {
+    "Clipboard.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 2151,
+      "title": "A1 · Clipboard: History, Toasts and behaviour, Sounds and media",
+      "page": "clipboard",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "FilesMedia.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 2151,
+      "title": "A2 · Files and media: Convert, Draw, Base64, Virtual disks",
+      "page": "files",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "NetworkSystem.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 2151,
+      "title": "A3 · Network and system: Internet, DNS, Health, Drives",
+      "page": "system",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Clipboard.dc.html",
+    "FilesMedia.dc.html",
+    "NetworkSystem.dc.html"
+  ],
+  "notes": {
+    "t-clipboard": {
+      "x": 0,
+      "y": -300,
+      "text": "Clipboard pages: every copy in one searchable history, the corner toasts, install rules, sounds and the media folder",
+      "kind": "title1",
+      "maxW": 1936,
+      "page": "clipboard"
+    },
+    "sticky-clipboard": {
+      "x": 1576,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "clipboard",
+      "text": "Shows: the three Clipboard sub-pages with real content. History splits into All copies, In memory and Repository; Toasts and behaviour into Toasts and Install commands; Sounds and media is one view. Each card has its inventory id in a dashed tag. Below: the 360 px History view, the state chips and the id list per sub-page.\nTry: the rail sub-pages, the section tabs, the Normal, Empty and Error chips, and Tweaks for sub-page, section, state, theme, accent and motion.\nNot built yet: the \"Hear a cue\" sample buttons are a proposal (today a cue only plays when the volume changes); the In memory tab is shown only when the Git repository is off."
+    },
+    "t-files": {
+      "x": 0,
+      "y": -300,
+      "text": "Files and media pages: try a conversion command, the format list, the drawing board, Base64 beside the file and virtual disks",
+      "kind": "title1",
+      "maxW": 1936,
+      "page": "files"
+    },
+    "sticky-files": {
+      "x": 1576,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "files",
+      "text": "Shows: the four Files and media sub-pages. Convert splits into Try a command and Formats; Virtual disks into Library, Quick pack, New disk and Setup; Draw and Base64 are one view each. Below: the 360 px Virtual disks view, state chips and ids.\nTry: Virtual disks section tabs (the Grow panel is open on the detail card), Error on Convert (FFmpeg missing), Empty on Draw.\nNot built yet: the format search with Aa, .* and Builder is new; the Quick pack tab is split out of the library; the drawing preview is an illustration, not the real board."
+    },
+    "t-system": {
+      "x": 0,
+      "y": -300,
+      "text": "Network and system pages: connection alerts and public IP, DNS profiles, live health readings and warnings, drives and safe clean-up",
+      "kind": "title1",
+      "maxW": 1936,
+      "page": "system"
+    },
+    "sticky-system": {
+      "x": 1576,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "system",
+      "text": "Shows: the four Network and system sub-pages. Internet splits into Connection and Public IP; Health into Live readings and Warnings; Drives into Drives, Clean up and Largest folders; DNS is one view with the add-profile guide open. Below: the 360 px Health view, state chips and ids.\nTry: Drives section tabs, Error on Internet (offline), Empty on Health (no temperature sensor), the light theme Tweak.\nNot built yet: the live status card on Connection (response time and line) and the add-profile test step are proposals; addresses and readings are example data."
+    }
+  },
+  "designSystems": []
+}
