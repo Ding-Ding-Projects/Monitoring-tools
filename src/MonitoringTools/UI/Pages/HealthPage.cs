@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -277,7 +277,8 @@ namespace MonitoringTools.UI
                 g.Children.Add(chip);
                 var info = new StackPanel();
                 var top = new WrapPanel();
-                top.Children.Add(LiteralText(new TextBlock { Text = d.Display, FontSize = 15, FontFamily = Ui.Font("F.Body"), FontWeight = FontWeights.Medium, Foreground = Ui.Res("B.Text"), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center }));
+                // The drive name gets its own wrapping line: in the wrap panel a long name was cut at large text sizes.
+                info.Children.Add(LiteralText(new TextBlock { Text = d.Display, FontSize = 15, FontFamily = Ui.Font("F.Body"), FontWeight = FontWeights.Medium, Foreground = Ui.Res("B.Text"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 2) }));
                 top.Children.Add(LiteralText(new TextBlock { Text = d.Format + (d.Type == System.IO.DriveType.Removable ? " · removable" : ""), FontSize = 12, Foreground = Ui.Res("B.TextMute"), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center }));
                 if (d.IsSystem) { var p = DialogParts.Pill("Windows drive", "plain"); p.Margin = new Thickness(0, 0, 6, 0); top.Children.Add(p); }
                 if (low) { var p = DialogParts.Pill("Low on space", "danger"); p.Margin = new Thickness(0, 0, 6, 0); top.Children.Add(p); }
