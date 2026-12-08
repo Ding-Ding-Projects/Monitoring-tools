@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Install takeover · every state</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Roboto';src:url('./fonts/roboto-latin-1404ca34.woff2') format('woff2');font-weight:100 900;font-style:normal}
+@font-face{font-family:'Roboto Mono';src:url('./fonts/roboto-mono-latin-b81cd551.woff2') format('woff2');font-weight:100 700;font-style:normal}
+body{margin:0;background:#0A0F0D}
+*{box-sizing:border-box}
+.root{color-scheme:dark;--primary:var(--accent);--on-primary:color-mix(in srgb,var(--accent) 16%,#000);--primary-container:color-mix(in srgb,var(--accent) 30%,#0F1512);--on-primary-container:color-mix(in srgb,var(--accent) 52%,#fff);--secondary-container:#354B41;--on-secondary-container:#CFE9DB;--tertiary-container:#244C5D;--on-tertiary-container:#C2E8FD;--ground:#0A0F0D;--surface:#0F1512;--low:#171D1A;--container:#1B211E;--high:#262B28;--highest:#303633;--on-surface:#DEE4DF;--on-variant:#BFC9C2;--outline:#89938C;--outline-variant:#404943;--amber:#FFB95F;--amber-wash:#3B2A12;--on-amber-wash:#FFDDB8;--danger:#FFB4AB;--danger-wash:#93000A;--on-danger-wash:#FFDAD6;--violet:#CFBCFF;--violet-wash:#2B2640;--shadow:0 18px 40px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35)}
+.root.light{color-scheme:light;--primary:color-mix(in srgb,var(--accent) 46%,#000);--on-primary:#FFFFFF;--primary-container:color-mix(in srgb,var(--accent) 40%,#fff);--on-primary-container:color-mix(in srgb,var(--accent) 20%,#000);--secondary-container:#CFE9DB;--on-secondary-container:#09201A;--tertiary-container:#C2E8FD;--on-tertiary-container:#001F2A;--ground:#E9EFEA;--surface:#F5FBF6;--low:#EFF5F0;--container:#E9EFEA;--high:#FFFFFF;--highest:#DEE4DF;--on-surface:#171D1A;--on-variant:#404943;--outline:#5F6862;--outline-variant:#BFC9C2;--amber:#855300;--amber-wash:#FFDDB8;--on-amber-wash:#2A1700;--danger:#BA1A1A;--danger-wash:#FFDAD6;--on-danger-wash:#410002;--violet:#5B4A8E;--violet-wash:#E8DEFF;--shadow:0 18px 40px rgba(23,29,26,.16),0 2px 6px rgba(23,29,26,.12)}
+.root{background:var(--surface);color:var(--on-surface);font-family:'Roboto','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased;width:max-content;min-width:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.i{flex:none;display:inline-block;vertical-align:middle;fill:currentColor}
+.mono{font-family:'Roboto Mono',Consolas,monospace}
+.board{padding:40px 48px 56px}
+.bh{display:flex;align-items:flex-start;gap:16px;margin-bottom:32px}
+.bh .no{width:40px;height:40px;border-radius:20px;background:var(--secondary-container);color:var(--on-secondary-container);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:16px;flex:none}
+.bh h1{margin:0;font-size:28px;line-height:36px;font-weight:400}
+.bh p{margin:4px 0 0;max-width:900px;color:var(--on-variant);font-size:14px;line-height:21px}
+.bh .sp{flex:1}
+.cell{display:flex;flex-direction:column;gap:14px;min-width:0}
+.cap{display:flex;gap:10px;align-items:flex-start}
+.cap .k{width:24px;height:24px;border-radius:12px;background:var(--secondary-container);color:var(--on-secondary-container);font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.cap b{display:block;font-weight:500;font-size:14px;line-height:20px}
+.cap span{display:block;color:var(--on-variant);font-size:12.5px;line-height:18px;margin-top:2px}
+.kbd{font-family:'Roboto Mono',monospace;font-size:11.5px;line-height:1;padding:3px 6px;border-radius:6px;border:1px solid var(--outline-variant);color:var(--on-variant);background:var(--low);white-space:nowrap}
+.muted{color:var(--on-variant)}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1;min-width:0}
+/* buttons */
+.btn{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;line-height:1;white-space:nowrap;background:var(--secondary-container);color:var(--on-secondary-container);transition:background-color .2s cubic-bezier(.2,0,0,1),box-shadow .2s,transform .35s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.btn:hover{background:color-mix(in srgb,var(--on-secondary-container) 10%,var(--secondary-container))}
+.btn:active{transform:scale(.96)}
+.btn.p{background:var(--primary);color:var(--on-primary);padding:0 22px 0 18px}
+.btn.p:hover{background:color-mix(in srgb,var(--on-primary) 10%,var(--primary));box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.btn.g{background:transparent;color:var(--primary);padding:0 14px}
+.btn.g:hover{background:color-mix(in srgb,var(--primary) 10%,transparent)}
+.btn.d{background:var(--danger-wash);color:var(--on-danger-wash)}
+.btn.o{background:transparent;border:1px solid var(--outline-variant);color:var(--primary)}
+.btn.o:hover{background:color-mix(in srgb,var(--primary) 8%,transparent)}
+.btn.sm{height:32px;padding:0 14px;font-size:13px}
+.btn[disabled]{opacity:.38;pointer-events:none}
+.btn:focus-visible,.chip:focus-visible,.ibtn:focus-visible,.drv:focus-visible,.key:focus-visible,.cb:focus-visible,.swb:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--primary)}
+.btn.focus{box-shadow:0 0 0 2px var(--high),0 0 0 4px var(--primary)}
+.ibtn{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:var(--on-variant);flex:none;transition:background-color .2s}
+.ibtn:hover{background:color-mix(in srgb,var(--on-variant) 12%,transparent)}
+.chip{height:32px;padding:0 12px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;line-height:1;border:1px solid var(--outline-variant);color:var(--on-variant);white-space:nowrap;transition:background-color .22s cubic-bezier(.2,0,0,1),color .22s,border-color .22s}
+.chip:hover{background:color-mix(in srgb,var(--on-variant) 8%,transparent)}
+.chip.on{background:var(--secondary-container);color:var(--on-secondary-container);border-color:transparent}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:500;line-height:1;background:var(--secondary-container);color:var(--on-secondary-container);white-space:nowrap}
+.pill.ok{background:var(--primary-container);color:var(--on-primary-container)}
+.pill.warn{background:var(--amber-wash);color:var(--amber)}
+.pill.bad{background:var(--danger-wash);color:var(--on-danger-wash)}
+.pill.vio{background:var(--violet-wash);color:var(--violet)}
+.pill.line{background:transparent;border:1px solid var(--outline-variant);color:var(--on-variant)}
+/* cards */
+.card{background:var(--container);border:1px solid var(--outline-variant);border-radius:24px;padding:20px 22px}
+.card .ch{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.card .ch .t{font-size:18px;line-height:24px;font-weight:500}
+.card .ch .s{font-size:12.5px;line-height:18px;color:var(--on-variant);margin-top:2px}
+.bar{height:8px;border-radius:4px;background:var(--highest);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--primary);transition:width .5s cubic-bezier(.2,0,0,1)}
+.banner{border-radius:16px;padding:12px 14px;display:flex;gap:12px;font-size:12.5px;line-height:18px;align-items:flex-start;color:var(--on-surface)}
+.banner.danger{background:var(--danger-wash);color:var(--on-danger-wash)}
+.banner.danger .i{color:var(--danger)}
+.root:not(.light) .banner.danger{background:color-mix(in srgb,var(--danger-wash) 55%,var(--high))}
+.root:not(.light) .banner.danger .i{color:var(--danger)}
+.banner.amber{background:var(--amber-wash);color:var(--on-amber-wash)}
+.banner.amber .i{color:var(--amber)}
+.banner.info{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.banner.ok{background:var(--primary-container);color:var(--on-primary-container)}
+.banner.vio{background:var(--violet-wash);color:var(--on-surface)}
+.banner.vio .i{color:var(--violet)}
+.sw{width:52px;height:32px;border-radius:16px;border:2px solid var(--outline);background:var(--highest);position:relative;flex:none;display:inline-block;transition:background-color .25s cubic-bezier(.2,0,0,1),border-color .25s}
+.sw::after{content:"";position:absolute;top:50%;left:6px;width:16px;height:16px;border-radius:8px;background:var(--outline);transform:translateY(-50%);transition:left .3s cubic-bezier(.34,1.56,.64,1),width .3s,height .3s,background-color .25s}
+.sw.on{background:var(--primary);border-color:var(--primary)}
+.sw.on::after{left:24px;width:22px;height:22px;border-radius:11px;background:var(--on-primary)}
+.swb{border-radius:18px;display:inline-flex}
+/* motion */
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes rise40{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes heat{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.95;transform:scale(1.08)}}
+@keyframes fillw{from{width:0}}
+@keyframes flow{from{background-position:0 0}to{background-position:40px 0}}
+@keyframes sweep{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes draw{from{stroke-dashoffset:var(--len,800)}to{stroke-dashoffset:0}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes breathe{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c,var(--primary)) 55%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes leaveloop{0%,8%{opacity:0;transform:translateY(16px)}18%,62%{opacity:1;transform:none}70%,100%{opacity:0;transform:translateY(10px) scale(.98)}}
+@keyframes leave{to{opacity:0;transform:translateY(10px) scale(.98)}}
+.rise{animation:rise .48s cubic-bezier(.34,1.36,.64,1) both}
+.rise40{animation:rise40 .38s cubic-bezier(.05,.7,.1,1) both}
+.fill{animation:fillw .9s cubic-bezier(.05,.7,.1,1) both}
+.flowbar{background-image:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--on-primary) 22%,transparent) 0 10px,transparent 10px 20px);background-size:40px 100%;animation:flow .9s linear infinite}
+.draw{stroke-dasharray:var(--len,800);animation:draw 1.4s cubic-bezier(.2,0,0,1) both}
+.shim{background:linear-gradient(90deg,var(--highest) 0,color-mix(in srgb,var(--on-surface) 14%,var(--highest)) 50%,var(--highest) 100%);background-size:400px 100%;animation:shimmer 1.2s linear infinite}
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.root{font-family:'Roboto','Microsoft JhengHei UI','Microsoft JhengHei','Noto Sans HK','Segoe UI',system-ui,sans-serif;--mint:#6FDBB4}
+.yue{font-family:'Microsoft JhengHei UI','Microsoft JhengHei','Noto Sans HK','Roboto',sans-serif}
+.note{font-size:12.5px;line-height:18px;color:var(--on-variant)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sech{display:flex;align-items:baseline;gap:12px;margin:40px 0 16px;font-size:20px;line-height:26px}
+.sech span{font-size:13px;color:var(--on-variant)}
+.cap>div{min-height:44px}
+/* the screen behind the takeover: a faint control centre */
+.behind{position:absolute;inset:0;display:flex;background:var(--surface)}
+.behind .bn{width:200px;background:var(--low);border-right:1px solid var(--outline-variant);padding:16px 12px;display:flex;flex-direction:column;gap:8px}
+.behind .bn i,.behind .bc i{display:block;border-radius:22px;background:var(--high);height:40px}
+.behind .bc{flex:1;padding:24px;display:flex;flex-direction:column;gap:16px}
+.behind .bc i.c{height:150px;border-radius:24px;background:var(--container);border:1px solid var(--outline-variant)}
+.behind .bc i.t{height:24px;width:220px;border-radius:8px}
+.scrim{position:absolute;inset:0;background:rgba(8,12,10,.69)}
+.scrim.bad{background:rgba(8,12,10,.82)}
+.cwrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+.burst{position:absolute;left:50%;top:calc(50% - 120px);width:0;height:0;pointer-events:none}
+.cfx{position:absolute;left:0;top:0;animation:cfx-a var(--d) cubic-bezier(.33,1,.68,1) both}
+.cfy{display:block;width:var(--w);height:var(--h);border-radius:2px;background:var(--c);opacity:0;animation:cfy-a var(--d) cubic-bezier(.32,0,.67,0) both}
+.rb .cfx{animation-name:cfx-b}.rb .cfy{animation-name:cfy-b}
+@keyframes cfx-a{from{transform:translateX(0)}to{transform:translateX(var(--x))}}
+@keyframes cfx-b{from{transform:translateX(0)}to{transform:translateX(var(--x))}}
+@keyframes cfy-a{0%{opacity:1;transform:translateY(0) rotate(var(--r0))}30%{opacity:1}100%{opacity:0;transform:translateY(var(--y)) rotate(var(--r1))}}
+@keyframes cfy-b{0%{opacity:1;transform:translateY(0) rotate(var(--r0))}30%{opacity:1}100%{opacity:0;transform:translateY(var(--y)) rotate(var(--r1))}}
+.still .burst{display:none}
+@media (prefers-reduced-motion:reduce){.burst{display:none}}
+/* the takeover card */
+.ic{width:560px;max-width:100%;flex:none;background:var(--high);border:1px solid var(--outline-variant);border-radius:28px;padding:32px 40px 28px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.4);--tone:var(--mint);--wash:color-mix(in srgb,var(--mint) 18%,var(--high));margin:auto;position:relative}
+.ic.bad{border:2px solid var(--danger);--tone:var(--danger);--wash:color-mix(in srgb,#93000A 72%,var(--high))}
+.ic.sel{outline:3px solid var(--primary);outline-offset:6px}
+.bh2{width:112px;height:112px;margin:0 auto 18px;position:relative;display:flex;align-items:center;justify-content:center}
+.ring{position:absolute;inset:0;border-radius:50%;border:3px solid var(--tone);opacity:.6}
+.badge{width:88px;height:88px;border-radius:44px;background:var(--wash);color:var(--tone);display:flex;align-items:center;justify-content:center}
+.h36{font-size:36px;line-height:44px;font-weight:500;color:var(--on-surface);overflow-wrap:anywhere}
+.ic.bad .h36{color:var(--danger)}
+.what{font-size:20px;line-height:26px;margin:6px 0 18px;overflow-wrap:anywhere}
+.facts{display:grid;grid-template-columns:auto 1fr;column-gap:16px;text-align:left;font-size:13px;line-height:18px;margin-bottom:12px}
+.facts .fl{color:var(--on-variant);padding:3px 0;white-space:nowrap}
+.facts .fv{padding:3px 0;overflow-wrap:anywhere;min-width:0}
+.facts .fv.mono{font-size:12.5px}
+.tail{background:var(--ground);border:1px solid var(--outline-variant);border-radius:10px;padding:10px 12px;margin-bottom:14px;max-height:180px;overflow:auto;font-size:12px;line-height:17px;color:var(--on-variant);text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px}
+.acts .btn.o{color:var(--on-surface)}
+.ic .foot{font-size:11.5px;line-height:16px;color:var(--on-variant);margin-top:12px}
+.focusring{box-shadow:0 0 0 2px var(--high),0 0 0 4px var(--primary)!important}
+/* motion, restartable with ra and rb */
+.ra .ic.good{animation:rise-a .48s cubic-bezier(.33,1,.68,1) both}.rb .ic.good{animation:rise-b .48s cubic-bezier(.33,1,.68,1) both}
+.ra .ic.bad{animation:shake-a .52s linear both,fade-a .26s both}.rb .ic.bad{animation:shake-b .52s linear both,fade-b .26s both}
+.ra .badge{animation:grow-a .52s cubic-bezier(.34,1.5,.64,1) both}.rb .badge{animation:grow-b .52s cubic-bezier(.34,1.5,.64,1) both}
+.ic.bad .ring{animation:pulse 1.1s ease-in-out infinite alternate}
+@keyframes rise-a{0%{opacity:0;transform:translateY(40px)}54%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes rise-b{0%{opacity:0;transform:translateY(40px)}54%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes fade-a{from{opacity:0}to{opacity:1}}@keyframes fade-b{from{opacity:0}to{opacity:1}}
+@keyframes shake-a{0%{transform:translateX(0)}15.4%{transform:translateX(-14px)}30.8%{transform:translateX(12px)}46.2%{transform:translateX(-9px)}61.5%{transform:translateX(6px)}76.9%{transform:translateX(-3px)}100%{transform:none}}
+@keyframes shake-b{0%{transform:translateX(0)}15.4%{transform:translateX(-14px)}30.8%{transform:translateX(12px)}46.2%{transform:translateX(-9px)}61.5%{transform:translateX(6px)}76.9%{transform:translateX(-3px)}100%{transform:none}}
+@keyframes grow-a{from{transform:scale(.2)}to{transform:none}}@keyframes grow-b{from{transform:scale(.2)}to{transform:none}}
+@keyframes pulse{from{opacity:.9}to{opacity:.15}}
+/* board 1 stage */
+.stage{position:relative;width:1344px;height:720px;border-radius:24px;overflow:hidden;border:1px solid var(--outline-variant);box-shadow:var(--shadow)}
+.stage .scrim{cursor:pointer}
+.stage .scrim.bad{cursor:default}
+.gone{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;animation:fadein .3s both}
+.gone b{font-size:20px;font-weight:500}
+.tlc{width:1344px;margin-top:24px}
+.axis{position:relative;height:22px;margin-left:300px;width:1000px;font-size:11.5px;color:var(--on-variant)}
+.axis span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.tlr{display:flex;align-items:center;height:36px;border-top:1px solid color-mix(in srgb,var(--outline-variant) 60%,transparent)}
+.tlr .lb{width:300px;flex:none;font-size:12.5px;line-height:16px;padding-right:12px}
+.tlr .lb small{display:block;color:var(--on-variant);font-size:11.5px}
+.tlr .tr{position:relative;width:1000px;height:36px}
+.tlr .tr i{position:absolute;top:11px;height:14px;border-radius:7px;background:var(--c,var(--primary))}
+.tlr .tr i.inf{background:repeating-linear-gradient(90deg,var(--c) 0 10px,transparent 10px 16px)}
+.tlr .tr i.pt{width:14px!important;margin-left:-7px}
+.tlwrap{position:relative}
+.playhead{position:absolute;top:22px;bottom:0;left:300px;width:2px;background:var(--on-surface);opacity:.7;animation:play-a 8s linear both}
+.rb .playhead{animation-name:play-b}
+@keyframes play-a{from{transform:translateX(0)}to{transform:translateX(1000px)}}
+@keyframes play-b{from{transform:translateX(0)}to{transform:translateX(1000px)}}
+/* board 2 tiles */
+.tile{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--outline-variant);padding:28px 24px;display:flex;justify-content:center;min-height:200px}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;line-height:18px}
+.tbl th{text-align:left;font-weight:500;color:var(--on-variant);padding:6px 8px;border-bottom:1px solid var(--outline-variant)}
+.tbl td{padding:7px 8px;border-bottom:1px solid color-mix(in srgb,var(--outline-variant) 60%,transparent);vertical-align:top}
+.tbl tr.sel td{background:color-mix(in srgb,var(--primary) 12%,transparent)}
+.ucard{background:var(--container);border:1px solid var(--outline-variant);border-radius:24px;padding:20px 22px}
+.cell .ucard+.ucard{margin-top:0}
+.srow{display:flex;gap:16px;align-items:center;padding:12px 10px;border-radius:14px}
+.srow+.srow{border-top:1px solid color-mix(in srgb,var(--outline-variant) 60%,transparent)}
+.srow.hl{background:color-mix(in srgb,var(--primary) 9%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--primary) 50%,transparent)}
+.srow b{display:block;font-weight:500;font-size:14px;line-height:20px}
+.srow span.d{display:block;color:var(--on-variant);font-size:12.5px;line-height:18px;margin-top:2px}
+.toast{width:400px;border-radius:16px;background:var(--high);border:1px solid var(--outline-variant);box-shadow:var(--shadow);display:flex;gap:12px;padding:14px 16px 14px 20px;position:relative;overflow:hidden;font-size:12.5px;line-height:18px}
+.toast::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.toast b{display:block;font-size:14px;line-height:20px;font-weight:500;color:var(--on-surface)}
+.toast .i{color:var(--c)}
+/* board 3 */
+.phone{width:360px;border-radius:28px;background:var(--surface);border:1px solid var(--outline-variant);box-shadow:var(--shadow);overflow:hidden;flex:none}
+.phone .pbar2{height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:12px;color:var(--on-variant);position:relative;z-index:2;background:var(--surface)}
+.phone .pst{position:relative;height:860px}
+.phonerow .cap>div{min-height:60px}
+.smallwin{width:720px;border-radius:16px;overflow:hidden;border:1px solid var(--outline-variant);box-shadow:var(--shadow);flex:none}
+.smallwin .wt{height:32px;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:12px;color:var(--on-variant);background:var(--low);border-bottom:1px solid var(--outline-variant)}
+.smallwin .pst{position:relative;height:460px}
+.smallwin .cwrap{align-items:flex-start;scrollbar-color:var(--outline) transparent}
+.mt{background:var(--container);border:1px solid var(--outline-variant);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.mt .stg{height:220px;background:var(--low);border-bottom:1px solid var(--outline-variant);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:28px}
+.mt .meta{padding:16px 18px 18px}
+.mt .meta h3{margin:0;font-size:16px;line-height:22px;font-weight:500;display:flex;align-items:center;gap:8px}
+.mt .meta .tm{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.mt .meta p{margin:10px 0 0;font-size:12.5px;line-height:18px;color:var(--on-variant)}
+.mt .meta p b{color:var(--on-surface);font-weight:500}
+.mini{width:150px;border-radius:16px;background:var(--high);border:1px solid var(--outline-variant);padding:14px 12px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.mini.bad{border:2px solid var(--danger)}
+.mini .mb{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--mint) 18%,var(--high));color:var(--mint)}
+.mini.bad .mb{background:color-mix(in srgb,#93000A 72%,var(--high));color:var(--danger)}
+.mini .ln{height:8px;border-radius:4px;background:var(--highest);width:100%}
+.mini .ln.s{width:60%}
+.mini .lbl{font-size:12px;font-weight:500}
+.mini.bad .lbl{color:var(--danger)}
+.bigbadge{width:88px;height:88px;border-radius:44px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--mint) 18%,var(--high));color:var(--mint);position:relative}
+.bigbadge.bad{background:color-mix(in srgb,#93000A 72%,var(--high));color:var(--danger)}
+.bigbadge .ring2{position:absolute;inset:-12px;border-radius:50%;border:3px solid currentColor;opacity:.6}
+@keyframes growloop{0%{transform:scale(.2)}17%{transform:scale(1.08)}24%,100%{transform:none}}
+@keyframes riseloop{0%{opacity:0;transform:translateY(40px)}9%{opacity:1}16%,100%{opacity:1;transform:none}}
+@keyframes shakeloop{0%{transform:none}3%{transform:translateX(-14px)}6%{transform:translateX(12px)}9%{transform:translateX(-9px)}12%{transform:translateX(6px)}15%{transform:translateX(-3px)}20%,100%{transform:none}}
+@keyframes leaveloop2{0%{opacity:0;transform:translateY(20px)}8%,88%{opacity:1;transform:none}92%,100%{opacity:0}}
+.mt .cfx{animation:cfx-a 3s cubic-bezier(.33,1,.68,1) infinite}
+.mt .cfy{animation:cfy-a 3s cubic-bezier(.32,0,.67,0) infinite}
+.mt .burst{top:50%}
+.stillonly{display:none!important;position:absolute;bottom:12px;left:50%;transform:translateX(-50%)}
+.still .stillonly{display:inline-flex!important}
+@media (prefers-reduced-motion:reduce){.stillonly{display:inline-flex!important}}
+.smallwin .cwrap::-webkit-scrollbar{width:10px}
+.smallwin .cwrap::-webkit-scrollbar-thumb{background:var(--outline);border-radius:5px;border:2px solid transparent;background-clip:padding-box}
+.smallwin .cwrap::-webkit-scrollbar-track{background:color-mix(in srgb,var(--on-surface) 6%,transparent)}
+</style>
+</helmet>
+<div class="root {{themeClass}} {{motionCls}}" style="--accent:{{accent}}">
+<div class="board" id="board">
+<header class="bh"><span class="no" aria-hidden="true">2</span><div><h1>Every result, in English and Cantonese</h1><p>Six results from the three places that install things (the clipboard, Conversion and the automatic update), the same card in Cantonese, and the switch and notifications that replace the takeover when it is off.</p></div><span class="sp"></span></header>
+
+<div class="stgrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:28px 28px;width:1344px;align-items:start"><div class="cell"><div class="cap"><span class="k">A</span><div><b>Success, install from the clipboard</b><span>What, where, the command, exit code 0, the time and the source. Close is a text button because Open log and Copy summary come first.</span></div></div><div class="tile still"><div class="behind" aria-hidden="true"><div class="bn"><i></i><i></i><i></i><i></i><i></i></div><div class="bc"><i class="t"></i><i class="c"></i><i class="c"></i><i class="c"></i></div></div><div class="scrim {{e_ok.cls}}"></div><div class="ic {{e_ok.cls}} {{e_ok.yueCls}} {{e_ok.selCls}}" role="alertdialog" aria-label="{{e_ok.aria}}">
+<div class="bh2"><span class="ring"></span><span class="badge"><sc-if value="{{e_ok.ok}}"><svg class="i " width="48" height="48" aria-hidden="true"><use href="#i-check"/></svg></sc-if><sc-if value="{{e_ok.bad}}"><svg class="i " width="48" height="48" aria-hidden="true"><use href="#i-close"/></svg></sc-if></span></div>
+<div class="h36" aria-live="assertive">{{e_ok.heading}}</div>
+<div class="what">{{e_ok.what}}</div>
+<div class="facts"><sc-for list="{{e_ok.facts}}" as="f"><div class="fl">{{f.l}}</div><div class="fv {{f.mono}}">{{f.v}}</div></sc-for></div>
+<sc-if value="{{e_ok.tail}}"><div class="tail mono" aria-label="{{e_ok.tailLabel}}">{{e_ok.tail}}</div></sc-if>
+<div class="acts"><sc-for list="{{e_ok.acts}}" as="a"><button class="btn {{a.cls}} {{a.focus}}" onClick="{{a.run}}"><sc-if value="{{a.icon}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg></sc-if>{{a.t}}</button></sc-for></div>
+<div class="foot">{{e_ok.foot}}</div>
+</div></div></div><div class="cell"><div class="cap"><span class="k">B</span><div><b>Failure, install from the clipboard</b><span>Red 2 px border, the real exit code and the last output lines. Try again is filled and focused first.</span></div></div><div class="tile still"><div class="behind" aria-hidden="true"><div class="bn"><i></i><i></i><i></i><i></i><i></i></div><div class="bc"><i class="t"></i><i class="c"></i><i class="c"></i><i class="c"></i></div></div><div class="scrim {{e_bad.cls}}"></div><div class="ic {{e_bad.cls}} {{e_bad.yueCls}} {{e_bad.selCls}}" role="alertdialog" aria-label="{{e_bad.aria}}">
+<div class="bh2"><span class="ring"></span><span class="badge"><sc-if value="{{e_bad.ok}}"><svg class="i " width="48" height="48" aria-hidden="true"><use href="#i-check"/></svg></sc-if><sc-if value="{{e_bad.bad}}"><svg class="i " width="48" height="48" aria-hidden="true"><use href="#i-close"/></svg></sc-if></span></div>
+<div class="h36" aria-live="assertive">{{e_bad.heading}}</div>
+<div class="what">{{e_bad.what}}</div>
+<div class="facts"><sc-for list="{{e_bad.facts}}" as="f"><div class="fl">{{f.l}}</div><div class="fv {{f.mono}}">{{f.v}}</div></sc-for></div>
+<sc-if value="{{e_bad.tail}}"><div class="tail mono" aria-label="{{e_bad.tailLabel}}">{{e_bad.tail}}</div></sc-if>
+<div class="acts"><sc-for list="{{e_bad.acts}}" as="a"><button class="btn {{a.cls}} {{a.focus}}" onClick="{{a.run}}"><sc-if value="{{a.icon}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg></sc-if>{{a.t}}</button></sc-for></div>
+<div class="foot">{{e_bad.foot}}</div>
+</div></div></div><div class="cell"><div class="cap"><span class="k">C</span><div><b>Automatic update installed</b><span>No command, no exit code and no time are known, so those rows are left out rather than invented. Close is filled.</span></div></div><div class="tile still"><div class="behind" aria-hidden="true"><div class="bn"><i></i><i></i><i></i><i></i><i></i></div><div class="bc"><i class="t"></i><i class="c"></i><i class="c"></i><i class="c"></i></div></div><div class="scrim {{e_upok.cls}}"></div><div class="ic {{e_upok.cls}} {{e_upok.yueCls}} {{e_upok.selCls}}" role="alertdialog" aria-label="{{e_upok.aria}}">
+<div class="bh2"><span class="ring"></span><span class="badge"><sc-if value="{{e_upok.ok}}"><svg class="i " width="48" height="48" aria-hidden="true"><use href="#i-check"/></svg></sc-if><sc-if value="{{e_upok.bad}}"><svg class="i " width="48" height="48" aria-hidden="true"><use href="#i-close"/></svg></sc-if></span></div>
+<div class="h36" aria-live="assertive">{{e_upok.heading}}</div>
+<div class="what">{{e_upok.what}}</div>
+<div class="facts"><sc-for list="{{e_upok.facts}}" as="f"><div class="fl">{{f.l}}</div><div class="fv {{f.mono}}">{{f.v}}</div></sc-for></div>
+<sc-if value="{{e_upok.tail}}"><div class="tail mono" aria-label="{{e_upok.tailLabel}}">{{e_upok.tail}}</div></sc-if>
+<div class="acts"><sc-for list="{{e_upok.acts}}" as="a"><button class="btn {{a.cls}} {{a.focus}}" onClick="{{a.run}}"><sc-if value="{{a.icon}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg></sc-if>{{a.t}}</button></sc-for></div>
+<div class="foot">{{e_upok.foot}}</div>
+</div></div></div><div class="cell"><div class="cap"><span class="k">D</span><div><b>Automatic update failed</b><span>The reason sits in the output box, with Open log folder and Check for updates.</span></div></div><div class="tile still"><div class="behind" aria-hidden="true"><div class="bn"><i></i><i></i><i></i><i></i><i></i></div><div class="bc"><i class="t"></i><i class="c"></i><i class="c"></i><i class="c"></i></div></div><div class="scrim {{e_upbad.cls}}"></div><div class="ic {{e_upbad.cls}} {{e_upbad.yueCls}} {{e_upbad.selCls}}" role="alertdialog" aria-label="{{e_upbad.aria}}">
+<div class="bh2"><span class="ring"></span><span class="badge"><sc-if value="{{e_upbad.ok}}"><svg class="i " width="48" height="48" aria-hidden="true"><use href="#i-check"/></svg></sc-if><sc-if value="{{e_upbad.bad}}"><svg class="i " width="48" height="48" aria-hidden="true"><use href="#i-close"/></svg></sc-if></span></div>
+<div class="h36" aria-live="assertive">{{e_upbad.heading}}</div>
+<div class="what">{{e_upbad.what}}</div>
+<div class="facts"><sc-for list="{{e_upbad.facts}}" as="f"><div class="fl">{{f.l}}</div><div class="fv {{f.mono}}">{{f.v}}</div></sc-for></div>
+<sc-if value="{{e_upbad.tail}}"><div class="tail mono" aria-label="{{e_upbad.tailLabel}}">{{e_upbad.tail}}</div></sc-if>
+<div class="acts"><sc-for list="{{e_upbad.acts}}" as="a"><button class="btn {{a.cls}} {{a.focus}}" onClick="{{a.run}}"><sc-if value="{{a.icon}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg></sc-if>{{a.t}}</button></sc-for></div>
+<div class="foot">{{e_upbad.foot}}</div>
+</div></div></div><div class="cell"><div class="cap"><span class="k">E</span><div><b>FFmpeg installed for Conversion</b><span>Where is the executable path; a long command wraps inside the row.</span></div></div><div class="tile still"><div class="behind" aria-hidden="true"><div class="bn"><i></i><i></i><i></i><i></i><i></i></div><div class="bc"><i class="t"></i><i class="c"></i><i class="c"></i><i class="c"></i></div></div><div class="scrim {{e_conv.cls}}"></div><div class="ic {{e_conv.cls}} {{e_conv.yueCls}} {{e_conv.selCls}}" role="alertdialog" aria-label="{{e_conv.aria}}">
+<div class="bh2"><span class="ring"></span><span class="badge"><sc-if value="{{e_conv.ok}}"><svg class="i " width="48" height="48" aria-hidden="true"><use href="#i-check"/></svg></sc-if><sc-if value="{{e_conv.bad}}"><svg class="i " width="48" height="48" aria-hidden="true"><use href="#i-close"/></svg></sc-if></span></div>
+<div class="h36" aria-live="assertive">{{e_conv.heading}}</div>
+<div class="what">{{e_conv.what}}</div>
+<div class="facts"><sc-for list="{{e_conv.facts}}" as="f"><div class="fl">{{f.l}}</div><div class="fv {{f.mono}}">{{f.v}}</div></sc-for></div>
+<sc-if value="{{e_conv.tail}}"><div class="tail mono" aria-label="{{e_conv.tailLabel}}">{{e_conv.tail}}</div></sc-if>
+<div class="acts"><sc-for list="{{e_conv.acts}}" as="a"><button class="btn {{a.cls}} {{a.focus}}" onClick="{{a.run}}"><sc-if value="{{a.icon}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg></sc-if>{{a.t}}</button></sc-for></div>
+<div class="foot">{{e_conv.foot}}</div>
+</div></div></div><div class="cell"><div class="cap"><span class="k">F</span><div><b>A command with a secret</b><span>Typed with a password in the registry address; the card shows it as ••••. Tokens and keys after a flag are masked the same way.</span></div></div><div class="tile still"><div class="behind" aria-hidden="true"><div class="bn"><i></i><i></i><i></i><i></i><i></i></div><div class="bc"><i class="t"></i><i class="c"></i><i class="c"></i><i class="c"></i></div></div><div class="scrim {{e_secret.cls}}"></div><div class="ic {{e_secret.cls}} {{e_secret.yueCls}} {{e_secret.selCls}}" role="alertdialog" aria-label="{{e_secret.aria}}">
+<div class="bh2"><span class="ring"></span><span class="badge"><sc-if value="{{e_secret.ok}}"><svg class="i " width="48" height="48" aria-hidden="true"><use href="#i-check"/></svg></sc-if><sc-if value="{{e_secret.bad}}"><svg class="i " width="48" height="48" aria-hidden="true"><use href="#i-close"/></svg></sc-if></span></div>
+<div class="h36" aria-live="assertive">{{e_secret.heading}}</div>
+<div class="what">{{e_secret.what}}</div>
+<div class="facts"><sc-for list="{{e_secret.facts}}" as="f"><div class="fl">{{f.l}}</div><div class="fv {{f.mono}}">{{f.v}}</div></sc-for></div>
+<sc-if value="{{e_secret.tail}}"><div class="tail mono" aria-label="{{e_secret.tailLabel}}">{{e_secret.tail}}</div></sc-if>
+<div class="acts"><sc-for list="{{e_secret.acts}}" as="a"><button class="btn {{a.cls}} {{a.focus}}" onClick="{{a.run}}"><sc-if value="{{a.icon}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg></sc-if>{{a.t}}</button></sc-for></div>
+<div class="foot">{{e_secret.foot}}</div>
+</div></div></div></div>
+<div class="sech">粵語 <span>Hong Kong Cantonese</span></div>
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:28px 28px;width:1344px;align-items:start"><div class="cell"><div class="cap"><span class="k">G</span><div><b>成功</b><span>Same card in Hong Kong Cantonese. Literal values (the item, path, command and output) stay as they are.</span></div></div><div class="tile still"><div class="behind" aria-hidden="true"><div class="bn"><i></i><i></i><i></i><i></i><i></i></div><div class="bc"><i class="t"></i><i class="c"></i><i class="c"></i><i class="c"></i></div></div><div class="scrim {{y_ok.cls}}"></div><div class="ic {{y_ok.cls}} {{y_ok.yueCls}} {{y_ok.selCls}}" role="alertdialog" aria-label="{{y_ok.aria}}">
+<div class="bh2"><span class="ring"></span><span class="badge"><sc-if value="{{y_ok.ok}}"><svg class="i " width="48" height="48" aria-hidden="true"><use href="#i-check"/></svg></sc-if><sc-if value="{{y_ok.bad}}"><svg class="i " width="48" height="48" aria-hidden="true"><use href="#i-close"/></svg></sc-if></span></div>
+<div class="h36" aria-live="assertive">{{y_ok.heading}}</div>
+<div class="what">{{y_ok.what}}</div>
+<div class="facts"><sc-for list="{{y_ok.facts}}" as="f"><div class="fl">{{f.l}}</div><div class="fv {{f.mono}}">{{f.v}}</div></sc-for></div>
+<sc-if value="{{y_ok.tail}}"><div class="tail mono" aria-label="{{y_ok.tailLabel}}">{{y_ok.tail}}</div></sc-if>
+<div class="acts"><sc-for list="{{y_ok.acts}}" as="a"><button class="btn {{a.cls}} {{a.focus}}" onClick="{{a.run}}"><sc-if value="{{a.icon}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg></sc-if>{{a.t}}</button></sc-for></div>
+<div class="foot">{{y_ok.foot}}</div>
+</div></div></div><div class="cell"><div class="cap"><span class="k">H</span><div><b>失敗</b><span>Same card in Hong Kong Cantonese. Literal values (the item, path, command and output) stay as they are.</span></div></div><div class="tile still"><div class="behind" aria-hidden="true"><div class="bn"><i></i><i></i><i></i><i></i><i></i></div><div class="bc"><i class="t"></i><i class="c"></i><i class="c"></i><i class="c"></i></div></div><div class="scrim {{y_bad.cls}}"></div><div class="ic {{y_bad.cls}} {{y_bad.yueCls}} {{y_bad.selCls}}" role="alertdialog" aria-label="{{y_bad.aria}}">
+<div class="bh2"><span class="ring"></span><span class="badge"><sc-if value="{{y_bad.ok}}"><svg class="i " width="48" height="48" aria-hidden="true"><use href="#i-check"/></svg></sc-if><sc-if value="{{y_bad.bad}}"><svg class="i " width="48" height="48" aria-hidden="true"><use href="#i-close"/></svg></sc-if></span></div>
+<div class="h36" aria-live="assertive">{{y_bad.heading}}</div>
+<div class="what">{{y_bad.what}}</div>
+<div class="facts"><sc-for list="{{y_bad.facts}}" as="f"><div class="fl">{{f.l}}</div><div class="fv {{f.mono}}">{{f.v}}</div></sc-for></div>
+<sc-if value="{{y_bad.tail}}"><div class="tail mono" aria-label="{{y_bad.tailLabel}}">{{y_bad.tail}}</div></sc-if>
+<div class="acts"><sc-for list="{{y_bad.acts}}" as="a"><button class="btn {{a.cls}} {{a.focus}}" onClick="{{a.run}}"><sc-if value="{{a.icon}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg></sc-if>{{a.t}}</button></sc-for></div>
+<div class="foot">{{y_bad.foot}}</div>
+</div></div></div><div class="cell"><div class="cap"><span class="k">I</span><div><b>自動更新失敗</b><span>Same card in Hong Kong Cantonese. Literal values (the item, path, command and output) stay as they are.</span></div></div><div class="tile still"><div class="behind" aria-hidden="true"><div class="bn"><i></i><i></i><i></i><i></i><i></i></div><div class="bc"><i class="t"></i><i class="c"></i><i class="c"></i><i class="c"></i></div></div><div class="scrim {{y_upbad.cls}}"></div><div class="ic {{y_upbad.cls}} {{y_upbad.yueCls}} {{y_upbad.selCls}}" role="alertdialog" aria-label="{{y_upbad.aria}}">
+<div class="bh2"><span class="ring"></span><span class="badge"><sc-if value="{{y_upbad.ok}}"><svg class="i " width="48" height="48" aria-hidden="true"><use href="#i-check"/></svg></sc-if><sc-if value="{{y_upbad.bad}}"><svg class="i " width="48" height="48" aria-hidden="true"><use href="#i-close"/></svg></sc-if></span></div>
+<div class="h36" aria-live="assertive">{{y_upbad.heading}}</div>
+<div class="what">{{y_upbad.what}}</div>
+<div class="facts"><sc-for list="{{y_upbad.facts}}" as="f"><div class="fl">{{f.l}}</div><div class="fv {{f.mono}}">{{f.v}}</div></sc-for></div>
+<sc-if value="{{y_upbad.tail}}"><div class="tail mono" aria-label="{{y_upbad.tailLabel}}">{{y_upbad.tail}}</div></sc-if>
+<div class="acts"><sc-for list="{{y_upbad.acts}}" as="a"><button class="btn {{a.cls}} {{a.focus}}" onClick="{{a.run}}"><sc-if value="{{a.icon}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg></sc-if>{{a.t}}</button></sc-for></div>
+<div class="foot">{{y_upbad.foot}}</div>
+</div></div></div><div class="cell"><div class="cap"><span class="k"><svg class="i " width="14" height="14" aria-hidden="true"><use href="#i-translate"/></svg></span><div><b>String table</b><span>From the app's Cantonese table, except the row marked proposed.</span></div></div>
+<div class="ucard" style="padding:14px 16px"><table class="tbl"><tr><th>English</th><th>Cantonese</th></tr>
+<tr><td>Installed</td><td class="yue">已安裝</td></tr><tr><td>Installation failed</td><td class="yue">安裝失敗</td></tr>
+<tr><td>Where, Command, Exit code, Took, From</td><td class="yue">位置、指令、結束代碼、用時、來源</td></tr>
+<tr><td>Close, Dismiss</td><td class="yue">關閉、收起</td></tr>
+<tr><td>Leaves by itself in a few seconds. Esc closes it now.</td><td class="yue">幾秒後會自己走。撳 Esc 即刻關。</td></tr>
+<tr><td>Stays until you dismiss it. Esc dismisses it.</td><td class="yue">會一直留喺度，等你收起佢。撳 Esc 收起。</td></tr>
+<tr><td>Install from the clipboard, Conversion, Automatic update</td><td class="yue">由剪貼簿安裝、轉換、自動更新</td></tr>
+<tr><td>Open log folder, Check for updates</td><td class="yue">打開記錄資料夾、檢查更新</td></tr>
+<tr><td>Try again, Open log, Copy summary <span class="pill warn">proposed</span></td><td class="yue">再試一次、打開記錄、複製摘要</td></tr></table></div></div></div>
+<div class="sech">When it takes over <span>the switch on the Clipboard page, and what shows instead</span></div>
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:28px 28px;width:1344px;align-items:start">
+<div class="cell"><div class="cap"><span class="k"><svg class="i " width="14" height="14" aria-hidden="true"><use href="#i-toggle_on"/></svg></span><div><b>Clipboard page, Toasts card</b><span>On by default. Press the switch to see what shows instead.</span></div></div><div class="ucard"><div style="font-size:12.5px;color:var(--on-variant);margin-bottom:2px">Clipboard</div><div style="font-size:18px;line-height:24px;font-weight:500;margin-bottom:10px">Toasts</div>
+<div class="srow"><div class="sp"><b>Clipboard toasts</b><span class="d">Shows a small card in the corner for every copy. On by default.</span></div><span class="sw on"></span></div>
+<div class="srow hl"><div class="sp"><b>Install results take over the screen</b><span class="d">Every installation that finishes or fails fills the screen: a short celebration that leaves by itself, or an alarm that stays until you dismiss it. Off, or in low stimulation or while a game runs, an ordinary notification is shown instead. On by default.</span></div><button class="swb" onClick="{{toggle}}" aria-label="Install results take over the screen"><span class="sw {{swCls}}"></span></button></div>
+<div class="srow"><div class="sp"><b>Keep open on hover</b><span class="d">Resting the pointer on a toast holds it open and shows its action buttons. On by default.</span></div><span class="sw on"></span></div></div><div class="ucard yue"><div style="font-size:12.5px;color:var(--on-variant);margin-bottom:2px">剪貼簿</div><div style="font-size:18px;line-height:24px;font-weight:500;margin-bottom:10px">通知</div>
+
+<div class="srow hl"><div class="sp"><b>安裝結果佔滿成個畫面</b><span class="d">每次安裝完成或者失敗都會佔滿畫面：成功就短短慶祝一下自己走，失敗就響警號，一直留到你收起佢。關咗、低刺激模式或者玩緊遊戲嗰陣，就改用普通通知。預設開啟。</span></div><button class="swb" onClick="{{toggle}}" aria-label="Install results take over the screen"><span class="sw {{swCls}}"></span></button></div>
+</div></div>
+<div class="cell"><div class="cap"><span class="k"><svg class="i " width="14" height="14" aria-hidden="true"><use href="#i-notifications"/></svg></span><div><b>{{fbTitle}}</b><span>{{fbSub}}</span></div></div>
+<div class="ucard" style="display:flex;flex-direction:column;gap:14px;align-items:flex-start;padding:20px">
+<div class="toast" style="--c:var(--mint)"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-download_done"/></svg><div><b>Monitoring Tools updated</b><span class="muted">Version 1.0.80 is installed and running.</span></div></div>
+<div class="toast" style="--c:var(--amber)"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-error"/></svg><div><b>Update not installed</b><span class="muted">The downloaded package did not match its published checksum, so it was not installed.</span></div></div>
+<span class="note">Notification shape simplified. For an install from the clipboard the install notification stays as the record whether or not the takeover shows.</span></div>
+<div class="ucard" style="padding:14px 16px"><table class="tbl"><tr><th>Switch</th><th>Low stimulation</th><th>Game running</th><th>Shown</th></tr>
+<tr class="{{r1}}"><td>On</td><td>Off</td><td>No</td><td><b style="font-weight:500">Takeover</b></td></tr>
+<tr class="{{r2}}"><td>Off</td><td>any</td><td>any</td><td>Notification</td></tr>
+<tr><td>On</td><td>On</td><td>any</td><td>Notification</td></tr>
+<tr><td>On</td><td>Off</td><td>Yes</td><td>Notification</td></tr></table></div></div>
+</div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-check" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17 5.53 12.7a.996.996 0 1 0-1.41 1.41l4.18 4.18c.39.39 1.02.39 1.41 0L20.29 7.71a.996.996 0 1 0-1.41-1.41L9 16.17z"/></symbol><symbol id="i-close" viewBox="0 0 24 24" fill="currentColor"><path d="M18.3 5.71a.996.996 0 0 0-1.41 0L12 10.59 7.11 5.7A.996.996 0 1 0 5.7 7.11L10.59 12 5.7 16.89a.996.996 0 1 0 1.41 1.41L12 13.41l4.89 4.89a.996.996 0 1 0 1.41-1.41L13.41 12l4.89-4.89c.38-.38.38-1.02 0-1.4z"/></symbol><symbol id="i-translate" viewBox="0 0 24 24" fill="currentColor"><path d="M12.65 15.67c.14-.36.05-.77-.23-1.05l-2.09-2.06.03-.03A17.52 17.52 0 0 0 14.07 6h1.94c.54 0 .99-.45.99-.99v-.02c0-.54-.45-.99-.99-.99H10V3c0-.55-.45-1-1-1s-1 .45-1 1v1H1.99c-.54 0-.99.45-.99.99 0 .55.45.99.99.99h10.18A15.66 15.66 0 0 1 9 11.35c-.81-.89-1.49-1.86-2.06-2.88A.885.885 0 0 0 6.16 8c-.69 0-1.13.75-.79 1.35.63 1.13 1.4 2.21 2.3 3.21L3.3 16.87a.99.99 0 0 0 0 1.42c.39.39 1.02.39 1.42 0L9 14l2.02 2.02c.51.51 1.38.32 1.63-.35zM17.5 10c-.6 0-1.14.37-1.35.94l-3.67 9.8c-.24.61.22 1.26.87 1.26.39 0 .74-.24.88-.61l.89-2.39h4.75l.9 2.39c.14.36.49.61.88.61.65 0 1.11-.65.88-1.26l-3.67-9.8c-.22-.57-.76-.94-1.36-.94zm-1.62 7 1.62-4.33L19.12 17h-3.24z"/></symbol><symbol id="i-toggle_on" viewBox="0 0 24 24" fill="currentColor"><path d="M17 7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h10c2.76 0 5-2.24 5-5s-2.24-5-5-5zm0 8c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"/></symbol><symbol id="i-notifications" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-1.29 1.29c-.63.63-.19 1.71.7 1.71h13.17c.89 0 1.34-1.08.71-1.71L18 16z"/></symbol><symbol id="i-download_done" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18h12c.55 0 1 .45 1 1s-.45 1-1 1H6c-.55 0-1-.45-1-1s.45-1 1-1zm5.01-4.1a2 2 0 0 1-2.82-.01L6 11.7c-.55-.55-.54-1.44.03-1.97.54-.52 1.4-.5 1.92.02L9.6 11.4l6.43-6.43c.54-.54 1.41-.54 1.95 0l.04.04c.54.54.54 1.42-.01 1.96l-7 6.93z"/></symbol><symbol id="i-error" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 11c-.55 0-1-.45-1-1V8c0-.55.45-1 1-1s1 .45 1 1v4c0 .55-.45 1-1 1zm1 4h-2v-2h2v2z"/></symbol></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6FDBB4","options":["#6FDBB4","#8AB4FF","#FFB870","#CFBCFF"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"state":{"editor":"enum","options":["ok","bad","upok","upbad","conv","secret"],"default":"bad","section":"State"},"$preview":{"width":1440,"height":1000}}'>
+function stageModel(k, lang) {
+  const yue = lang === "yue";
+  const T = (p) => yue ? p[1] : p[0];
+  const DIR = "%LOCALAPPDATA%\\Programs\\MonitoringTools";
+  const W = "winget install -e --id Gyan.FFmpeg";
+  const SRC = { clip: ["Install from the clipboard", "由剪貼簿安裝"], update: ["Automatic update", "自動更新"], conv: ["Conversion", "轉換"] };
+  const D = {
+    ok: { ok: true, what: "Gyan.FFmpeg 7.1", where: "winget", cmd: W, exit: "0", took: "38 s", src: "clip", acts: [["Open log", "打開記錄"], ["Copy summary", "複製摘要"]] },
+    bad: { ok: false, what: "Gyan.FFmpeg", where: "winget", cmd: W, exit: "-1978335212", took: "41 s", src: "clip",
+      tail: "Found FFmpeg [Gyan.FFmpeg] Version 7.1\nThis application is licensed to you by its owner.\nNo applicable installer found; see logs for more details.",
+      acts: [["Try again", "再試一次"], ["Open log", "打開記錄"], ["Copy summary", "複製摘要"]] },
+    upok: { ok: true, what: "Monitoring Tools 1.0.80", where: DIR, src: "update", acts: [] },
+    upbad: { ok: false, what: "Monitoring Tools 1.0.81", where: DIR, src: "update",
+      tail: "The downloaded package did not match its published checksum, so it was not installed.",
+      acts: [["Open log folder", "打開記錄資料夾"], ["Check for updates", "檢查更新"]] },
+    conv: { ok: true, what: "FFmpeg", where: "%LOCALAPPDATA%\\Microsoft\\WinGet\\Links\\ffmpeg.exe", cmd: "winget install -e --id Gyan.FFmpeg --silent --accept-source-agreements --accept-package-agreements", exit: "0", took: "1 min 12 s", src: "conv", acts: [] },
+    secret: { ok: true, what: "acme-cli 4.2.0", where: "npm", cmd: "npm install -g acme-cli --registry https://build:••••@npm.example.com/", exit: "0", took: "9 s", src: "clip", acts: [["Open log", "打開記錄"], ["Copy summary", "複製摘要"]] },
+  };
+  const d = D[k] || D.ok;
+  const took = d.took && yue ? d.took.replace(/^(\d+) min (\d+) s$/, "$1 分 $2 秒") : d.took;
+  const facts = [];
+  const F = (l, v, mono) => { if (v) facts.push({ l: T(l), v, mono: mono ? "mono" : "" }); };
+  F(["Where", "位置"], d.where);
+  F(["Command", "指令"], d.cmd, true);
+  F(["Exit code", "結束代碼"], d.exit, true);
+  F(["Took", "用時"], took);
+  F(["From", "來源"], T(SRC[d.src]));
+  const acts = d.acts.map((a, i) => ({ t: T(a), en: a[0], cls: !d.ok && i === 0 ? "p" : "o", icon: false, focus: "" }));
+  acts.push({ t: d.ok ? T(["Close", "關閉"]) : T(["Dismiss", "收起"]), en: d.ok ? "Close" : "Dismiss", cls: d.ok && d.acts.length === 0 ? "p" : "o", icon: true, focus: "" });
+  const heading = d.ok ? T(["Installed", "已安裝"]) : T(["Installation failed", "安裝失敗"]);
+  return {
+    k, ok: d.ok, bad: !d.ok, cls: d.ok ? "good" : "bad", heading, what: d.what, facts, tail: d.tail || "",
+    tailLabel: T(["Last lines of output", "最後幾行輸出"]), acts,
+    foot: d.ok ? T(["Leaves by itself in a few seconds. Esc closes it now.", "幾秒後會自己走。撳 Esc 即刻關。"]) : T(["Stays until you dismiss it. Esc dismisses it.", "會一直留喺度，等你收起佢。撳 Esc 收起。"]),
+    aria: heading + (yue ? "：" : ": ") + d.what, yueCls: yue ? "yue" : "", selCls: "",
+  };
+}
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { on: true }; }
+  base() { const p = this.props; return { accent: p.accent || "#6FDBB4", motionCls: p.motion === false ? "still" : "", themeClass: "" }; }
+  reduced() { return this.props.motion === false || !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  renderVals() {
+    const sel = this.props.state || "bad";
+    const v = this.base();
+    ["ok","bad","upok","upbad","conv","secret"].forEach((s) => { for (const [k, lang] of [["e_", "en"], ["y_", "yue"]]) { const m = stageModel(s, lang); m.selCls = s === sel ? "sel" : ""; m.acts.forEach((a) => { a.run = () => {}; }); if (m.acts[0]) m.acts[0].focus = "focusring"; v[k + s] = m; } });
+    const on = this.state.on;
+    return Object.assign(v, { swCls: on ? "on" : "", toggle: () => this.setState({ on: !this.state.on }),
+      fbTitle: on ? "Switch on: the takeover shows" : "Switch off: an ordinary notification instead",
+      fbSub: on ? "Unless low stimulation is on or a game is running; then these notifications are used." : "These are what the person sees. The takeover never opens while the switch is off.",
+      r1: on ? "sel" : "", r2: on ? "" : "sel" });
+  }
+}
+</script>
+</body>
+</html>

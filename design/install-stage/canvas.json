@@ -1,0 +1,102 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-08T12:00:00Z"
+  },
+  "title": "Install Takeover Design",
+  "launch": {
+    "view": "canvas",
+    "page": "stage"
+  },
+  "pages": [
+    {
+      "id": "stage",
+      "name": "Takeover and every result"
+    },
+    {
+      "id": "narrow",
+      "name": "Narrow screens and motion"
+    }
+  ],
+  "boards": {
+    "InstallStage.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1230,
+      "title": "1 · Install takeover, live",
+      "page": "stage",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "InstallStageStates.dc.html": {
+      "x": 1960,
+      "y": 0,
+      "w": 1440,
+      "h": 4259,
+      "title": "2 · Every result, English and Cantonese",
+      "page": "stage",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "InstallStageNarrow.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 2774,
+      "title": "3 · Narrow screens and motion",
+      "page": "narrow",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "InstallStage.dc.html",
+    "InstallStageStates.dc.html",
+    "InstallStageNarrow.dc.html"
+  ],
+  "notes": {
+    "t-stage": {
+      "x": 0,
+      "y": -300,
+      "text": "Install takeover: every installation result fills the screen, a celebration that leaves by itself or an alarm that stays",
+      "kind": "title1",
+      "maxW": 3920,
+      "page": "stage"
+    },
+    "t-narrow": {
+      "x": 0,
+      "y": -300,
+      "text": "Narrow screens and motion: the takeover at 360 px and on the smallest screen, and every animation with its reduced motion end state",
+      "kind": "title1",
+      "maxW": 3920,
+      "page": "narrow"
+    },
+    "sticky-stage": {
+      "x": 1480,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "stage",
+      "text": "The takeover over a dark scrim, live: badge growth, card rise and confetti for a success; shake, red border and pulsing ring for a failure. A timeline below runs with it.\nTry: the result chips; Replay; click outside a success card or press Esc; wait 7 s and a success leaves by itself; a failure never does. Tweaks > state sets the starting result.\nUnbuilt: the takeover is in the app; the timeline and the faint window behind the scrim are canvas illustrations only. Try again, Open log and Copy summary do nothing here. The values are examples."
+    },
+    "sticky-states": {
+      "x": 3440,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "stage",
+      "text": "Six results from the clipboard, Conversion and the automatic update, three in Cantonese with a string table, then the Clipboard page switch, the notifications used instead and the rule for when the takeover shows.\nTry: Tweaks > state outlines one result in both languages; press the switch to swap the notification column.\nUnbuilt: the Cantonese labels Try again, Open log and Copy summary are not in the app's table yet and need a native review. The notification shape is simplified."
+    },
+    "sticky-narrow": {
+      "x": 1480,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "narrow",
+      "text": "The takeover at 360 px (success, failure with keyboard focus, Cantonese) and on a 720 x 460 screen where the card scrolls. Below, six motion tiles with timing and the reduced motion end state.\nTry: Tweaks > state changes the phones and the small screen; turn motion off to see every tile rest on its end state.\nUnbuilt: the app keeps 40 px padding at narrow widths as shown; a tighter narrow padding is not proposed or built. Tiles loop for watching; the app plays each once."
+    }
+  },
+  "designSystems": []
+}
