@@ -6,8 +6,27 @@ releases published after that feature was added.
 
 ## Unreleased
 
-Commits after v1.0.80, up to `6d6d6ae`.
+Commits after v1.0.81, up to `5edfa0e`.
 
+- Keep the design board generators and the browser studio checks in the repository [skip ci] ([`5edfa0e`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/5edfa0ebb38587e2fd576f87928ea6d7aeecfdde))
+- Keep the web studio's second wave of elements as a draft, and list what remains ([`c2ce819`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/c2ce8198c56c1f93c10e67745bcc01f38d30f31c))
+- Design the guided tour and the web studio's bigger library [skip ci] ([`e38d639`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/e38d639c362325e7fee5821ebb2790d052005dd2))
+
+## 1.0.81 (2026-12-08)
+
+[Release page](https://github.com/Ding-Ding-Projects/Monitoring-tools/releases/tag/v1.0.81)
+
+- Open the app from the project site's web studio with a safe link ([`5521464`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/55214644c0bb3bd84e5fe03969bfc46872290f53))
+- Keep the web studio window inside a small screen ([`586b3cf`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/586b3cf9deb3ad8c4cbe7d62ca3021cf0947ecd5))
+- Build the web studio into the project site, running in the browser ([`8ef2a09`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/8ef2a097bc06ea1638554cae2c86f334786c1f2d))
+- Port the web studio's model and generator to the project site, with a parity check ([`94d57b7`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/94d57b7885d09223c17afeb753393dec6771128b))
+- Design the web studio on the project site [skip ci] ([`f1d9d94`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/f1d9d94c74db636e4e01d738c402708a2b8f4e3c))
+- Add the test machine manager, and fit the web studio to large text ([`9a08517`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/9a08517c9fc756929f45ea0e3b8af8c3f2addd4e))
+- Add the installer builder, a full front end to Installer Studio ([`99fbf66`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/99fbf667f1ba8a5460964068d80a2b364b347a59))
+- Design the installer builder and the test machine manager [skip ci] ([`1330a29`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/1330a299913be331af9c6737e27326f40aa74650))
+- Fit the web studio windows into small windows and large text ([`e21b9fc`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/e21b9fcf3cae3c89c04d03210da3973f5dcf9dbb))
+- Mark quicktype Studio done after the v1.0.80 build loaded it [skip ci] ([`f034cba`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/f034cba5ee1b6b241d5663d5c7f15bb1a07f3199))
+- Record v1.0.80 figures and changelog ([`f2d59b9`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/f2d59b997fad37d3255e5d7de2233feaf83c2c8a))
 - Refresh screenshots for v1.0.80 ([`6d6d6ae`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/6d6d6aee4063c441c085c493c5daeae3703e1d8f))
 - Capture and sweep the web studio and its deploy windows ([`576fc04`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/576fc0483e119fbafa9024227d9a0d8460e09e53))
 - Lock the WebView2 package ([`094bdf6`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/094bdf68c9d6ee6b084a8f218fa7f3036b79b4cf))
