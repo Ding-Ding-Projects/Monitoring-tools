@@ -321,7 +321,8 @@ function deployDialog() {
   dialog('Deploy ' + S.project.title, (b, close) => {
     const handoff = (what) => {
       exportProject();
-      say('Downloaded site.project.json. In Monitoring Tools, open the web studio, choose Import a project file and pick it, then ' + what + '.', true);
+      openApp();
+      say('Saved site.project.json and asked the browser to open Monitoring Tools, which offers to import it. Then ' + what + '. If the app does not open, choose Import a project file in its web studio.', true);
     };
     const card = (title, ok, text, action) => h('li', { class: 'stu-dcard' + (ok ? ' ok' : '') },
       h('div', { class: 'stu-row' }, h('h3', { label: title }), h('span', { class: 'stu-pill ' + (ok ? 'ok' : 'warn') }, h('span', { label: ok ? 'Works here' : 'Needs the app' }))),
@@ -333,9 +334,17 @@ function deployDialog() {
         card('Your own server', false, 'Deploying over SSH needs the app, which keeps your key on your computer and checks the server first.', btn('Open in Monitoring Tools', () => handoff('choose Deploy, Your own server'), 'tonal', 'file')),
         card('Appliance image', false, 'Building and boot-testing a bootable image needs Docker and the app.', btn('Open in Monitoring Tools', () => handoff('choose Deploy, Appliance image'), 'tonal', 'file')),
         card('AWS', false, 'Signing in to AWS and creating billed resources is done in the app, which shows the cost first and never stores your keys in the project.', btn('Open in Monitoring Tools', () => handoff('choose Deploy, AWS'), 'tonal', 'file'))),
-      h('p', { class: 'stu-f-help', text: 'Open in Monitoring Tools downloads site.project.json. In the app, open Tools, then the web studio, choose Import a project file and pick it from your Downloads folder; every element, setting, page, collection and theme value comes across. The app does not install from this page.' }),
+      h('p', { class: 'stu-f-help', text: 'Open in Monitoring Tools saves site.project.json in your Downloads folder and asks the browser to open the app, which finds the file and asks before importing it as a new project; every element, setting, page, collection and theme value comes across. The link carries no file name or setting. If the app is not installed or the browser does not open it, the file is still in Downloads: in the app, open the web studio and choose Import a project file.' }),
       h('div', { class: 'stu-row end' }, btn('Close', close, 'ghost')));
   }, { wide: true });
+}
+
+/** Asks the browser to open the app through its monitoring-tools: link. The link only says what to open; a hidden frame
+ * keeps this page where it is when no app answers. */
+function openApp() {
+  const f = h('iframe', { src: 'monitoring-tools://web-studio/import', hidden: true, title: 'Open Monitoring Tools', 'aria-hidden': 'true' });
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 3000);
 }
 
 // ---------------------------------------------------------------- tour and help

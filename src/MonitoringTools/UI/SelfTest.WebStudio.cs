@@ -22,6 +22,7 @@ namespace MonitoringTools.UI
             await QuicktypeChecksAsync();
             await InstallerBuilderChecksAsync(dir);
             await TestMachineChecksAsync(dir);
+            SiteLinkChecks(dir);
             WebParityFiles(dir);
             var sample = SiteStore.Sample("selftest-site");
 

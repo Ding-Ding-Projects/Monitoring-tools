@@ -478,6 +478,7 @@ namespace MonitoringTools.Core
             AddWebStudio(t);
             AddInstallers(t);
             AddTestMachines(t);
+            AddSiteLink(t);
             return t;
         }
 

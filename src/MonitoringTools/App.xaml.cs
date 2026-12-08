@@ -109,7 +109,8 @@ namespace MonitoringTools
             Tray.Refresh();
 
             ListenForSignal(ServiceHost.QuitEventName, () => Quit(ServiceHost.ExitQuit), once: true);
-            ListenForSignal(ServiceHost.ShowEventName, () => OpenControlCentre(null));
+            ListenForSignal(ServiceHost.ShowEventName, () => { if (!OpenPendingLink()) OpenControlCentre(null); });
+            Dispatcher.BeginInvoke(new Action(() => OpenPendingLink()), DispatcherPriority.ApplicationIdle);   // a link that started the app
 
             var updated = AutoUpdater.TakeUpdatedNote();
             if (updated != null)
@@ -158,6 +159,15 @@ namespace MonitoringTools
 
         /// <param name="once">For the quit signal: the supervisor creates that event as manual-reset, so it stays set
         /// once raised and a loop would call Quit hundreds of times while the app shuts down.</param>
+        /// <summary>Opens what a monitoring-tools: link from the project site asked for. False when no link is waiting.</summary>
+        private bool OpenPendingLink()
+        {
+            if (App.SelfTestDir != null || App.ScreenshotDir != null) return false;
+            if (UrlProtocol.TakePending() != UrlProtocol.WebStudioImport) return false;
+            UI.WebStudio.WebStudioWindow.OpenFromSite(UrlProtocol.FindProjectFile(DateTime.UtcNow));
+            return true;
+        }
+
         private void ListenForSignal(string name, Action onSignal, bool once = false)
         {
             var handle = new EventWaitHandle(false, EventResetMode.AutoReset, name);

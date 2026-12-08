@@ -35,6 +35,31 @@ namespace MonitoringTools.UI.WebStudio
             _open.Activate();
         }
 
+        /// <summary>
+        /// Opens the studio for the project site's "Open in Monitoring Tools": offers to import the project file the page
+        /// just saved in Downloads, as a new project. With no recent file it says where to look instead.
+        /// </summary>
+        internal static void OpenFromSite(FileInfo file)
+        {
+            Open();
+            var w = _open;
+            if (w == null) return;
+            if (file == null)
+            {
+                w._statusAction.Text = Core.Language.T("The project site asked to open a project, but there is no site.project.json from the last 15 minutes in your Downloads folder. Choose Import a project file… in the Projects menu to pick it.");
+                return;
+            }
+            var ago = DateTime.UtcNow - file.LastWriteTimeUtc;
+            var when = ago.TotalMinutes < 1 ? Core.Language.T("less than a minute ago") : string.Format(Core.Language.T("{0} minutes ago"), (int)Math.Round(ago.TotalMinutes));
+            var dlg = new ConfirmWindow(Core.Language.T("Import the project from the project site?"),
+                string.Format(Core.Language.T("{0} was saved in your Downloads folder {1}. It opens as a new project; nothing you already have is replaced."), file.FullName, when),
+                Core.Language.T("Import")) { Owner = w };
+            var go = false;
+            dlg.Confirmed += _ => go = true;
+            dlg.ShowDialog();
+            if (go) w.ImportFrom(file.FullName);
+        }
+
         internal const string NewFormat = "MonitoringTools.WebStudio.New", MoveFormat = "MonitoringTools.WebStudio.Move";
 
         private SiteProject _p;
@@ -417,9 +442,14 @@ namespace MonitoringTools.UI.WebStudio
         {
             var dlg = new Microsoft.Win32.OpenFileDialog { Title = "Choose a web studio project", Filter = "Web studio project|site.project.json;*.json|All files|*.*" };
             if (dlg.ShowDialog(this) != true) return;
+            ImportFrom(dlg.FileName);
+        }
+
+        private void ImportFrom(string file)
+        {
             try
             {
-                var p = SiteStore.LoadFile(dlg.FileName);
+                var p = SiteStore.LoadFile(file);
                 p.Name = SiteStore.NewName(p.Name);
                 SiteStore.Save(p);
                 _sel = null; _page = null;

@@ -197,16 +197,22 @@ element is placed, nested, restyled per element and per width, bound to data and
 - **Download** writes the generated project as a zip (pages, stylesheet, script, Dockerfile, Compose file, README and
   the project file) that runs with `docker compose up -d --build`.
 - **Deploy** says what a web page cannot do. Downloading works there; this computer, your own server, the appliance
-  image and AWS download the project file with the steps to open it in this window, because Docker, SSH keys and AWS
-  sign-in stay in the app. Nothing is uploaded from the page.
+  image and AWS stay in the app, because Docker, SSH keys and AWS sign-in stay on your computer. Their **Open in
+  Monitoring Tools** saves `site.project.json` in Downloads and opens a `monitoring-tools://web-studio/import` link.
+  The installed app registers that link for your Windows account only (and removes it on uninstall). The link names
+  only what to open, never a file or a setting: the app takes the newest `site.project.json` (or a browser's renamed
+  copy such as `site.project (1).json`) saved in Downloads in the last 15 minutes, shows its path and age, and asks
+  before importing it as a new project. Any other `monitoring-tools:` link is ignored. Nothing is uploaded from the
+  page.
 - **Where it keeps projects.** In the browser's own storage, several projects at once, with Projects to open,
   duplicate and delete them. A browser that refuses storage says so on the status line; export the file instead.
 - **Take a tour** walks through the library, canvas, widths, layers, inspector, undo, export and deploy, with Back,
   Skip this step, Next and Close; it opens once on the first visit and again from the toolbar or the palette.
 
 Its labels follow the site's English, Cantonese and both modes; longer help text is English only for now. Not there:
-pictures uploaded into the project (use a picture address), and one-click opening of the app from the page (the
-project file is downloaded and imported by hand).
+pictures uploaded into the project (use a picture address). Not checked yet: the link opened from a real browser with
+the app installed (the self-test checks the link's rules, the Downloads search and the registration under a scratch
+key).
 
 ## Where projects live
 
@@ -241,6 +247,11 @@ recorded, in order, keeping the registry unless asked; the appliance image's tem
 named before they exist and the role reads only that storage; and nothing is created without a boot-tested image,
 the storage is private, the account's own `vmimport` role is never touched, and the instance opens only the site's
 port inside the network.
+
+For the project site's link it checks that only the exact `monitoring-tools://web-studio/import` link is taken (a
+query, a fragment, an encoded character, a path beyond the action or another action is ignored), that only the newest
+`site.project.json` from the last 15 minutes in Downloads is found, that a waiting link is taken once and dropped
+after two minutes, and that registering points the link at this program and removing takes it away.
 
 On the project site, `scripts/studio-parity.mjs` checks that the browser studio generates the same files as this
 window for the two projects the self-test writes.

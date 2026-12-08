@@ -13,6 +13,14 @@ namespace MonitoringTools
         {
             try
             {
+                if (args.Length > 0 && UrlProtocol.IsLink(args[0]))
+                {
+                    // A monitoring-tools: link from the project site. It only names what to open; the running app picks it up
+                    // when it is shown (or as it starts), then asks before doing anything.
+                    var action = UrlProtocol.Parse(args[0]);
+                    if (action != null) UrlProtocol.Queue(action); else Log.Warn("Ignored a monitoring-tools link this version does not offer.");
+                    args = Array.Empty<string>();
+                }
                 if (args.Length > 0 && args[0] == "--regex") return RegexCli.Run(args.Skip(1).ToArray());
                 if (args.Length > 0 && args[0] == Core.Disks.VhdHelper.Arg) return Core.Disks.VhdHelper.Main(args);   // the elevated half of the virtual disk dialog
                 if (args.Length > 0 && args[0] == Core.Disks.DiskJobs.Arg) return Core.Disks.DiskJobs.Main(args);   // the elevated half of the virtual disk manager
@@ -74,6 +82,7 @@ namespace MonitoringTools
                 Settings.Load();
                 ServiceHost.ApplyAutostart();
                 if (!ServiceHost.IsPortableBuild) CommandOnPath.Ensure();   // retry at every start: a no-op once the entry is there
+                if (!ServiceHost.IsPortableBuild) UrlProtocol.Ensure(ServiceHost.InstalledExe);   // the project site's "Open in Monitoring Tools"
                 return ServiceHost.Supervise();
             }
             catch (Exception ex)

@@ -268,7 +268,7 @@ namespace MonitoringTools.Core
             }
             catch { }
 
-            if (!IsPortableBuild) CommandOnPath.Remove();
+            if (!IsPortableBuild) { CommandOnPath.Remove(); UrlProtocol.Remove(); }
 
             if (ElevatedTaskExists())
             {
