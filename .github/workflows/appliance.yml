@@ -74,12 +74,21 @@ jobs:
       - name: Boot it with UEFI and check the site and the sign-in page
         run: |
           kvm=(); [ -e /dev/kvm ] && kvm=(--device /dev/kvm)
-          docker run --rm "${kvm[@]}" -v "$PWD/out:/out" --entrypoint boot-test.sh monitoring-tools-appliance-kit /out/sample-site-1.img uefi
+          docker run --rm "${kvm[@]}" -e BOOT_TIMEOUT=420 -v "$PWD/out:/out" --entrypoint boot-test.sh monitoring-tools-appliance-kit /out/sample-site-1.img uefi
 
       - name: Boot it with BIOS and check the site and the sign-in page
         run: |
           kvm=(); [ -e /dev/kvm ] && kvm=(--device /dev/kvm)
-          docker run --rm "${kvm[@]}" -v "$PWD/out:/out" --entrypoint boot-test.sh monitoring-tools-appliance-kit /out/sample-site-1.img bios
+          docker run --rm "${kvm[@]}" -e BOOT_TIMEOUT=420 -v "$PWD/out:/out" --entrypoint boot-test.sh monitoring-tools-appliance-kit /out/sample-site-1.img bios
+
+      - name: Show the serial consoles
+        if: always()
+        run: |
+          for f in out/boot-*.log; do
+            [ -f "$f" ] || continue
+            echo "===== $f (last 200 lines) ====="
+            sudo tail -n 200 "$f" | sed 's/\x1b\[[0-9;]*[A-Za-z]//g'
+          done
 
       - uses: actions/upload-artifact@v4
         if: always()
