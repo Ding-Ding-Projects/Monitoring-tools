@@ -311,13 +311,25 @@ jobs:
             "Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>"
           )
           $lines -join "`n" | Set-Content -Encoding utf8NoBOM commit-message.txt
+          # A rebase that conflicts (another run already pushed its own copy of these files) must not leave
+          # conflict markers in the tree for later steps to trip over: abort it, return to the remote, and
+          # leave the commit-back to the newer run.
+          function Sync-Main {
+            git pull --rebase --autostash -q origin main
+            if ($LASTEXITCODE -eq 0) { return $true }
+            git rebase --abort 2>$null
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            Write-Host "::warning::Rebase onto main conflicted; skipping this commit-back so the newer run can do it"
+            return $false
+          }
           git commit -q -F commit-message.txt
           Remove-Item commit-message.txt
-          git pull --rebase --autostash -q origin main
+          if (-not (Sync-Main)) { exit 0 }
           # The remote sometimes answers a push with a transient server error; retry with backoff.
           $pushed = $false
           foreach ($wait in 0, 2, 4, 8, 16) {
-            if ($wait) { Start-Sleep -Seconds $wait; git pull --rebase --autostash -q origin main }
+            if ($wait) { Start-Sleep -Seconds $wait; if (-not (Sync-Main)) { exit 0 } }
             git push origin HEAD:main
             if ($LASTEXITCODE -eq 0) { $pushed = $true; break }
           }
@@ -419,8 +431,20 @@ jobs:
           # Commits made with GITHUB_TOKEN do not start another run, so this cannot loop.
           git config user.name "Claude Fable 5.1"
           git config user.email "noreply@anthropic.com"
+          # A rebase that conflicts (another run already pushed its own copy of these files) must not leave
+          # conflict markers in the tree for later steps to trip over: abort it, return to the remote, and
+          # leave the commit-back to the newer run.
+          function Sync-Main {
+            git pull --rebase --autostash -q origin main
+            if ($LASTEXITCODE -eq 0) { return $true }
+            git rebase --abort 2>$null
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            Write-Host "::warning::Rebase onto main conflicted; skipping this commit-back so the newer run can do it"
+            return $false
+          }
           git fetch --tags --force -q
-          git pull --rebase --autostash -q origin main
+          if (-not (Sync-Main)) { exit 0 }
           # Refresh the README figures block in place, from the counts this run produced.
           $t = $env:RELEASE_TMP
           $now = (Get-Date).ToUniversalTime().ToString('o')
@@ -446,7 +470,7 @@ jobs:
           # The remote sometimes answers a push with a transient server error; retry with backoff.
           $pushed = $false
           foreach ($wait in 0, 2, 4, 8, 16) {
-            if ($wait) { Start-Sleep -Seconds $wait; git pull --rebase --autostash -q origin main }
+            if ($wait) { Start-Sleep -Seconds $wait; if (-not (Sync-Main)) { exit 0 } }
             git push origin HEAD:main
             if ($LASTEXITCODE -eq 0) { $pushed = $true; break }
           }
