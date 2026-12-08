@@ -6,7 +6,17 @@ releases published after that feature was added.
 
 ## Unreleased
 
-Commits after v1.0.78, up to `052f8d0`.
+Commits after v1.0.79, up to `16ce330`.
+
+- Refresh screenshots for v1.0.79 ([`16ce330`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/16ce330dbbe3686c45e0be84f71233801d361b7d))
+- Make the quick add box visible and keep its Saved check on screen ([`4fd1901`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/4fd19016632fac05fd7fb506a787d09083ed11a9))
+- Put a quick add box beside every pointer to a Settings value ([`6185822`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/6185822a5762568026bfe24f77baa9f41e73675f))
+- Add design boards for the install takeover ([`3258d7b`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/3258d7b4befe89bf85a2430ae5de71ebc08d4a5b))
+- Record v1.0.78 figures and changelog ([`c5aba29`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/c5aba29bb22be9edd7a8d413b52df59d3bf1d735))
+
+## 1.0.79 (2026-12-08)
+
+[Release page](https://github.com/Ding-Ding-Projects/Monitoring-tools/releases/tag/v1.0.79)
 
 - Let every install result take over the screen, and draw the command line card ([`052f8d0`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/052f8d0293335f8a1686d4e9d0ba207f3e064535))
 - Refresh screenshots for v1.0.78 ([`94e90e6`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/94e90e6d401c37e73b55a298496af6b589d824c0))
