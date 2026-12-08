@@ -39,9 +39,9 @@ namespace MonitoringTools.Core.WebStudio
         public static readonly string[] StageNames = { "Export the site", "Build the image", "Start it", "Check health", "Live" };
         public static readonly string[] HostStageNames = { "Export the site", "Check the server", "Copy to the server", "Build and start it", "Check health", "Live" };
 
-        public static string[] StagesFor(string target) => target == Host ? HostStageNames : target == Appliance ? SiteAppliance.StageNames : StageNames;
+        public static string[] StagesFor(string target) => target == Host ? HostStageNames : target == Appliance ? SiteAppliance.StageNames : target == Aws ? SiteAws.StageNames : StageNames;
 
-        public static IReadOnlyList<DeployTarget> Targets(SiteProject p, bool dockerReady, HostMachine host = null)
+        public static IReadOnlyList<DeployTarget> Targets(SiteProject p, bool dockerReady, HostMachine host = null, string awsCli = null)
         {
             var later = "Not available in this version yet. It is designed and on the roadmap; nothing is created until it is built and tested.";
             return new[]
@@ -95,10 +95,11 @@ namespace MonitoringTools.Core.WebStudio
                 new DeployTarget
                 {
                     Id = Aws, Name = "AWS container service", Billed = true,
-                    Description = "Pushes to a container registry, runs on Fargate behind a load balancer and hands back the link once it answers.",
-                    Blocked = later,
-                    Plan = new[] { "Sign in with the AWS command line in its own browser page", "Push the image to the container registry", "Create or update the Fargate service behind an internal load balancer", "Wait for health, then hand back the link", "Add the build workflow to the repository" },
-                    BilledResources = new[] { "Application Load Balancer", "Fargate task", "Container registry storage", "Log group" }
+                    Description = "Pushes to a container registry, runs on Fargate behind a load balancer and hands back the link once it answers. A guided wizard signs in with the AWS command line and confirms the account first.",
+                    Blocked = !dockerReady ? "Docker was not found on this computer. Install Docker Desktop, start it, then try again."
+                            : awsCli == null ? "The AWS command line was not found. Install it (winget install Amazon.AWSCLI), then try again." : null,
+                    Plan = new[] { "Sign in with the AWS command line in its own browser page, and confirm the account and region", "Push the image to the container registry, immutable, by digest", "Create or update the Fargate service behind a load balancer; its tasks accept traffic only from it, internal unless you choose otherwise", "Wait for healthy targets, then hand back the link only after it answers", "Write the build workflow that updates the service on every commit" },
+                    BilledResources = new[] { "Application Load Balancer", "Fargate task (0.25 vCPU, 0.5 GB)", "Container registry storage", "Log group (7 day retention)" }
                 },
                 new DeployTarget
                 {

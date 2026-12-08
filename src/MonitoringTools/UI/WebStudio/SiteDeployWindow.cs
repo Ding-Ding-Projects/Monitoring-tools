@@ -26,6 +26,7 @@ namespace MonitoringTools.UI.WebStudio
         private string _target = SiteDeploy.Local;
         private bool _docker;
         private HostMachine _host;
+        private string _awsCli;
         private readonly System.Collections.Generic.List<ApplianceFile> _applianceFiles = new System.Collections.Generic.List<ApplianceFile>();
         private CancellationTokenSource _cts;
 
@@ -57,8 +58,9 @@ namespace MonitoringTools.UI.WebStudio
             {
                 Say("Checking for Docker…");
                 _docker = await Task.Run(() => SiteDeploy.DockerReady());
+                _awsCli = await Task.Run(() => SiteAws.Version());
                 _host = DefaultHost();
-                _targets = SiteDeploy.Targets(_p, _docker, _host);
+                _targets = SiteDeploy.Targets(_p, _docker, _host, _awsCli);
                 RenderTargets(); RenderPlan(); RenderHistory(); RenderStages(-1, null);
                 Say("");
             };
@@ -141,7 +143,7 @@ namespace MonitoringTools.UI.WebStudio
                 sp.Children.Add(d);
                 var pills = new WrapPanel();
                 if (t.Blocked == null) pills.Children.Add(Pill("Ready", "B.Mint"));
-                else pills.Children.Add(Pill(t.Id == SiteDeploy.Local ? "Docker not found" : t.Id == SiteDeploy.Host ? "Needs a hosting machine" : "Not available yet", "B.Amber"));
+                else pills.Children.Add(Pill(t.Id == SiteDeploy.Host ? "Needs a hosting machine" : t.Blocked.StartsWith("Docker") ? "Docker not found" : t.Blocked.StartsWith("The AWS command line") ? "AWS command line not found" : "Not available yet", "B.Amber"));
                 if (t.Id == SiteDeploy.Host && _host != null) { var hp = Pill(_host.Name, "B.TextSoft"); Core.Language.SetLiteral(hp, true); pills.Children.Add(hp); }
                 if (t.Billed) pills.Children.Add(Pill("Billed to your account", "B.Amber"));
                 sp.Children.Add(pills);
@@ -174,7 +176,7 @@ namespace MonitoringTools.UI.WebStudio
         private void Retarget()
         {
             if (_host != null && SiteHosts.Find(_host.Id) == null) _host = DefaultHost();
-            _targets = SiteDeploy.Targets(_p, _docker, _host);
+            _targets = SiteDeploy.Targets(_p, _docker, _host, _awsCli);
             RenderTargets(); RenderPlan(); RenderHistory();
         }
 
@@ -244,7 +246,7 @@ namespace MonitoringTools.UI.WebStudio
                 _plan.Children.Add(bb);
             }
             var row2 = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
-            _go = Ui.Button(t.Billed ? "Create and deploy" : "Deploy version " + NextVersion(), Deploy, "Btn.Accent", Icons.Bolt);
+            _go = Ui.Button(t.Id == SiteDeploy.Aws ? "Start the AWS wizard" : t.Billed ? "Create and deploy" : "Deploy version " + NextVersion(), Deploy, "Btn.Accent", Icons.Bolt);
             _go.IsEnabled = t.Blocked == null && _cts == null;
             if (t.Blocked != null) _go.ToolTip = t.Blocked;
             row2.Children.Add(_go);
@@ -315,6 +317,13 @@ namespace MonitoringTools.UI.WebStudio
             var t = Current;
             if (t == null || t.Blocked != null || _cts != null) return;
             if (t.Id == SiteDeploy.Appliance && SiteAppliance.Validate(_p) is string why) { Say(why); return; }
+            if (t.Id == SiteDeploy.Aws)
+            {
+                // the AWS target has its own guided wizard: sign in, confirm, cost and reach, deploy, manage
+                new AwsWizardWindow(this, _p, rec => { _recorded(rec); RenderHistory(); }).ShowDialog();
+                RenderPlan(); RenderHistory();
+                return;
+            }
             if (_p.Deployments.Any(d => d.Version == _p.Version)) _p.Version++;
             for (int i = 0; i < _stageStates.Length; i++) { _stageStates[i] = "waiting"; _stageTimes[i] = TimeSpan.Zero; }
             _log.Clear(); _result.Content = null;
@@ -439,7 +448,7 @@ namespace MonitoringTools.UI.WebStudio
         /// <summary>Rebuilds the targets so the plan names the chosen formats and port.</summary>
         private void RefreshPlanText()
         {
-            _targets = SiteDeploy.Targets(_p, _docker, _host);
+            _targets = SiteDeploy.Targets(_p, _docker, _host, _awsCli);
             Dispatcher.BeginInvoke(new Action(RenderPlan), System.Windows.Threading.DispatcherPriority.Background);
         }
 

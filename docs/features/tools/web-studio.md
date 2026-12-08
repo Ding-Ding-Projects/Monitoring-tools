@@ -71,7 +71,7 @@ Deploy shows five targets. Each lists exactly what will happen before anything i
 | This computer | Works when Docker is installed and running. Exports the version, builds the image, starts it with Docker Compose under its own project name, checks `GET /health` up to 10 times within 60 seconds, and shows the link only after it answers. "Stop the running site" removes only the containers the studio started. |
 | A hosting machine over SSH | Works with a server of your own that runs Docker with Compose (see below). Exports and packs the version, checks the server, streams the site into its own release folder there, starts it with `docker compose up -d --build` under the project's own name, checks `GET /health` from this computer, and shows the link only after it answers. If the site answers on the server but not from here, the result says a firewall may block the port. |
 | Appliance image | Works when Docker is installed and running (see below). Builds a small bootable system that starts the site, Tailscale and the private network sign-in page at boot, writes raw, VHDX and QCOW2 images with SHA-256 sums, boots one in a test machine inside Docker, and hands the files over only after the site and the sign-in page answered. |
-| AWS container service | Not available in this version yet; listed with its plan and the resources that would be billed (load balancer, Fargate task, registry storage, log group). Internal is the default. |
+| AWS container service | Built; not yet run against a real AWS account (see below). Needs Docker and the AWS command line. A guided wizard signs in through the AWS command line's browser page, confirms the account and region, lists what is billed and asks who can reach it, then pushes the image, runs it on Fargate behind a load balancer and shows the link only after it answers. |
 | AWS appliance image | Not available in this version yet; listed with its plan and what would be billed. |
 
 Every deployment is recorded with its version, time, result and link. The project as it was at each deployment is
@@ -133,6 +133,36 @@ What goes into the image, and what does not:
 The kit is in the repository's `appliance/kit` folder; the `Appliance image` workflow builds a sample image with it and
 boots it with UEFI and with BIOS on every change.
 
+## Deploy to AWS
+
+Choose **AWS container service** in Deploy and press **Start the AWS wizard**. It needs Docker and the AWS command line
+(`winget install Amazon.AWSCLI`).
+
+1. **Sign in.** Pick a profile and press **Sign in in the browser**: the AWS command line opens AWS's own page, where
+   the password, any code and consent are typed. If AWS shows a code, the wizard shows the same code to compare.
+   **Set up a profile** opens `aws configure sso` in a terminal. The sign-in stays in the AWS command line's own cache;
+   the app never reads, copies or logs it, and **Sign out** clears it.
+2. **Confirm the account.** A real `sts get-caller-identity` call shows the account, the identity and the region, which
+   can be changed. Nothing is created before **Yes, use this account**, and the identity is checked again just before
+   anything is created.
+3. **Cost and reach.** Every billed resource is listed. **Internal only** is the default: the load balancer accepts
+   traffic only from the network's own range. **Internet-facing** has to be chosen on purpose. The tick is required.
+4. **Deploy.** The image is pushed to an immutable registry repository and run by its digest. The load balancer's
+   security group follows the reach; the tasks' security group accepts traffic only from the load balancer. The
+   registry password goes from the AWS command line straight to `docker login` and is never shown or logged. The
+   wizard waits up to 10 minutes for a healthy target, then shows the link only after `GET /health` answered from this
+   computer. An internal load balancer is healthy but not reachable from outside its network; the wizard says so and
+   offers **Check the link again** once you are connected through a VPN or Tailscale. **Save the build workflow** writes
+   a workflow that rebuilds and updates the service on every commit by assuming a role (`AWS_ROLE_ARN`), with no key
+   stored anywhere.
+5. **Manage.** Every resource is tagged `monitoring-tools:site` and recorded with the project. **Remove all of these**
+   names each one, asks for the two-key confirmation and deletes them in order (service, listener, load balancer,
+   target group, security groups, log group, cluster and role if it created them), and keeps the image repository
+   unless you tick it. Resources it did not create are never shown, changed or removed.
+
+Not run yet against a real AWS account: there is none for the build. The self-test runs the whole wizard's logic
+against a stand-in AWS command line instead.
+
 ## Where projects live
 
 In the app's data folder under `web-studio`, one folder per project: `site.project.json`, `versions/v<n>.json` for each
@@ -157,6 +187,13 @@ filled in, holds no key or token and never starts a Tailscale sign-in by itself;
 refused; that the kit is written with Linux line endings; that image sums are read back; and that the target needs
 Docker and plans the chosen formats and the test boot.
 
-Not checked yet: a real deployment through Docker on the build machine or to a real server over SSH, the appliance
+For AWS it checks, with a stand-in AWS command line and docker: names fit AWS's limits and only plain profile and
+region names reach the command line; the task runs the image by digest on Fargate with no environment or secret; an
+internal load balancer stays internal; the build workflow assumes a role and stores no key; nothing is created
+without a confirmed identity or when the signed-in account changed; a refused call stops the deploy, names the reason,
+keeps what was created for removal, and the registry password never reaches the log; and removal deletes only what was
+recorded, in order, keeping the registry unless asked.
+
+Not checked yet: a real deployment to AWS, a real deployment through Docker on the build machine or to a real server over SSH, the appliance
 build on Windows with Docker Desktop (the same kit is built and boot-tested on Linux by the `Appliance image`
 workflow), and drag and drop with a physical mouse.

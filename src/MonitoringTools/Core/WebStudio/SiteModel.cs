@@ -26,6 +26,8 @@ namespace MonitoringTools.Core.WebStudio
         public List<SiteDeployment> Deployments { get; set; } = new List<SiteDeployment>();
         /// <summary>The appliance image's settings: device name, sign-in page port, disk size and formats.</summary>
         public ApplianceSettings Appliance { get; set; } = new ApplianceSettings();
+        /// <summary>The AWS target's profile, region, reach and every resource it created.</summary>
+        public AwsSettings Aws { get; set; } = new AwsSettings();
 
         private static readonly JsonSerializerOptions Json = new JsonSerializerOptions
         {
@@ -44,6 +46,8 @@ namespace MonitoringTools.Core.WebStudio
             p.Collections ??= new List<SiteCollection>();
             p.Deployments ??= new List<SiteDeployment>();
             p.Appliance ??= new ApplianceSettings();
+            p.Aws ??= new AwsSettings();
+            p.Aws.Resources ??= new List<AwsResource>();
             foreach (var page in p.Pages)
             {
                 page.Root ??= SiteElement.New("page");
