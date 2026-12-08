@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -1603,6 +1603,8 @@ namespace MonitoringTools.UI
             var root = PageRoot("About", "Monitoring Tools " + version, "Clipboard toasts, internet watch and quick commands for Windows.");
             var a = new StackPanel();
             a.Children.Add(CardTitle("Updates", _updateText ?? AutoUpdater.Status));
+            if (ComingSoonBlock() is FrameworkElement coming) a.Children.Add(coming);
+            StartComingSoonWatch();
             a.Children.Add(Switch("Install updates by themselves", "Downloads each new release in the background, checks it against the checksum GitHub publishes, and installs it at a quiet moment: not during a conversion, a game, or a Minecraft server started here. The service is back in a few seconds; nothing to download or restart. On by default.", Settings.Current.AutoUpdate, v => { Settings.Current.AutoUpdate = v; Settings.Save(); }));
             var row = new WrapPanel();
             row.Children.Add(Ui.Button("Check now", async () => await RunUpdateCheck(version), "Btn.Accent", Icons.Restart));
@@ -1634,7 +1636,7 @@ namespace MonitoringTools.UI
             root.Children.Add(Card(p));
 
             var priv = new StackPanel();
-            priv.Children.Add(CardTitle("Privacy", "Clipboard history stays in memory and is gone when the service stops. Copies that password managers mark private are skipped. The only network calls are the connectivity probes and this update check."));
+            priv.Children.Add(CardTitle("Privacy", "Clipboard history stays in memory and is gone when the service stops. Copies that password managers mark private are skipped. The only network calls are the connectivity probes, this update check and, while About is open, reading the public record of a build in progress."));
             root.Children.Add(Card(priv));
             return root;
         }

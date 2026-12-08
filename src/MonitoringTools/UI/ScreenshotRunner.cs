@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -61,6 +61,16 @@ namespace MonitoringTools.UI
                     tcc.Show(); await Task.Delay(1200);
                     await InstallCardSceneAsync(tcc);
                     tcc.Close();
+                    File.WriteAllText(Path.Combine(_dir, "index.json"), JsonSerializer.Serialize(Index, new JsonSerializerOptions { WriteIndented = true }));
+                    App.Current.Shutdown(0);
+                    return;
+                }
+                if (Environment.GetEnvironmentVariable("MT_SHOTS_ONLY") == "comingsoon")   // quick loop for Update coming soon
+                {
+                    var csc = new ControlCentreWindow { Width = 1180, Height = 820 };
+                    csc.Show(); await Task.Delay(1200);
+                    await ComingSoonScenes(csc);
+                    csc.Close();
                     File.WriteAllText(Path.Combine(_dir, "index.json"), JsonSerializer.Serialize(Index, new JsonSerializerOptions { WriteIndented = true }));
                     App.Current.Shutdown(0);
                     return;
@@ -223,6 +233,7 @@ namespace MonitoringTools.UI
                 await VirtualDiskScenes(cc);
                 await HealthScenes(cc);
                 await CleanDropScenes(cc);
+                await ComingSoonScenes(cc);
                 cc.Close();
 
                 var gate = new ConfirmWindow("Uninstall Monitoring Tools?", "This stops the background service, removes it from start-up and deletes the program.", "Uninstall", danger: true);

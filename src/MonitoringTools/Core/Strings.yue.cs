@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -200,7 +200,7 @@ namespace MonitoringTools.Core
             Add("Every change to the project ships as a new release on GitHub.", "項目每次更改都會喺 GitHub 發佈新版本。");
             Add("Check for updates", "檢查更新"); Add("Checking…", "檢查緊…"); Add("Release notes", "版本說明"); Add("Project page", "項目頁面");
             Add("Where things live", "檔案位置"); Add("Program", "程式"); Add("Scripts", "腳本"); Add("Logs", "日誌"); Add("Saved media", "已儲存媒體"); Add("Privacy", "私隱");
-            Add("Clipboard history stays in memory and is gone when the service stops. Copies that password managers mark private are skipped. The only network calls are the connectivity probes and this update check.", "剪貼簿紀錄只留喺記憶體，服務停止就消失。密碼管理員標記為私人嘅複製會被略過。唯一嘅網絡連線係連線探測同呢個更新檢查。");
+            Add("Clipboard history stays in memory and is gone when the service stops. Copies that password managers mark private are skipped. The only network calls are the connectivity probes, this update check and, while About is open, reading the public record of a build in progress.", "剪貼簿紀錄只留喺記憶體，服務停止就消失。密碼管理員標記為私人嘅複製會被略過。唯一嘅網絡連線係連線探測、呢個更新檢查，同埋開住「關於」嗰陣讀取進行緊嘅建置嘅公開紀錄。");
             Add("Could not read the latest version.", "讀取唔到最新版本。"); Add("Version, bundled tools, update check", "版本、內置工具、更新檢查");
 
             // ---- toasts and file kinds
@@ -472,6 +472,7 @@ namespace MonitoringTools.Core
             AddCompose(t);
             AddHealth(t);
             AddCleanMess(t);
+            AddComingSoon(t);
             return t;
         }
 
@@ -551,6 +552,7 @@ namespace MonitoringTools.Core
             AddFn(@"^Search (.+?)( with a pattern)?$", m => "搜尋" + (Language.Yue(m.Groups[1].Value) ?? m.Groups[1].Value) + (m.Groups[2].Success ? "（用正規表示式）" : ""));
             AddFn(@"^No (.+) match “(.*)”\.$", m => "冇" + (Language.Yue(m.Groups[1].Value) ?? m.Groups[1].Value) + "符合「" + m.Groups[2].Value + "」。");
             Add(@"^The pattern is not valid, so nothing is filtered: (.+)$", "表達式無效，所以冇篩選任何嘢：$1");
+            AddComingSoonPatterns(p);
             AddCleanMessPatterns(p);
             AddHealthPatterns(p);   // last: its broad patterns never shadow another page's
             return p;
