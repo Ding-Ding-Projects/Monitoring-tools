@@ -1,0 +1,170 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-08T12:00:00Z"
+  },
+  "title": "Control Centre Redesign, pages B",
+  "launch": {
+    "view": "canvas",
+    "page": "servers"
+  },
+  "pages": [
+    {
+      "id": "servers",
+      "name": "Servers and AI"
+    },
+    {
+      "id": "automation",
+      "name": "Automation"
+    },
+    {
+      "id": "settings",
+      "name": "Settings and help"
+    }
+  ],
+  "boards": {
+    "ServersPages.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 1561,
+      "title": "6 · Servers and AI: every page",
+      "page": "servers",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ServersNarrow.dc.html": {
+      "x": 0,
+      "y": 1681,
+      "w": 1256,
+      "h": 1147,
+      "title": "7 · Servers and AI at 360 px",
+      "page": "servers",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AutomationPages.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 1314,
+      "title": "8 · Automation: every page",
+      "page": "automation",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AutomationNarrow.dc.html": {
+      "x": 0,
+      "y": 1434,
+      "w": 1256,
+      "h": 1147,
+      "title": "9 · Automation at 360 px",
+      "page": "automation",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "SettingsPages.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 1528,
+      "title": "10 · Settings and help: every page",
+      "page": "settings",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "SettingsNarrow.dc.html": {
+      "x": 0,
+      "y": 1648,
+      "w": 1256,
+      "h": 1147,
+      "title": "11 · Settings and help at 360 px",
+      "page": "settings",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "ServersPages.dc.html",
+    "ServersNarrow.dc.html",
+    "AutomationPages.dc.html",
+    "AutomationNarrow.dc.html",
+    "SettingsPages.dc.html",
+    "SettingsNarrow.dc.html"
+  ],
+  "notes": {
+    "t-servers": {
+      "x": 0,
+      "y": -300,
+      "text": "Servers and AI: Minecraft and Local AI as two sub-pages, each with section tabs",
+      "kind": "title1",
+      "maxW": 1936,
+      "page": "servers"
+    },
+    "sticky-servers": {
+      "x": 1576,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "servers",
+      "text": "Minecraft with five sections (Servers, Running, Players, World, Care) under a shared server bar, and Local AI with four (Models, Catalogue, Chat, Troubleshoot). Every card is a coverage id from IA.md with labels from the app source. Empty state: Loaded in memory. Error state: Troubleshoot, port in use.\n\nTry: the rail sub-pages, the section tabs, the sub-page and section Tweaks, theme light, motion off.\n\nUnbuilt: all of it. Real server lists, live player counts and the model catalogue are sample data."
+    },
+    "sticky-servers-narrow": {
+      "x": 1296,
+      "y": 1681,
+      "w": 360,
+      "maxW": 360,
+      "page": "servers",
+      "text": "Three phones at 360 px: Minecraft Running, Local AI Models, Local AI Chat. Section tabs become a scrolling chip row; the bottom bar has More active.\n\nTry: accent and theme Tweaks.\n\nUnbuilt: the narrow layout does not exist in the app yet."
+    },
+    "t-automation": {
+      "x": 0,
+      "y": -300,
+      "text": "Automation: Shortcuts and scripts, Code and GitHub, Game mode and Schedules",
+      "kind": "title1",
+      "maxW": 1936,
+      "page": "automation"
+    },
+    "sticky-automation": {
+      "x": 1576,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "automation",
+      "text": "Four sub-pages. Shortcuts and Code use section tabs. Both not set yet pointers (:push message, VS Code not found) carry the quick add box beside them. Game mode lives here as decided. Error state: a failed publish on Code and GitHub.\n\nTry: the rail, the section tabs, the quick add fields, the sub-page Tweak.\n\nUnbuilt: the page split and quick add; the settings themselves exist today on the old tabs."
+    },
+    "sticky-automation-narrow": {
+      "x": 1296,
+      "y": 1434,
+      "w": 360,
+      "maxW": 360,
+      "page": "automation",
+      "text": "Three phones at 360 px: Shortcuts, Code and GitHub Editor, Schedules. Quick add stacks, wide choices become menus, rows wrap their control under the label.\n\nTry: accent and theme Tweaks.\n\nUnbuilt: the narrow layout."
+    },
+    "t-settings": {
+      "x": 0,
+      "y": -300,
+      "text": "Settings and help: eight short pages instead of one long Settings list",
+      "kind": "title1",
+      "maxW": 1936,
+      "page": "settings"
+    },
+    "sticky-settings": {
+      "x": 1576,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "settings",
+      "text": "Appearance, Language and voice, Modes, Safety and locks, Records and exports, Service, Help, About and updates. Appearance, Safety and Records use section tabs. Service carries the Command line card in its Not on PATH yet state; About carries Update coming soon inside Updates. The install takeover switch stays on Clipboard; Appearance points to it. Empty state: Tickets. Error state: Changelog failed to load.\n\nTry: the rail, the section tabs, the sub-page and section Tweaks, theme light, motion off.\n\nUnbuilt: the split into pages, Update coming soon and the Command line card."
+    },
+    "sticky-settings-narrow": {
+      "x": 1296,
+      "y": 1648,
+      "w": 360,
+      "maxW": 360,
+      "page": "settings",
+      "text": "Three phones at 360 px: Appearance Theme and size, About and updates, Safety and locks Authenticator.\n\nTry: accent and theme Tweaks.\n\nUnbuilt: the narrow layout."
+    }
+  }
+}
