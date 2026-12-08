@@ -331,13 +331,15 @@ namespace MonitoringTools.UI
                 var wrap = new WrapPanel();
                 foreach (var (key, label) in keys)
                 {
-                    var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 16, 8) };
+                    // a dock, not a horizontal stack, so a long label wraps within the line instead of running off it
+                    var row = new DockPanel { Margin = new Thickness(0, 0, 16, 8), LastChildFill = true };
                     var keyText = new TextBlock { Text = key, FontFamily = Font("F.Mono"), FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center };
                     keyText.SetResourceReference(TextBlock.ForegroundProperty, "B.Text");
                     Core.Language.SetLiteral(keyText, true);
                     var cap2 = new Border { Child = keyText, CornerRadius = new CornerRadius(6), BorderThickness = new Thickness(1, 1, 1, 2), Padding = new Thickness(7, 2, 7, 2), MinWidth = 24, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
                     cap2.SetResourceReference(Border.BackgroundProperty, "B.Sunken");
                     cap2.SetResourceReference(Border.BorderBrushProperty, "B.CardEdge");
+                    DockPanel.SetDock(cap2, Dock.Left);
                     row.Children.Add(cap2);
                     var l = new TextBlock { Text = label, FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
                     l.SetResourceReference(TextBlock.ForegroundProperty, "B.Text");

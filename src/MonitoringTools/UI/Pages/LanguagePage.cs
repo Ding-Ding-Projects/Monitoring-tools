@@ -253,7 +253,7 @@ namespace MonitoringTools.UI
 
             // test and stop
             var status = new TextBlock { Style = Ui.Style("T.Body"), Foreground = Ui.Res("B.Amber"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0), Visibility = Visibility.Collapsed };
-            var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 0) };
+            var buttons = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };   // wraps at large text instead of cutting off Stop
             var test = Ui.Button("Test voice", () => { status.Visibility = Visibility.Collapsed; Narrator.Test(); }, "Btn.Accent", Icons.Play);
             test.ToolTip = "Speaks a short sentence in the current language so you can hear the voice and speed.";
             var stop = Ui.Button("Stop speaking", () => Narrator.Stop(), "Btn.Ghost", Icons.Pause);

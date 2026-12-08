@@ -58,7 +58,8 @@ namespace MonitoringTools.UI
             // A Material 3 filled field with its label above the box, so each PIN or password box says what it is for.
             var p = new PasswordBox
             {
-                Width = maxLength > 12 ? 280 : 200, MaxLength = maxLength, Margin = new Thickness(0, 0, 12, 8), HorizontalAlignment = HorizontalAlignment.Left,
+                // at least the box's usual width, wider when its label needs it at large text, so the label is never cut off
+                MinWidth = maxLength > 12 ? 280 : 200, MaxWidth = 440, MaxLength = maxLength, Margin = new Thickness(0, 0, 12, 8), HorizontalAlignment = HorizontalAlignment.Left,
                 Foreground = Ui.Res("B.Text"), CaretBrush = Ui.Res("B.Mint"), FontSize = 14, Tag = name
             };
             p.Template = (ControlTemplate)System.Windows.Markup.XamlReader.Parse(

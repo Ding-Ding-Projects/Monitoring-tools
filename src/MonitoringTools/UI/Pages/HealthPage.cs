@@ -341,7 +341,7 @@ namespace MonitoringTools.UI
                 g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 var text = new StackPanel { Margin = new Thickness(6, 0, 0, 0) };
                 var titleRow = new WrapPanel();
-                titleRow.Children.Add(new TextBlock { Text = t.Title, FontSize = 14, Foreground = Ui.Res("B.Text"), FontFamily = Ui.Font("F.Body"), Margin = new Thickness(0, 0, 8, 0) });
+                titleRow.Children.Add(new TextBlock { Text = t.Title, FontSize = 14, Foreground = Ui.Res("B.Text"), FontFamily = Ui.Font("F.Body"), Margin = new Thickness(0, 0, 8, 0), TextWrapping = TextWrapping.Wrap });
                 if (t.NeedsAdmin && !ServiceHost.IsElevated) titleRow.Children.Add(DialogParts.Pill("needs administrator for some files", "amber"));
                 text.Children.Add(titleRow);
                 text.Children.Add(new TextBlock { Text = t.Detail, FontSize = 12, Foreground = Ui.Res("B.TextMute"), FontFamily = Ui.Font("F.Body"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
