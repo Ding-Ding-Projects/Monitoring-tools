@@ -295,11 +295,11 @@ When the public IP address changes, a dialog shows the old and new address, and 
 Line counts are produced by the release workflow with `node scripts/line-counts.mjs` and published in each release's notes. The block below is refreshed from the latest release by that workflow; until the first release that runs it, it shows no figures rather than invented ones.
 
 <!-- release-figures:start -->
-Figures from release v1.0.77 (commit `a643f2683b81`), refreshed automatically by the release workflow. The release notes are the record; this is a convenience copy.
+Figures from release v1.0.78 (commit `3932962358f4`), refreshed automatically by the release workflow. The release notes are the record; this is a convenience copy.
 
-- Project total: 140,398 lines (129,313 non-blank); grand total with excluded rows: 174,501 lines.
-- Source 110,308, tests 15,013, styles and markup 2,003, documentation 10,026, configuration and data 3,048.
-- Agent-written surviving lines: 140,398 of 140,398, by `git blame`.
+- Project total: 140,409 lines (129,321 non-blank); grand total with excluded rows: 174,548 lines.
+- Source 110,309, tests 15,013, styles and markup 2,003, documentation 10,036, configuration and data 3,048.
+- Agent-written surviving lines: 140,409 of 140,409, by `git blame`.
 - Human time estimate: about 2,420 to 6,022 working days for one person, an estimate rather than a measurement (method below).
 <!-- release-figures:end -->
 

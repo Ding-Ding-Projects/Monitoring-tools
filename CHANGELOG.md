@@ -6,8 +6,19 @@ releases published after that feature was added.
 
 ## Unreleased
 
-Commits after v1.0.77, up to `690cfd2`.
+Commits after v1.0.78, up to `052f8d0`.
 
+- Let every install result take over the screen, and draw the command line card ([`052f8d0`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/052f8d0293335f8a1686d4e9d0ba207f3e064535))
+- Refresh screenshots for v1.0.78 ([`94e90e6`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/94e90e6d401c37e73b55a298496af6b589d824c0))
+- Put the monitoring-tools command on PATH when the app installs ([`cffadc2`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/cffadc2d223c33f9193c04f97f3019358df34b4e))
+- Give each build stage its real times, filter the problem list, stack the stages when narrow ([`b3c07ae`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/b3c07ae7c119d3cca374ebb97ddad63b81c284ae))
+
+## 1.0.78 (2026-12-07)
+
+[Release page](https://github.com/Ding-Ding-Projects/Monitoring-tools/releases/tag/v1.0.78)
+
+- Give each drive name its own wrapping line on the health page ([`3932962`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/3932962358f499e186b6bca46f87f259f3397744))
+- Record v1.0.77 figures and changelog ([`78e93d6`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/78e93d6078f80a1911900900cc2c56f1aedd788f))
 - Refresh screenshots for v1.0.77 ([`690cfd2`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/690cfd2e2031c593fb66084d29ddb936849853cf))
 
 ## 1.0.77 (2026-12-07)
