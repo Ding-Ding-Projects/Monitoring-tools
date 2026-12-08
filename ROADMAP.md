@@ -60,6 +60,7 @@ finished (a dropped item would be struck through or moved to the last section wi
 
 ## Still to build from the shared app requirements
 
+- [ ] Web app builder studio: element palette, drag-and-drop canvas, layers, an inspector for every setting of every element, pages, themes, data, responsive preview, undo, and one-click deploy to this computer, a server over SSH, the appliance image, AWS containers and the AWS appliance image (designed in `design/web-studio/`, published to the hosted design canvas; not built)
 - [ ] Regex builder parity: flavour comparison, a step debugger, benchmarks, file and folder search, test cases, editable code templates (see [the parity ledger](docs/features/search/regexbuddy-parity.md))
 - [ ] Settings matches from other pages listed inline under a page search (today: Search every page opens the palette)
 - [ ] Deeper Ollama, world generator and drawing features (see their docs), QR pairing, a passkey route

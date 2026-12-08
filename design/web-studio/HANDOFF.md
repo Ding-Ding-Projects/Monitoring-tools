@@ -1,0 +1,79 @@
+# Web studio: design handoff
+
+Design boards for the web app builder: a docked studio for building web apps and sites by drag and drop, with settings
+for every element and one-click deployment. The artboards (`*.dc.html`) are design references, not shipped code;
+nothing here is built in the app yet.
+
+The boards load `./support.js`, which the design tool supplies; it is not stored in the repository. Fonts are the
+repository's Roboto and Roboto Mono, copied into `fonts/`. Icons are stroke icons drawn for these boards.
+
+## Pages and boards
+
+| Page | Board | What it shows | Tweaks |
+| --- | --- | --- | --- |
+| Web studio: the studio (`hb-studio`) | 1 · `Studio.dc.html` | The studio window: Elements, Layers and Pages on the left, the page being edited in the middle, the inspector on the right with nine kinds of setting (Content, Layout, Style, States, Responsive, Data, Actions, Accessibility, Advanced), undo and redo, breakpoints, Preview and Deploy. | accent, motion, theme, stage (idle, dragging, selected) |
+| Web studio: one-click deploy (`hb-deploy`) | 2 · `Deploy.dc.html` | The Deploy panel: this computer, a hosting machine over SSH, the appliance image, AWS containers behind a load balancer, the AWS appliance image; the plan before anything is created; billed resources, internal by default and the required tick for AWS; stages with times; the live log; the verified link; the version history with roll back. | accent, motion, theme, target, stage (choose, deploying, live, failed) |
+| Web studio: data, preview and narrow (`hb-more`) | 3 · `Preview.dc.html` | Collections and forms that elements bind to, theme tokens, preview at three widths, the generated project with its Dockerfile and Compose file, the studio at 720 and 390 px, and each motion with its reduced end state. | accent, motion, theme |
+
+Each board has a sticky note beside it on the canvas and a page title above it.
+
+## Interactions on the boards
+
+- Studio: the Elements, Layers and Pages tabs switch; Layers rows select an element; inspector tabs switch; the
+  breakpoint buttons switch.
+- Deploy: clicking a target switches the plan, the link and the history.
+
+## Build notes
+
+1. **Studio shell.** Top bar (project, saved version, undo and redo, breakpoints, zoom, Preview, Deploy), a left panel
+   with Elements, Layers and Pages tabs, the canvas, the inspector and a status bar. Panels resize and dock; at 720 px
+   they become tabs along the bottom, at 390 px sheets that slide up.
+2. **Elements.** Every palette tile places a real working element. Categories: Layout, Basic, Navigation, Content,
+   Forms, Data and embeds, Saved components. The palette search carries the app's regex builder.
+3. **Drag and drop.** The dragged tile stays dashed in the palette; the page shows an insertion line with a label naming
+   the parent and position, snapping guides and spacing. Esc cancels. The layers tree marks the drop target and moves
+   in step with the canvas.
+4. **Inspector.** Nine sections; every value has a reset; values set only for a breakpoint carry a dot and the
+   Responsive section can reset a breakpoint to desktop. Colours use the app's colour picker. Nothing selected shows the
+   page and an empty state, not stale fields.
+5. **Deploy.** The plan lists every step before anything is created. For AWS: the billed resources, internal or
+   internet-facing chosen explicitly (internal by default), and the tick are required. The link is shown only after a
+   real request answers. A failed health check keeps the previous version live and names the cause.
+6. **Data and project.** Collections, forms and data sources; theme tokens that elements reference; the generated
+   project is readable source with its own Dockerfile and Compose file, exportable at any time.
+
+## Motion
+
+| Motion | Timing | Reduced motion end state |
+| --- | --- | --- |
+| Drag lift (ghost tile) | 2.4 s float | tile shown in place, no float |
+| Insertion line | 1 s pulse | solid line |
+| Selection tag | 300 ms pop | tag shown in place |
+| Inspector section | 320 ms slide | section shown in place |
+| Tab indicator | 300 ms grow | indicator in place |
+| Deploy stage tick | 350 ms pop | tick shown |
+| Running stage | 1 s spinner ring | ring shown still |
+| Live dot | 2.4 s breathe | still dot, the word "Live" stays |
+
+The motion Tweak and the system reduced motion setting both stop every animation and transition.
+
+## Frames
+
+Renders of the boards in the design tool's viewer at 1440 px, in `frames/`:
+
+| Frame | Board and state |
+| --- | --- |
+| `studio-selected-dark.png` | Studio, an element selected, Layers tab, Content section |
+| `studio-dragging-dark.png` | Studio, dragging a Card into the grid, Elements tab |
+| `deploy-live-dark.png` | Deploy, AWS container service, live |
+| `preview-dark.png`, `preview-narrow-dark.png` | Data, theme, preview and code; narrow windows and motion |
+
+## Not decided yet
+
+- The product name in the app (the boards say "Web studio").
+- Whether the studio opens as its own window or as a Control centre page.
+- Which saved components ship built in.
+
+## Review
+
+See `REHEARSAL.md`.

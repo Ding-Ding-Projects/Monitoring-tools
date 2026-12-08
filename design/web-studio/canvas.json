@@ -1,0 +1,114 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-08T11:19:07Z"
+  },
+  "title": "Web Studio Design",
+  "launch": {
+    "view": "canvas",
+    "page": "hb-studio"
+  },
+  "pages": [
+    {
+      "id": "hb-studio",
+      "name": "Web studio: the studio"
+    },
+    {
+      "id": "hb-deploy",
+      "name": "Web studio: one-click deploy"
+    },
+    {
+      "id": "hb-more",
+      "name": "Web studio: data, preview and narrow"
+    }
+  ],
+  "boards": {
+    "Studio.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1240,
+      "title": "1 · Web studio: drag, drop and configure",
+      "page": "hb-studio",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Deploy.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1180,
+      "title": "2 · One-click deploy: local, server, appliance, AWS",
+      "page": "hb-deploy",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Preview.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1640,
+      "title": "3 · Data, theme, preview, code and narrow widths",
+      "page": "hb-more",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Studio.dc.html",
+    "Deploy.dc.html",
+    "Preview.dc.html"
+  ],
+  "notes": {
+    "sticky-hb-studio": {
+      "x": 1480,
+      "y": 0,
+      "w": 360,
+      "text": "The web app studio. Elements palette, the page, the layers tree and an inspector with nine kinds of setting for the selected element. Try: stage Tweak (idle, dragging, selected), click layers rows, inspector tabs and the breakpoint switch. Not built in the app yet.",
+      "page": "hb-studio",
+      "fill": "teal"
+    },
+    "t-hb-studio": {
+      "x": 0,
+      "y": -300,
+      "text": "Web studio: drag and drop with per-element settings",
+      "kind": "title1",
+      "maxW": 1840,
+      "page": "hb-studio"
+    },
+    "sticky-hb-deploy": {
+      "x": 1480,
+      "y": 0,
+      "w": 360,
+      "text": "The Deploy panel: this computer, a hosting machine over SSH, the appliance image, AWS containers behind a load balancer and the AWS appliance image. Try: target and stage Tweaks (choose, deploying, live, failed) and clicking targets. The billed list, internal by default and the tick are required before anything is created. Not built yet.",
+      "page": "hb-deploy",
+      "fill": "teal"
+    },
+    "t-hb-deploy": {
+      "x": 0,
+      "y": -300,
+      "text": "One-click deploy to every hosting form, with the plan and the cost shown first",
+      "kind": "title1",
+      "maxW": 1840,
+      "page": "hb-deploy"
+    },
+    "sticky-hb-more": {
+      "x": 1480,
+      "y": 0,
+      "w": 360,
+      "text": "Everything around the canvas: collections and forms elements bind to, theme tokens, preview at three widths, the generated project with its Dockerfile, the studio at 720 and 390 px, and each motion with its reduced end state. Static board; accent, motion and theme Tweaks.",
+      "page": "hb-more",
+      "fill": "teal"
+    },
+    "t-hb-more": {
+      "x": 0,
+      "y": -300,
+      "text": "Data, theme, preview, the generated project and narrow widths",
+      "kind": "title1",
+      "maxW": 1840,
+      "page": "hb-more"
+    }
+  },
+  "designSystems": []
+}
