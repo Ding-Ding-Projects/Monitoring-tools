@@ -69,6 +69,58 @@ namespace MonitoringTools.Core
             Add("Open", "打開"); Add("Copy link", "複製連結");
             Add("Live · version {0} · {1}", "上線咗 · 第 {0} 版 · {1}");
             Add("The deployment did not finish", "部署未做完");
+            // hosting machines over SSH
+            Add("Add a hosting machine", "加一部託管機"); Add("Hosting machine", "託管機"); Add("Saved hosting machines", "儲存咗嘅託管機"); Add("The hosting machine", "託管機");
+            Add("Name", "名"); Add("Address", "地址"); Add("User", "用戶"); Add("SSH port", "SSH 埠"); Add("Folder on the server", "伺服器上面嘅資料夾");
+            Add("How it shows in the Deploy panel.", "喺部署面板顯示嘅名。"); Add("Host name or IP address on your network.", "喺你網絡上嘅主機名或者 IP 地址。");
+            Add("Needs to run docker without a password.", "要唔使密碼都行到 docker。"); Add("Each site gets its own folder inside it; nothing else is touched.", "每個網站喺入面有自己嘅資料夾；其他嘢一律唔掂。");
+            Add("Sign in with", "用乜登入"); Add("Use another key file…", "用另一個鎖匙檔…"); Add("Use the SSH agent", "用 SSH 代理");
+            Add("Your SSH key and agent. No password is asked for or stored.", "用你嘅 SSH 鎖匙同代理。唔會問密碼，亦唔會儲密碼。");
+            Add("The key file {0} and no other. No password is asked for or stored.", "淨係用鎖匙檔 {0}。唔會問密碼，亦唔會儲密碼。");
+            Add("Choose the private key to sign in with", "揀登入用嘅私人鎖匙");
+            Add("Check the connection", "檢查連線"); Add("Read-only checks. Nothing is copied or started yet.", "淨係讀嘅檢查。未會複製或者啟動任何嘢。");
+            Add("Connection checks", "連線檢查");
+            Add("Give the machine a name.", "幫部機改個名。"); Add("Type a host name or IP address, such as nas-01.local or 192.168.1.20.", "輸入主機名或者 IP 地址，例如 nas-01.local 或者 192.168.1.20。");
+            Add("Type the user name to sign in as, such as deploy.", "輸入登入用嘅用戶名，例如 deploy。"); Add("The SSH port is a number from 1 to 65535.", "SSH 埠係 1 至 65535 之間嘅數字。");
+            Add("The folder starts with ~/ or / and uses letters, digits, dots, dashes, underscores and slashes.", "資料夾要以 ~/ 或者 / 開頭，只可以用字母、數字、點、橫線、底線同斜線。");
+            Add("Reach the server", "連到伺服器"); Add("Host key", "主機鎖匙"); Add("Sign in", "登入"); Add("Docker with Compose", "Docker 同 Compose"); Add("Folder is writable", "資料夾寫得入");
+            Add("Reach {0} on port {1}", "經 {1} 埠連到 {0}"); Add("Sign in as {0}", "以 {0} 登入"); Add("the server", "伺服器");
+            Add("A connection from this computer to the SSH port.", "由呢部電腦連去 SSH 埠。"); Add("Compared with the key you approved.", "同你批准過嘅鎖匙對比。");
+            Add("With your key, in batch mode so it never prompts.", "用你嘅鎖匙，用批次模式，所以永遠唔會彈出嚟問。");
+            Add("docker info and docker compose version on the server.", "喺伺服器行 docker info 同 docker compose version。"); Add("The folder is created if needed and must be writable.", "有需要就開資料夾，而且一定要寫得入。");
+            Add("passed", "通過"); Add("failed", "失敗"); Add("needs your approval", "要你批准"); Add("running", "行緊"); Add("waiting", "等緊");
+            Add("First contact: compare the fingerprint, then approve it.", "第一次連線：先對清楚指紋，再批准。");
+            Add("The host key changed since it was approved. Nothing was sent and nothing ran.", "主機鎖匙同批准嗰陣唔同咗。乜都冇傳送，乜都冇行。");
+            Add("signed in", "登入咗"); Add("Cancelled.", "取消咗。");
+            Add("Fill in the address, then check the connection", "填好地址，再檢查連線");
+            Add("Five read-only checks run in order. The host key is shown for approval before anything signs in.", "五項淨係讀嘅檢查會順序行。登入之前會先顯示主機鎖匙俾你批准。");
+            Add("First contact with {0}: is this its key?", "第一次連去 {0}：呢條係咪佢嘅鎖匙？");
+            Add("The server sent this host key. Approve it only if it matches what the server itself shows. After approval the key is remembered, and any later change stops every deploy.",
+                "伺服器傳咗呢條主機鎖匙過嚟。要同伺服器自己顯示嘅一模一樣先好批准。批准之後會記住，之後一有改變，所有部署都會停。");
+            Add("Sent now", "而家傳嚟");
+            Add("Run it on the server, or read it from the server's own screen, and compare every character.", "喺伺服器行呢句，或者睇伺服器自己個畫面，逐個字對清楚。");
+            Add("It matches: approve and remember", "一樣：批准並記住"); Add("Approved {0}.", "批准咗 {0}。"); Add("Not approved. Nothing signed in.", "冇批准。乜都冇登入。");
+            Add("The host key changed since you approved it", "主機鎖匙同你批准嗰陣唔同咗");
+            Add("Nothing was sent and nothing ran. This happens after a reinstall, and also when something is pretending to be the server.", "乜都冇傳送，乜都冇行。重裝之後會咁，有嘢扮緊伺服器都會咁。");
+            Add("Approved {0}", "{0} 批准"); Add("Approved", "批准咗"); Add("approved", "批准咗"); Add("Forget the old key…", "忘記舊鎖匙…");
+            Add("Forgetting it asks for confirmation, then the new key has to be approved like a first contact.", "忘記之前會問你確認，之後新鎖匙要好似第一次連線咁再批准。");
+            Add("{0} is ready to host sites", "{0} 準備好託管網站");
+            Add("Key approved, signed in as {0}, Docker {1} with Compose {2}, and {3} is writable.", "鎖匙批准咗，以 {0} 登入咗，Docker {1} 同 Compose {2}，而且 {3} 寫得入。");
+            Add("Save hosting machine", "儲存託管機"); Add("Check again", "再檢查"); Add("Docker is not ready on {0}", "{0} 上面嘅 Docker 未準備好"); Add("The check stopped", "檢查停咗");
+            Add("Install Docker Engine with the Compose plugin on the server and let this user run it, then check again.", "喺伺服器裝 Docker Engine 同 Compose 插件，俾呢個用戶用得，然後再檢查。");
+            Add("Save without checking", "唔檢查住儲存"); Add("Copy", "複製"); Add("Copied.", "複製咗。");
+            Add("Forget the approved host key?", "忘記批准咗嘅主機鎖匙？"); Add("Forget the key", "忘記鎖匙");
+            Add("Deploys to {0} stop until a new key is compared and approved. Do this only if you know the server was reinstalled or its keys were replaced.",
+                "部署去 {0} 會停，直至新鎖匙對過同批准咗。確定伺服器重裝過或者換過鎖匙先好咁做。");
+            Add("The old key is forgotten. Check the connection to compare the new one.", "舊鎖匙忘記咗。檢查連線嚟對比新嗰條。");
+            Add("Saved {0}.", "儲存咗 {0}。"); Add("None yet.", "暫時未有。"); Add("Key not approved", "鎖匙未批准"); Add("Not ready", "未準備好");
+            Add("Passed all five checks last time. Check again before relying on it.", "上次五項檢查全部通過。用之前再檢查一次。");
+            Add("Needs a hosting machine", "要一部託管機"); Add("Check or edit {0}", "檢查或者修改 {0}");
+            Add("Copies the site to your own server and starts it there with Docker Compose. The host key is checked before anything runs.", "將網站複製去你自己嘅伺服器，喺嗰度用 Docker Compose 啟動。行任何嘢之前會先檢查主機鎖匙。");
+            Add("Add a hosting machine first, then pass its five checks.", "先加一部託管機，再通過佢嘅五項檢查。"); Add("Choose a hosting machine that passed its five checks.", "揀一部通過咗五項檢查嘅託管機。");
+            Add("Add a hosting machine: address, user, port and folder", "加一部託管機：地址、用戶、埠同資料夾"); Add("Approve its host key by fingerprint", "用指紋批准佢嘅主機鎖匙");
+            Add("Pass five read-only checks", "通過五項淨係讀嘅檢查"); Add("Then deploy in one click", "之後一㩒就部署");
+            Add("Check the server", "檢查伺服器"); Add("Copy to the server", "複製去伺服器"); Add("Build and start it", "建立並啟動");
             Add("Export the site", "匯出網站"); Add("Build the image", "建立映像"); Add("Start it", "啟動"); Add("Check health", "檢查狀態"); Add("Live", "上線");
         }
     }

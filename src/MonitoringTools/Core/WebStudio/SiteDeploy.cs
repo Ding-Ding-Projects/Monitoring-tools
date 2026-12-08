@@ -37,8 +37,11 @@ namespace MonitoringTools.Core.WebStudio
     {
         public const string Local = "local", Host = "host", Appliance = "appliance", Aws = "aws", AwsImage = "awsimage";
         public static readonly string[] StageNames = { "Export the site", "Build the image", "Start it", "Check health", "Live" };
+        public static readonly string[] HostStageNames = { "Export the site", "Check the server", "Copy to the server", "Build and start it", "Check health", "Live" };
 
-        public static IReadOnlyList<DeployTarget> Targets(SiteProject p, bool dockerReady)
+        public static string[] StagesFor(string target) => target == Host ? HostStageNames : StageNames;
+
+        public static IReadOnlyList<DeployTarget> Targets(SiteProject p, bool dockerReady, HostMachine host = null)
         {
             var later = "Not available in this version yet. It is designed and on the roadmap; nothing is created until it is built and tested.";
             return new[]
@@ -60,8 +63,20 @@ namespace MonitoringTools.Core.WebStudio
                 new DeployTarget
                 {
                     Id = Host, Name = "A hosting machine over SSH",
-                    Description = "Copies the image to your own server and starts it there. The host key is checked before anything runs.",
-                    Blocked = later, Plan = new[] { "Build the image", "Approve the host key", "Copy and start it on the server", "Check health and show the link" }
+                    Description = "Copies the site to your own server and starts it there with Docker Compose. The host key is checked before anything runs.",
+                    Blocked = host == null ? (SiteHosts.All.Count == 0 ? "Add a hosting machine first, then pass its five checks." : "Choose a hosting machine that passed its five checks.")
+                            : !host.Ready ? "Check " + host.Name + " again: it has not passed all five checks." : null,
+                    Plan = host == null
+                        ? new[] { "Add a hosting machine: address, user, port and folder", "Approve its host key by fingerprint", "Pass five read-only checks", "Then deploy in one click" }
+                        : new[]
+                        {
+                            "Export version " + p.Version + " and pack it",
+                            "Check " + host.Name + ": reach it, compare the host key with the one approved, sign in with your key",
+                            "Copy it to " + SiteHosts.ReleaseFolder(host, p) + " on " + host.Address + "; earlier versions stay there for roll back",
+                            "Build and start it with Docker Compose on port " + p.Port + " (project mt-site-" + SiteGenerator.Slug(p.Name) + ")",
+                            "Check health: GET http://" + host.Address + ":" + p.Port + "/health from this computer, up to 10 tries within 60 seconds",
+                            "Show the link only after it answers",
+                        }
                 },
                 new DeployTarget
                 {
@@ -149,6 +164,91 @@ namespace MonitoringTools.Core.WebStudio
             catch (OperationCanceledException) { return Fail(rec, started, "Cancelled. Anything already started keeps running until you stop it."); }
             catch (Exception ex) { return Fail(rec, started, ex.Message); }
         }
+
+        /// <summary>
+        /// Deploys the project to a hosting machine over SSH: export, check the server (the approved host key must match),
+        /// copy the site into its own release folder, build and start it with Compose, then check health with real requests
+        /// from this computer. The link is shown only after it answers; a failed check names the cause.
+        /// </summary>
+        public static async Task<SiteDeployment> DeployHostAsync(SiteProject p, HostMachine h, Action<int, string> stage, Action<string> log, CancellationToken ct)
+        {
+            var started = DateTime.Now;
+            var rec = new SiteDeployment { Version = p.Version, Target = Host, HostId = h.Id, At = started };
+            var folder = Path.Combine(SiteStore.FolderOf(p), "build");
+            var project = "mt-site-" + SiteGenerator.Slug(p.Name);
+            var release = SiteHosts.ReleaseFolder(h, p);
+            try
+            {
+                stage(0, "running"); log("export  version " + p.Version + " → " + folder);
+                SiteStore.SaveVersion(p);
+                SiteStore.Export(p, folder);
+                var packed = SiteHosts.Pack(folder);
+                log("pack    " + packed.Length.ToString("N0") + " bytes");
+                stage(0, "done");
+
+                stage(1, "running");
+                var check = await SiteHosts.CheckAsync(h, (i, state, note) => { if (state != HostCheckState.Running) log("check   " + SiteHosts.CheckNames[i] + ": " + (state == HostCheckState.Passed ? "passed" : state == HostCheckState.NeedsApproval ? "needs approval" : "failed") + (string.IsNullOrEmpty(note) ? "" : " · " + note)); }, ct);
+                if (check.State != HostCheckState.Passed)
+                {
+                    h.Ready = false; h.CheckedAt = DateTime.Now; h.CheckNote = check.Note; SiteHosts.Put(h);
+                    stage(1, "failed");
+                    return Fail(rec, started, check.KeyChanged ? "The host key of " + h.Name + " changed since it was approved, so nothing was sent. Open the machine to compare and decide." : check.Note);
+                }
+                stage(1, "done");
+
+                stage(2, "running"); log("copy    → " + h.Label + "  " + release);
+                var copy = await SiteHosts.CopyAsync(h, packed, release, ct);
+                foreach (var l in (copy.Out ?? "").Split('\n').Where(x => x.Trim().Length > 0)) log("        " + l.Trim());
+                if (copy.Code != 0) { stage(2, "failed"); return Fail(rec, started, "The copy to " + h.Name + " did not finish (ssh exited " + copy.Code + "). The log above says why."); }
+                stage(2, "done");
+
+                stage(3, "running");
+                var up = "cd " + release + " && docker compose -p " + project + " up -d --build --remove-orphans";
+                log("ssh     " + up);
+                var r = await Task.Run(() => SiteHosts.Ssh(h, up, 15 * 60 * 1000), ct);
+                foreach (var l in (r.Out ?? "").Split('\n').Where(x => x.Trim().Length > 0)) log("        " + l.Trim());
+                if (r.Code != 0) { stage(3, "failed"); return Fail(rec, started, "Docker Compose on " + h.Name + " did not start it (exit " + r.Code + "). The port may be in use there."); }
+                stage(3, "done");
+
+                stage(4, "running");
+                var url = "http://" + (h.Address.Contains(':') ? "[" + h.Address + "]" : h.Address) + ":" + p.Port + "/";
+                using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(5) })
+                {
+                    for (int i = 1; i <= 10; i++)
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        try
+                        {
+                            var sw = Stopwatch.StartNew();
+                            var resp = await http.GetAsync(url + "health", ct);
+                            log("health  GET " + url + "health  " + (int)resp.StatusCode + "  " + sw.ElapsedMilliseconds + " ms  (" + i + "/10)");
+                            if (resp.IsSuccessStatusCode)
+                            {
+                                stage(4, "done"); stage(5, "done");
+                                rec.Ok = true; rec.Url = url; rec.Seconds = (DateTime.Now - started).TotalSeconds;
+                                rec.Note = h.Name + " answered " + (int)resp.StatusCode + " in " + sw.ElapsedMilliseconds + " ms";
+                                log("live    " + url);
+                                return rec;
+                            }
+                        }
+                        catch (Exception ex) when (!(ex is OperationCanceledException && ct.IsCancellationRequested)) { log("health  waiting  (" + i + "/10): " + ex.Message); }
+                        await Task.Delay(6000, ct);
+                    }
+                }
+                // Tell a firewall apart from a site that never started: ask the server itself.
+                var inside = await Task.Run(() => SiteHosts.Ssh(h, "wget -qO- http://127.0.0.1:" + p.Port + "/health || curl -fsS http://127.0.0.1:" + p.Port + "/health", 30000), ct);
+                stage(4, "failed");
+                return Fail(rec, started, inside.Code == 0
+                    ? "It answers on " + h.Name + " itself, but not from this computer: a firewall on the server or the network may block port " + p.Port + "."
+                    : "The site never answered GET /health within 60 seconds, from here or on " + h.Name + " itself.");
+            }
+            catch (OperationCanceledException) { return Fail(rec, started, "Cancelled. Anything already started on " + h.Name + " keeps running until you stop it."); }
+            catch (Exception ex) { return Fail(rec, started, ex.Message); }
+        }
+
+        /// <summary>Stops and removes the containers this studio started for the project on a hosting machine; release folders stay.</summary>
+        public static Task<(int Code, string Out)> StopHostAsync(SiteProject p, HostMachine h) =>
+            Task.Run(() => SiteHosts.Ssh(h, "docker compose -p mt-site-" + SiteGenerator.Slug(p.Name) + " down", 120000));
 
         /// <summary>Stops and removes the containers this studio started for the project; images and other containers are left alone.</summary>
         public static Task<int> StopLocalAsync(SiteProject p, Action<string> log) =>

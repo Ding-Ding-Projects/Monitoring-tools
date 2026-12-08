@@ -200,6 +200,8 @@ namespace MonitoringTools.Core.WebStudio
     {
         public int Version { get; set; }
         public string Target { get; set; }
+        /// <summary>The hosting machine for a deploy over SSH; empty for this computer.</summary>
+        public string HostId { get; set; }
         public DateTime At { get; set; }
         public string Url { get; set; }
         public bool Ok { get; set; }

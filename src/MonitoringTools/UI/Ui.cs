@@ -35,6 +35,8 @@ namespace MonitoringTools.UI
         public const string Power = "M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0";
         public const string Pause = "M9 5v14M15 5v14";
         public const string Game = "M6 9h4M8 7v4M15 10h.01M18 8h.01M5 5h14a3 3 0 0 1 3 3l-1 8a3 3 0 0 1-5 1.5L14 16h-4l-2 1.5A3 3 0 0 1 3 16L2 8a3 3 0 0 1 3-3z";
+        public const string Key = "M12 15a4 4 0 1 1-8 0 4 4 0 1 1 8 0zM11 12l9-9M17 6l3 3M14 9l2 2";
+        public const string Server = "M3 4h18v7H3zM3 13h18v7H3zM7 7.5h.01M7 16.5h.01";
         public const string Shield = "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z";
         public const string Git = "M6 3v12M18 9a3 3 0 1 0 0-.01M6 21a3 3 0 1 0 0-.01M18 12c0 4-6 3-12 6";
         public const string Box = "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5";

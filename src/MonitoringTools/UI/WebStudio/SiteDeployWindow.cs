@@ -25,6 +25,7 @@ namespace MonitoringTools.UI.WebStudio
         private System.Collections.Generic.IReadOnlyList<DeployTarget> _targets;
         private string _target = SiteDeploy.Local;
         private bool _docker;
+        private HostMachine _host;
         private CancellationTokenSource _cts;
 
         private readonly StackPanel _targetList = new StackPanel();
@@ -55,7 +56,8 @@ namespace MonitoringTools.UI.WebStudio
             {
                 Say("Checking for Docker…");
                 _docker = await Task.Run(() => SiteDeploy.DockerReady());
-                _targets = SiteDeploy.Targets(_p, _docker);
+                _host = DefaultHost();
+                _targets = SiteDeploy.Targets(_p, _docker, _host);
                 RenderTargets(); RenderPlan(); RenderHistory(); RenderStages(-1, null);
                 Say("");
             };
@@ -138,14 +140,15 @@ namespace MonitoringTools.UI.WebStudio
                 sp.Children.Add(d);
                 var pills = new WrapPanel();
                 if (t.Blocked == null) pills.Children.Add(Pill("Ready", "B.Mint"));
-                else pills.Children.Add(Pill(t.Id == SiteDeploy.Local ? "Docker not found" : "Not available yet", "B.Amber"));
+                else pills.Children.Add(Pill(t.Id == SiteDeploy.Local ? "Docker not found" : t.Id == SiteDeploy.Host ? "Needs a hosting machine" : "Not available yet", "B.Amber"));
+                if (t.Id == SiteDeploy.Host && _host != null) { var hp = Pill(_host.Name, "B.TextSoft"); Core.Language.SetLiteral(hp, true); pills.Children.Add(hp); }
                 if (t.Billed) pills.Children.Add(Pill("Billed to your account", "B.Amber"));
                 sp.Children.Add(pills);
                 if (t.Blocked != null) { var why = Text(t.Blocked, 12, "B.TextMute"); why.Margin = new Thickness(0, 6, 0, 0); sp.Children.Add(why); }
                 var b = new Button { Style = Ui.Style("Btn.Row"), Content = sp, Height = double.NaN, MinHeight = 64, Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 8), HorizontalContentAlignment = HorizontalAlignment.Stretch };
                 b.SetResourceReference(Control.BackgroundProperty, t.Id == _target ? "B.SecondaryContainer" : "B.Raised");
                 AutomationProperties.SetName(b, t.Name + (t.Id == _target ? ", chosen" : "") + (t.Blocked != null ? ", " + t.Blocked : ""));
-                b.Click += (s, e) => { _target = tg.Id; RenderTargets(); RenderPlan(); RenderHistory(); };
+                b.Click += (s, e) => { if (_cts != null) return; _target = tg.Id; RenderTargets(); RenderPlan(); RenderHistory(); RenderStages(-1, null); };
                 _targetList.Children.Add(b);
             }
         }
@@ -160,11 +163,60 @@ namespace MonitoringTools.UI.WebStudio
 
         private DeployTarget Current => _targets?.FirstOrDefault(t => t.Id == _target);
 
+        /// <summary>The machine used last for this project if it is still saved, else the first ready one, else the first one.</summary>
+        private HostMachine DefaultHost()
+        {
+            var last = _p.Deployments.Where(d => d.Target == SiteDeploy.Host && d.HostId != null).OrderByDescending(d => d.At).Select(d => SiteHosts.Find(d.HostId)).FirstOrDefault(h => h != null);
+            return last ?? SiteHosts.All.FirstOrDefault(h => h.Ready) ?? SiteHosts.All.FirstOrDefault();
+        }
+
+        private void Retarget()
+        {
+            if (_host != null && SiteHosts.Find(_host.Id) == null) _host = DefaultHost();
+            _targets = SiteDeploy.Targets(_p, _docker, _host);
+            RenderTargets(); RenderPlan(); RenderHistory();
+        }
+
+        private void OpenHost(HostMachine h) =>
+            new HostMachineWindow(this, h, saved => { _host = SiteHosts.Find(saved.Id) ?? _host; Retarget(); }).Show();
+
+        /// <summary>The hosting machines to choose from, above the plan, when the target is a machine over SSH.</summary>
+        private FrameworkElement HostPicker()
+        {
+            var sp = new StackPanel { Margin = new Thickness(0, 0, 0, 12) };
+            var cap = Text("Hosting machine", 12.5, "B.TextSoft", FontWeights.Medium); cap.Margin = new Thickness(0, 0, 0, 6);
+            sp.Children.Add(cap);
+            foreach (var m in SiteHosts.All)
+            {
+                var mm = m;
+                var g = new Grid();
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                var info = new StackPanel();
+                var n = Text(m.Name, 13.5, "B.Text", FontWeights.Medium); Core.Language.SetLiteral(n, true); info.Children.Add(n);
+                var l = Text(m.Label, 12, "B.TextSoft"); l.FontFamily = Ui.Font("F.Mono"); Core.Language.SetLiteral(l, true); info.Children.Add(l);
+                g.Children.Add(info);
+                var pill = Pill(m.Ready ? "Ready" : "Not ready", m.Ready ? "B.Mint" : "B.Amber"); pill.VerticalAlignment = VerticalAlignment.Center; pill.Margin = new Thickness(8, 0, 0, 0);
+                Grid.SetColumn(pill, 1); g.Children.Add(pill);
+                var b = new Button { Style = Ui.Style("Btn.Row"), Content = g, Height = double.NaN, MinHeight = 52, Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 0, 6), HorizontalContentAlignment = HorizontalAlignment.Stretch };
+                b.SetResourceReference(Control.BackgroundProperty, _host?.Id == m.Id ? "B.SecondaryContainer" : "B.Raised");
+                AutomationProperties.SetName(b, m.Name + ", " + m.Label + (_host?.Id == m.Id ? ", chosen" : "") + ", " + (m.Ready ? "ready" : "not ready"));
+                b.Click += (s, e) => { if (_cts != null) return; _host = mm; Retarget(); };
+                sp.Children.Add(b);
+            }
+            var row = new WrapPanel { Margin = new Thickness(0, 2, 0, 0) };
+            row.Children.Add(Ui.Button("Add a hosting machine", () => OpenHost(null), "Btn.Ghost", Icons.Plus));
+            if (_host != null) row.Children.Add(Ui.Button(string.Format(Core.Language.T("Check or edit {0}"), _host.Name), () => OpenHost(_host), "Btn.Ghost", Icons.Server));
+            sp.Children.Add(row);
+            return sp;
+        }
+
         private void RenderPlan()
         {
             _plan.Children.Clear();
             var t = Current;
             if (t == null) return;
+            if (t.Id == SiteDeploy.Host) _plan.Children.Add(HostPicker());
             int i = 1;
             foreach (var step in t.Plan)
             {
@@ -199,6 +251,11 @@ namespace MonitoringTools.UI.WebStudio
             row2.Children.Add(_cancel);
             if (t.Id == SiteDeploy.Local)
                 row2.Children.Add(Ui.Button("Stop the running site", async () => { Log("stop    removing the containers this studio started for " + _p.Name); var code = await SiteDeploy.StopLocalAsync(_p, Log); Say(code == 0 ? "Stopped. The image is kept, so roll back and deploy stay quick." : "Docker could not stop it (exit " + code + "). The log says why."); }, "Btn.Ghost", Icons.Pause));
+            if (t.Id == SiteDeploy.Host && _host != null && t.Blocked == null)
+            {
+                var host = _host;
+                row2.Children.Add(Ui.Button("Stop the running site", async () => { Log("stop    removing the containers this studio started for " + _p.Name + " on " + host.Name); var r = await SiteDeploy.StopHostAsync(_p, host); Log("        " + r.Out); Say(r.Code == 0 ? "Stopped on " + host.Name + ". Release folders are kept for roll back." : "It could not be stopped on " + host.Name + " (exit " + r.Code + "). The log says why."); }, "Btn.Ghost", Icons.Pause));
+            }
             _plan.Children.Add(row2);
             var note = Text("Secrets go to the target's own secret store, never into the image, the project or the log.", 12, "B.TextMute");
             note.Margin = new Thickness(0, 8, 0, 0);
@@ -212,7 +269,8 @@ namespace MonitoringTools.UI.WebStudio
         private void RenderStages(int at, string state)
         {
             _stages.Children.Clear();
-            for (int i = 0; i < SiteDeploy.StageNames.Length; i++)
+            var names = SiteDeploy.StagesFor(_target);
+            for (int i = 0; i < names.Length; i++)
             {
                 var st = _stageStates[i];
                 var row = new Grid { Margin = new Thickness(0, 0, 0, 6) };
@@ -225,16 +283,23 @@ namespace MonitoringTools.UI.WebStudio
                 if (st == "done") dot.SetResourceReference(Border.BackgroundProperty, "B.Mint");
                 dot.Child = new TextBlock { Text = st == "done" ? "✓" : st == "failed" ? "✕" : st == "running" ? "…" : "", FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Foreground = st == "done" ? Ui.Res("B.MintInk") : Ui.Res("B.Text") };
                 row.Children.Add(dot);
-                var n = Text(SiteDeploy.StageNames[i], 13.5, st == "waiting" ? "B.TextSoft" : "B.Text"); Grid.SetColumn(n, 1); row.Children.Add(n);
+                var n = Text(names[i], 13.5, st == "waiting" ? "B.TextSoft" : "B.Text"); Grid.SetColumn(n, 1); row.Children.Add(n);
                 var time = Text(_stageTimes[i] > TimeSpan.Zero ? _stageTimes[i].TotalSeconds.ToString("0.0") + " s" : (st == "running" ? "running" : ""), 12, "B.TextMute");
                 time.FontFamily = Ui.Font("F.Mono"); Grid.SetColumn(time, 2); row.Children.Add(time);
                 _stages.Children.Add(row);
             }
         }
 
-        private readonly string[] _stageStates = Enumerable.Repeat("waiting", SiteDeploy.StageNames.Length).ToArray();
-        private readonly TimeSpan[] _stageTimes = new TimeSpan[SiteDeploy.StageNames.Length];
-        private readonly DateTime[] _stageStarted = new DateTime[SiteDeploy.StageNames.Length];
+        private readonly string[] _stageStates = Enumerable.Repeat("waiting", SiteDeploy.HostStageNames.Length).ToArray();
+        private readonly TimeSpan[] _stageTimes = new TimeSpan[SiteDeploy.HostStageNames.Length];
+        private readonly DateTime[] _stageStarted = new DateTime[SiteDeploy.HostStageNames.Length];
+
+        /// <summary>Runs the deploy for the chosen target; the host is fixed when the deploy starts.</summary>
+        private System.Threading.Tasks.Task<SiteDeployment> Run(SiteProject p, Action<int, string> stage)
+        {
+            if (_target == SiteDeploy.Host && _host != null) return SiteDeploy.DeployHostAsync(p, _host, stage, Log, _cts.Token);
+            return SiteDeploy.DeployLocalAsync(p, stage, Log, _cts.Token);
+        }
 
         private void Log(string line) => Dispatcher.BeginInvoke(new Action(() =>
         {
@@ -251,13 +316,13 @@ namespace MonitoringTools.UI.WebStudio
             _log.Clear(); _result.Content = null;
             _cts = new CancellationTokenSource();
             RenderPlan(); RenderStages(-1, null);
-            var rec = await SiteDeploy.DeployLocalAsync(_p, (i, state) => Dispatcher.BeginInvoke(new Action(() =>
+            var rec = await Run(_p, (i, state) => Dispatcher.BeginInvoke(new Action(() =>
             {
                 if (state == "running") _stageStarted[i] = DateTime.Now;
                 else if (_stageStarted[i] != default) _stageTimes[i] = DateTime.Now - _stageStarted[i];
                 _stageStates[i] = state;
                 RenderStages(i, state);
-            })), Log, _cts.Token);
+            })));
             _cts.Dispose(); _cts = null;
             _recorded(rec);
             ShowResult(rec);
@@ -281,7 +346,7 @@ namespace MonitoringTools.UI.WebStudio
             {
                 sp.Children.Add(Text("The deployment did not finish", 14, "B.Danger", FontWeights.Medium));
                 sp.Children.Add(Text(rec.Note, 13, "B.Text"));
-                var prev = _p.Deployments.Where(d => d.Ok && d.Target == rec.Target && d.Version != rec.Version).OrderByDescending(d => d.At).FirstOrDefault();
+                var prev = _p.Deployments.Where(d => d.Ok && d.Target == rec.Target && d.HostId == rec.HostId && d.Version != rec.Version).OrderByDescending(d => d.At).FirstOrDefault();
                 sp.Children.Add(Text(prev != null ? "Version " + prev.Version + " is the last one that went live; nothing removed it." : "Nothing was live before this attempt.", 12.5, "B.TextSoft"));
             }
             _result.Content = sp;
@@ -290,7 +355,7 @@ namespace MonitoringTools.UI.WebStudio
         private void RenderHistory()
         {
             _history.Children.Clear();
-            var list = _p.Deployments.Where(d => d.Target == _target).OrderByDescending(d => d.At).Take(10).ToList();
+            var list = _p.Deployments.Where(d => d.Target == _target && (_target != SiteDeploy.Host || d.HostId == _host?.Id)).OrderByDescending(d => d.At).Take(10).ToList();
             if (list.Count == 0) { _history.Children.Add(Text("None yet for this target.", 12.5, "B.TextMute")); return; }
             foreach (var d in list)
             {
@@ -305,7 +370,7 @@ namespace MonitoringTools.UI.WebStudio
                 info.Children.Add(Text(d.At.ToString("yyyy-MM-dd HH:mm:ss"), 12.5));
                 info.Children.Add(Text(d.Ok ? "live · " + d.Seconds.ToString("0") + " s · " + d.Url : "failed · " + d.Note, 12, d.Ok ? "B.TextSoft" : "B.Danger"));
                 Grid.SetColumn(info, 1); row.Children.Add(info);
-                if (d.Ok && d.Version != _p.Version && _target == SiteDeploy.Local)
+                if (d.Ok && d.Version != _p.Version && (_target == SiteDeploy.Local || (_target == SiteDeploy.Host && Current?.Blocked == null)))
                 {
                     var rb = Ui.Button("Roll back", () => RollBack(dep), "Btn.Ghost");
                     rb.IsEnabled = _cts == null;
@@ -327,7 +392,7 @@ namespace MonitoringTools.UI.WebStudio
             _cts = new CancellationTokenSource();
             RenderPlan(); RenderStages(-1, null);
             Log("roll back to version " + d.Version);
-            var rec = await SiteDeploy.DeployLocalAsync(old, (i, state) => Dispatcher.BeginInvoke(new Action(() => { _stageStates[i] = state; RenderStages(i, state); })), Log, _cts.Token);
+            var rec = await Run(old, (i, state) => Dispatcher.BeginInvoke(new Action(() => { _stageStates[i] = state; RenderStages(i, state); })));
             _cts.Dispose(); _cts = null;
             rec.Note = (rec.Ok ? "rolled back to version " + d.Version + "; " : "roll back failed: ") + rec.Note;
             _recorded(rec);

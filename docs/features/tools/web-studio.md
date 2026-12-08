@@ -69,7 +69,7 @@ Deploy shows five targets. Each lists exactly what will happen before anything i
 | Target | State |
 | --- | --- |
 | This computer | Works when Docker is installed and running. Exports the version, builds the image, starts it with Docker Compose under its own project name, checks `GET /health` up to 10 times within 60 seconds, and shows the link only after it answers. "Stop the running site" removes only the containers the studio started. |
-| A hosting machine over SSH | Not available in this version yet; listed with its plan. |
+| A hosting machine over SSH | Works with a server of your own that runs Docker with Compose (see below). Exports and packs the version, checks the server, streams the site into its own release folder there, starts it with `docker compose up -d --build` under the project's own name, checks `GET /health` from this computer, and shows the link only after it answers. If the site answers on the server but not from here, the result says a firewall may block the port. |
 | Appliance image | Not available in this version yet; listed with its plan. |
 | AWS container service | Not available in this version yet; listed with its plan and the resources that would be billed (load balancer, Fargate task, registry storage, log group). Internal is the default. |
 | AWS appliance image | Not available in this version yet; listed with its plan and what would be billed. |
@@ -77,6 +77,32 @@ Deploy shows five targets. Each lists exactly what will happen before anything i
 Every deployment is recorded with its version, time, result and link. The project as it was at each deployment is
 saved, so **Roll back** deploys any earlier version exactly as it was without changing the project you are editing.
 A failed health check names the reason and leaves the earlier version's record untouched.
+
+## Hosting machines
+
+**Add a hosting machine** (in Deploy, with the SSH target chosen) asks for a name, the address, the user, the SSH port
+and a folder on the server (`~/monitoring-tools-sites` by default). Sign-in uses the system SSH client with your
+existing key or SSH agent, or one key file you choose, always in batch mode: nothing prompts and no password is asked
+for or stored. Only the address, user, port, folder, key file path and approved host key are saved.
+
+**Check the connection** runs five read-only checks in order and stops at the first that does not pass:
+
+1. Reach the address on the SSH port from this computer.
+2. Host key. On first contact the server's key is shown as a SHA-256 fingerprint, grouped for reading, with the
+   `ssh-keygen -lf` command to run on the server and compare. Nothing signs in until you approve it. Approved keys are
+   kept in the studio's own known-hosts file, never in your `~/.ssh/known_hosts`. If the key later differs from the
+   approved one, the check and every deploy stop; **Forget the old key** asks for the two-key confirmation, and the new
+   key then has to be approved like a first contact.
+3. Sign in as the user with your key.
+4. `docker info` and `docker compose version` answer for that user.
+5. The folder exists or can be created, and is writable.
+
+A machine is offered for deploys only after all five pass. Each deployed version lands in
+`<folder>/<project>/v<n>` on the server and stays there, so **Roll back** on that machine starts an earlier version
+again. **Stop the running site** runs `docker compose down` for the project's own name only.
+
+Typed values are limited to characters that need no quoting (host names, IP addresses, user names, and folders of
+letters, digits, dots, dashes, underscores and slashes), so nothing typed can become an SSH option or a shell command.
 
 ## Where projects live
 
@@ -90,4 +116,12 @@ hover settings and phone and tablet overrides reach the CSS and clearing them re
 removed; undo and redo; a save and load round trip; that the preview serves pages on `127.0.0.1` and answers 404
 otherwise; that every palette element builds; and that targets that cannot run here say why.
 
-Not checked yet: a real deployment through Docker on the build machine, and drag and drop with a physical mouse.
+For hosting machines it checks, without a server: that fingerprints match OpenSSH's for a published key; that key
+lines are read from `ssh-keyscan` and known-hosts forms; that unsafe addresses, users, folders and ports are refused;
+that `ssh` gets batch mode, strict host key checking and the studio's own known-hosts file, and a chosen key file is
+the only one used; that approving and forgetting a key touch only that machine's line; that the packed site has
+forward-slash names tar reads; that the target waits for a ready machine and plans against it; that an unreachable
+machine stops at the first check; and that saved machines hold no secret.
+
+Not checked yet: a real deployment through Docker on the build machine or to a real server over SSH, and drag and drop
+with a physical mouse.
