@@ -14,6 +14,7 @@ repository's Roboto and Roboto Mono, copied into `fonts/`. Icons are stroke icon
 | Web studio: the studio (`hb-studio`) | 1 · `Studio.dc.html` | The studio window: Elements, Layers and Pages on the left, the page being edited in the middle, the inspector on the right with nine kinds of setting (Content, Layout, Style, States, Responsive, Data, Actions, Accessibility, Advanced), undo and redo, breakpoints, Preview and Deploy. | accent, motion, theme, stage (idle, dragging, selected) |
 | Web studio: one-click deploy (`hb-deploy`) | 2 · `Deploy.dc.html` | The Deploy panel: this computer, a hosting machine over SSH, the appliance image, AWS containers behind a load balancer, the AWS appliance image; the plan before anything is created; billed resources, internal by default and the required tick for AWS; stages with times; the live log; the verified link; the version history with roll back. | accent, motion, theme, target, stage (choose, deploying, live, failed) |
 | Web studio: data, preview and narrow (`hb-more`) | 3 · `Preview.dc.html` | Collections and forms that elements bind to, theme tokens, preview at three widths, the generated project with its Dockerfile and Compose file, the studio at 720 and 390 px, and each motion with its reduced end state. | accent, motion, theme |
+| Web studio: your own server over SSH (`hb-host`) | 4 · `Host.dc.html` | Adding a hosting machine: name, address, user, SSH port and folder; key sign-in through the system SSH client with no stored password; the host key fingerprint shown for approval on first contact with the command to compare it; a changed key refusing everything; five read-only checks (reach, host key, sign-in, Docker with Compose, writable folder); saved machines with their state. | accent, motion, theme, state (new, checking, approve, ready, changed, nodocker) |
 
 Each board has a sticky note beside it on the canvas and a page title above it.
 
@@ -39,6 +40,10 @@ Each board has a sticky note beside it on the canvas and a page title above it.
 5. **Deploy.** The plan lists every step before anything is created. For AWS: the billed resources, internal or
    internet-facing chosen explicitly (internal by default), and the tick are required. The link is shown only after a
    real request answers. A failed health check keeps the previous version live and names the cause.
+   A hosting machine over SSH is added first (board 4): the system SSH client signs in with the user's key or agent in
+   batch mode, so it never prompts and nothing secret is stored; the host key is approved by fingerprint on first
+   contact and kept in the app's own known-hosts file; a changed key stops the check and every deploy until the old key
+   is forgotten on purpose; the machine is offered for deploys only after all five checks pass.
 6. **Data and project.** Collections, forms and data sources; theme tokens that elements reference; the generated
    project is readable source with its own Dockerfile and Compose file, exportable at any time.
 
@@ -67,6 +72,7 @@ Renders of the boards in the design tool's viewer at 1440 px, in `frames/`:
 | `studio-dragging-dark.png` | Studio, dragging a Card into the grid, Elements tab |
 | `deploy-live-dark.png` | Deploy, AWS container service, live |
 | `preview-dark.png`, `preview-narrow-dark.png` | Data, theme, preview and code; narrow windows and motion |
+| `host-approve-dark.png`, `host-changed-dark.png` | Your own server over SSH: first contact approval, and a changed host key |
 
 ## Not decided yet
 
