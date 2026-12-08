@@ -26,6 +26,7 @@ namespace MonitoringTools.UI.WebStudio
         private string _target = SiteDeploy.Local;
         private bool _docker;
         private HostMachine _host;
+        private readonly System.Collections.Generic.List<ApplianceFile> _applianceFiles = new System.Collections.Generic.List<ApplianceFile>();
         private CancellationTokenSource _cts;
 
         private readonly StackPanel _targetList = new StackPanel();
@@ -217,6 +218,7 @@ namespace MonitoringTools.UI.WebStudio
             var t = Current;
             if (t == null) return;
             if (t.Id == SiteDeploy.Host) _plan.Children.Add(HostPicker());
+            if (t.Id == SiteDeploy.Appliance) _plan.Children.Add(ApplianceOptions());
             int i = 1;
             foreach (var step in t.Plan)
             {
@@ -298,6 +300,7 @@ namespace MonitoringTools.UI.WebStudio
         private System.Threading.Tasks.Task<SiteDeployment> Run(SiteProject p, Action<int, string> stage)
         {
             if (_target == SiteDeploy.Host && _host != null) return SiteDeploy.DeployHostAsync(p, _host, stage, Log, _cts.Token);
+            if (_target == SiteDeploy.Appliance) { p.Appliance = _p.Appliance; return SiteAppliance.BuildAsync(p, stage, Log, _applianceFiles, _cts.Token); }
             return SiteDeploy.DeployLocalAsync(p, stage, Log, _cts.Token);
         }
 
@@ -311,6 +314,7 @@ namespace MonitoringTools.UI.WebStudio
         {
             var t = Current;
             if (t == null || t.Blocked != null || _cts != null) return;
+            if (t.Id == SiteDeploy.Appliance && SiteAppliance.Validate(_p) is string why) { Say(why); return; }
             if (_p.Deployments.Any(d => d.Version == _p.Version)) _p.Version++;
             for (int i = 0; i < _stageStates.Length; i++) { _stageStates[i] = "waiting"; _stageTimes[i] = TimeSpan.Zero; }
             _log.Clear(); _result.Content = null;
@@ -332,7 +336,11 @@ namespace MonitoringTools.UI.WebStudio
         private void ShowResult(SiteDeployment rec)
         {
             var sp = new StackPanel { Margin = new Thickness(0, 12, 0, 0) };
-            if (rec.Ok)
+            if (rec.Ok && rec.Target == SiteDeploy.Appliance)
+            {
+                sp.Children.Add(ApplianceResult(rec));
+            }
+            else if (rec.Ok)
             {
                 sp.Children.Add(Text(string.Format(Core.Language.T("Live · version {0} · {1}"), rec.Version, rec.Note), 13, "B.Mint", FontWeights.Medium));
                 var url = Text(rec.Url, 15, "B.Mint"); url.FontFamily = Ui.Font("F.Mono"); url.Margin = new Thickness(0, 4, 0, 8);
@@ -379,6 +387,91 @@ namespace MonitoringTools.UI.WebStudio
                 }
                 _history.Children.Add(row);
             }
+        }
+
+        // -------------------------------------------------------------- appliance image
+
+        /// <summary>The appliance image's settings, above the plan: formats, device name, sign-in page port and disk size.</summary>
+        private FrameworkElement ApplianceOptions()
+        {
+            var a = _p.Appliance ??= new ApplianceSettings();
+            var sp = new StackPanel { Margin = new Thickness(0, 0, 0, 12) };
+            var cap = Text("Image files to write", 12.5, "B.TextSoft", FontWeights.Medium); sp.Children.Add(cap);
+            void Fmt(string title, string sub, bool on, Action<bool> set)
+            {
+                var cb = DialogParts.SwitchRow(title, sub, on, out var row);
+                cb.Margin = new Thickness(0, 8, 0, 0);
+                cb.Checked += (s, e) => { set(true); RefreshPlanText(); };
+                cb.Unchecked += (s, e) => { set(false); RefreshPlanText(); };
+                sp.Children.Add(row);
+            }
+            Fmt("Raw disk image (.img)", "Write it to a USB stick or a disk. Boots on UEFI and BIOS.", a.Raw, v => a.Raw = v);
+            Fmt("Hyper-V (.vhdx)", "A Generation 2 virtual machine with Secure Boot off.", a.Vhdx, v => a.Vhdx = v);
+            Fmt("Proxmox and QEMU (.qcow2)", "Import it as a virtual disk.", a.Qcow2, v => a.Qcow2 = v);
+
+            var grid = new Grid { Margin = new Thickness(0, 12, 0, 0) };
+            grid.ColumnDefinitions.Add(new ColumnDefinition()); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(12) }); grid.ColumnDefinitions.Add(new ColumnDefinition());
+            var device = new TextBox { Style = Ui.Style("Input"), Text = SiteAppliance.DeviceOf(_p), FontFamily = Ui.Font("F.Mono") };
+            AutomationProperties.SetName(device, "Device name");
+            device.LostFocus += (s, e) => { a.Device = device.Text.Trim().ToLowerInvariant(); RefreshPlanText(); };
+            var left = new StackPanel(); left.Children.Add(Text("Device name", 12, "B.TextSoft", FontWeights.Medium)); left.Children.Add(device); left.Children.Add(DialogParts.Hint("On your network and in Tailscale."));
+            ((FrameworkElement)left.Children[1]).Margin = new Thickness(0, 6, 0, 0);
+            grid.Children.Add(left);
+            var port = new TextBox { Style = Ui.Style("Input"), Text = a.LoginPort.ToString(), FontFamily = Ui.Font("F.Mono") };
+            AutomationProperties.SetName(port, "Sign-in page port");
+            port.LostFocus += (s, e) => { if (int.TryParse(port.Text.Trim(), out var n)) a.LoginPort = n; RefreshPlanText(); };
+            var right = new StackPanel(); right.Children.Add(Text("Sign-in page port", 12, "B.TextSoft", FontWeights.Medium)); right.Children.Add(port); right.Children.Add(DialogParts.Hint(string.Format(Core.Language.T("Never the site's own port {0}."), _p.Port)));
+            ((FrameworkElement)right.Children[1]).Margin = new Thickness(0, 6, 0, 0);
+            Grid.SetColumn(right, 2); grid.Children.Add(right);
+            sp.Children.Add(grid);
+
+            var sizeCap = Text("Disk size", 12, "B.TextSoft", FontWeights.Medium); sizeCap.Margin = new Thickness(0, 12, 0, 6); sp.Children.Add(sizeCap);
+            var size = new Segmented("Disk size", new[] { new Choice("2048", "2 GB"), new Choice("4096", "4 GB"), new Choice("8192", "8 GB"), new Choice("16384", "16 GB") }, a.SizeMb.ToString()) { HorizontalAlignment = HorizontalAlignment.Left };
+            size.Changed += id => { a.SizeMb = int.Parse(id); };
+            sp.Children.Add(size);
+            sp.Children.Add(DialogParts.Hint("Room for the system, the images and the site's data."));
+            var safe = DialogParts.Banner(Icons.Shield, Core.Language.T("No password, key or token goes into the image. Tailscale joins your network only when someone signs in on the sign-in page, in Tailscale's own browser page."), "plain");
+            safe.Margin = new Thickness(0, 12, 0, 0);
+            sp.Children.Add(safe);
+            return sp;
+        }
+
+        /// <summary>Rebuilds the targets so the plan names the chosen formats and port.</summary>
+        private void RefreshPlanText()
+        {
+            _targets = SiteDeploy.Targets(_p, _docker, _host);
+            Dispatcher.BeginInvoke(new Action(RenderPlan), System.Windows.Threading.DispatcherPriority.Background);
+        }
+
+        /// <summary>The built image files with their sizes and SHA-256 sums, the folder, and how to boot each.</summary>
+        private FrameworkElement ApplianceResult(SiteDeployment rec)
+        {
+            var sp = new StackPanel();
+            sp.Children.Add(Text(string.Format(Core.Language.T("Booted and answered · version {0}"), rec.Version), 13.5, "B.Mint", FontWeights.Medium));
+            var files = _applianceFiles.Count > 0 ? _applianceFiles : SiteAppliance.ReadSums(rec.Url ?? "");
+            foreach (var f in files)
+            {
+                var box = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
+                var n = Text(System.IO.Path.GetFileName(f.Path) + "   " + Ui.Bytes(f.Bytes), 13, "B.Text"); n.FontFamily = Ui.Font("F.Mono"); Core.Language.SetLiteral(n, true);
+                box.Children.Add(n);
+                var h = Text("SHA-256 " + f.Sha256, 11.5, "B.TextSoft"); h.FontFamily = Ui.Font("F.Mono"); Core.Language.SetLiteral(h, true);
+                box.Children.Add(h);
+                sp.Children.Add(box);
+            }
+            var row = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
+            row.Children.Add(Ui.Button("Open the folder", () => { try { Process.Start(new ProcessStartInfo(rec.Url) { UseShellExecute = true }); } catch { } }, "Btn.Accent", Icons.Folder));
+            row.Children.Add(Ui.Button("Copy the checksums", () => { try { System.Windows.Clipboard.SetText(string.Join(Environment.NewLine, files.Select(f => f.Sha256 + "  " + System.IO.Path.GetFileName(f.Path)))); Say("Checksums copied."); } catch { } }, "Btn.Ghost", Icons.Clipboard));
+            sp.Children.Add(row);
+            var how = Text("How to boot it", 13.5, "B.Text", FontWeights.Medium); how.Margin = new Thickness(0, 14, 0, 4); sp.Children.Add(how);
+            var port = (_p.Appliance?.LoginPort ?? 8099);
+            sp.Children.Add(Text(Core.Language.T("USB stick: write the .img with balenaEtcher or Rufus, then boot the PC from it."), 12.5, "B.TextSoft"));
+            sp.Children.Add(Text(Core.Language.T("Hyper-V: a Generation 2 virtual machine with the .vhdx as its disk and Secure Boot off."), 12.5, "B.TextSoft"));
+            sp.Children.Add(Text(Core.Language.T("Proxmox: import the .qcow2 with qm importdisk and set it as the boot disk."), 12.5, "B.TextSoft"));
+            var after = Text(string.Format(Core.Language.T("Its console shows its address. Open port {0} for the site and port {1} to join your private network."), _p.Port, port), 12.5, "B.TextSoft");
+            Core.Language.SetLiteral(after, true);
+            after.Margin = new Thickness(0, 6, 0, 0);
+            sp.Children.Add(after);
+            return sp;
         }
 
         /// <summary>Deploys an earlier version exactly as it was, from the copy saved when it was deployed. The project being edited is not changed.</summary>

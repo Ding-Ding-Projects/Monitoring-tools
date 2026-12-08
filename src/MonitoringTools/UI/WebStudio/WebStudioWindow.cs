@@ -459,6 +459,7 @@ namespace MonitoringTools.UI.WebStudio
                 SaveNow();
             });
             w.ShowDialog();
+            SaveNow();   // keeps settings chosen in Deploy, such as the appliance image's
             RenderAll();
         }
     }

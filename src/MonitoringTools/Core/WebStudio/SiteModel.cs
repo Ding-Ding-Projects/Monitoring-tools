@@ -24,6 +24,8 @@ namespace MonitoringTools.Core.WebStudio
         public List<SitePage> Pages { get; set; } = new List<SitePage>();
         public List<SiteCollection> Collections { get; set; } = new List<SiteCollection>();
         public List<SiteDeployment> Deployments { get; set; } = new List<SiteDeployment>();
+        /// <summary>The appliance image's settings: device name, sign-in page port, disk size and formats.</summary>
+        public ApplianceSettings Appliance { get; set; } = new ApplianceSettings();
 
         private static readonly JsonSerializerOptions Json = new JsonSerializerOptions
         {
@@ -41,6 +43,7 @@ namespace MonitoringTools.Core.WebStudio
             p.Pages ??= new List<SitePage>();
             p.Collections ??= new List<SiteCollection>();
             p.Deployments ??= new List<SiteDeployment>();
+            p.Appliance ??= new ApplianceSettings();
             foreach (var page in p.Pages)
             {
                 page.Root ??= SiteElement.New("page");

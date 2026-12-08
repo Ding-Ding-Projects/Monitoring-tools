@@ -2,7 +2,7 @@
 # Boots the appliance disk in QEMU and checks that the app and the sign-in page answer, so an image is handed over
 # only after it really boots. The disk is never changed: the test boots a throwaway overlay on top of it.
 #
-#   boot-test.sh <disk.img> [uefi|bios]
+#   boot-test.sh <disk.img|disk.qcow2|disk.vhdx> [uefi|bios]
 #
 # Writes /out/boot-<firmware>.log (the serial console). Exits 0 only when both GET /health answer within the time
 # limit (BOOT_TIMEOUT seconds, 900 by default; QEMU without KVM is slow, with KVM it takes about a minute).
@@ -21,7 +21,12 @@ say() { printf '%s  %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 
 overlay=/work/test-$FIRMWARE.qcow2
 rm -f "$overlay"
-qemu-img create -q -f qcow2 -b "$DISK" -F raw "$overlay"
+case "$DISK" in
+  *.qcow2) BASE=qcow2 ;;
+  *.vhdx) BASE=vhdx ;;
+  *) BASE=raw ;;
+esac
+qemu-img create -q -f qcow2 -b "$DISK" -F "$BASE" "$overlay"
 accel=(-accel tcg)
 if [[ -w /dev/kvm ]]; then accel=(-accel kvm -cpu host); say "test    KVM is available"; else say "test    no KVM: booting in software, this is slow"; fi
 fw=()

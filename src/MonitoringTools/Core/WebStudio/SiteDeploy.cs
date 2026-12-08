@@ -39,7 +39,7 @@ namespace MonitoringTools.Core.WebStudio
         public static readonly string[] StageNames = { "Export the site", "Build the image", "Start it", "Check health", "Live" };
         public static readonly string[] HostStageNames = { "Export the site", "Check the server", "Copy to the server", "Build and start it", "Check health", "Live" };
 
-        public static string[] StagesFor(string target) => target == Host ? HostStageNames : StageNames;
+        public static string[] StagesFor(string target) => target == Host ? HostStageNames : target == Appliance ? SiteAppliance.StageNames : StageNames;
 
         public static IReadOnlyList<DeployTarget> Targets(SiteProject p, bool dockerReady, HostMachine host = null)
         {
@@ -81,8 +81,16 @@ namespace MonitoringTools.Core.WebStudio
                 new DeployTarget
                 {
                     Id = Appliance, Name = "Appliance image",
-                    Description = "A small bootable system that starts straight into the site, with private network sign-in on its own port.",
-                    Blocked = later, Plan = new[] { "Build the image", "Assemble the appliance image with the private network sign-in page", "Write the image files with their SHA-256 sums", "Boot it in a test machine and check health" }
+                    Description = "A small bootable system that starts straight into the site, with Tailscale and its private network sign-in page on their own port. Raw, VHDX and QCOW2 images, each boot-tested before it is handed over.",
+                    Blocked = dockerReady ? null : "Docker was not found on this computer. Install Docker Desktop, start it, then try again.",
+                    Plan = new[]
+                    {
+                        "Build the site image of version " + p.Version + ", the sign-in page and the appliance kit with Docker",
+                        "Save the site, Tailscale and the sign-in page images",
+                        "Assemble a minimal Alpine system with Docker and Compose that starts them at boot; no password, key or token goes in",
+                        "Write " + string.Join(", ", new[] { (p.Appliance?.Raw ?? true) ? "raw" : null, (p.Appliance?.Vhdx ?? true) ? "VHDX" : null, (p.Appliance?.Qcow2 ?? true) ? "QCOW2" : null }.Where(x => x != null)) + " to " + SiteAppliance.FolderOf(p, p.Version) + " with SHA-256 sums",
+                        "Boot it in a test machine inside Docker; hand it over only after the site and the sign-in page on port " + (p.Appliance?.LoginPort ?? 8099) + " answer",
+                    }
                 },
                 new DeployTarget
                 {

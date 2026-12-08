@@ -80,6 +80,27 @@ namespace MonitoringTools.Core
             Add("Undo", "復原"); Add("Redo", "重做"); Add("Save a PNG", "儲存 PNG"); Add("Minimise", "最小化"); Add("Hold to keep a stroke to eight directions", "按住就將筆劃鎖喺八個方向");
             Add("Projects are kept in the app's data folder. Preview runs on this computer only. Deploying needs Docker, here or on your own server over SSH; appliance images and AWS are listed in the studio with what is still to come.",
                 "專案放喺程式嘅資料夾。預覽淨係喺呢部電腦行。部署要 Docker，喺呢度或者經 SSH 喺你自己嘅伺服器都得；開機映像同 AWS 喺工作室列咗出嚟，註明仲未有嘅部分。");
+            // appliance image
+            Add("Image files to write", "要寫嘅映像檔"); Add("Raw disk image (.img)", "原始磁碟映像（.img）");
+            Add("Write it to a USB stick or a disk. Boots on UEFI and BIOS.", "寫入 USB 手指或者磁碟。UEFI 同 BIOS 都開到機。");
+            Add("Hyper-V (.vhdx)", "Hyper-V（.vhdx）"); Add("A Generation 2 virtual machine with Secure Boot off.", "第 2 代虛擬機，熄咗安全開機。");
+            Add("Proxmox and QEMU (.qcow2)", "Proxmox 同 QEMU（.qcow2）"); Add("Import it as a virtual disk.", "當虛擬磁碟匯入。");
+            Add("Device name", "裝置名"); Add("On your network and in Tailscale.", "喺你嘅網絡同 Tailscale 入面用嘅名。");
+            Add("Sign-in page port", "登入頁埠"); Add("Never the site's own port {0}.", "唔可以用網站自己嘅埠 {0}。");
+            Add("Disk size", "磁碟大小"); Add("Room for the system, the images and the site's data.", "夠放系統、映像同網站資料。");
+            Add("No password, key or token goes into the image. Tailscale joins your network only when someone signs in on the sign-in page, in Tailscale's own browser page.",
+                "映像入面唔會放任何密碼、鎖匙或者權杖。要有人喺登入頁、喺 Tailscale 自己嘅瀏覽器頁面登入，Tailscale 先會加入你嘅網絡。");
+            Add("Booted and answered · version {0}", "開到機兼有回應 · 第 {0} 版"); Add("Open the folder", "打開資料夾"); Add("Copy the checksums", "複製校驗碼"); Add("Checksums copied.", "校驗碼複製咗。");
+            Add("How to boot it", "點樣開機");
+            Add("USB stick: write the .img with balenaEtcher or Rufus, then boot the PC from it.", "USB 手指：用 balenaEtcher 或者 Rufus 寫入 .img，再由佢開機。");
+            Add("Hyper-V: a Generation 2 virtual machine with the .vhdx as its disk and Secure Boot off.", "Hyper-V：開一部第 2 代虛擬機，用 .vhdx 做磁碟，熄咗安全開機。");
+            Add("Proxmox: import the .qcow2 with qm importdisk and set it as the boot disk.", "Proxmox：用 qm importdisk 匯入 .qcow2，再設做開機磁碟。");
+            Add("Its console shows its address. Open port {0} for the site and port {1} to join your private network.", "佢個主控台會顯示地址。開 {0} 埠睇網站，開 {1} 埠加入你嘅私人網絡。");
+            Add("Build the site image", "建立網站映像"); Add("Save the three images", "儲存三個映像"); Add("Assemble the system", "組裝系統"); Add("Write the image files", "寫入映像檔"); Add("Test boot and check health", "試開機同檢查狀態");
+            Add("A small bootable system that starts straight into the site, with Tailscale and its private network sign-in page on their own port. Raw, VHDX and QCOW2 images, each boot-tested before it is handed over.",
+                "一個細細嘅開機系統，一開機就行網站，旁邊有 Tailscale 同佢自己埠嘅私人網絡登入頁。原始、VHDX 同 QCOW2 映像，每個交出嚟之前都試過開機。");
+            Add("The device name uses lower-case letters, digits and dashes, and starts and ends with a letter or digit.", "裝置名只可以用細楷字母、數字同橫線，頭尾要係字母或者數字。");
+            Add("The sign-in page port is a number from 1 to 65535.", "登入頁埠係 1 至 65535 之間嘅數字。"); Add("The disk size is from 2 GB to 64 GB.", "磁碟大小係 2 GB 至 64 GB。"); Add("Choose at least one image format.", "最少揀一種映像格式。");
             // hosting machines over SSH
             Add("Add a hosting machine", "加一部託管機"); Add("Hosting machine", "託管機"); Add("Saved hosting machines", "儲存咗嘅託管機"); Add("The hosting machine", "託管機");
             Add("Name", "名"); Add("Address", "地址"); Add("User", "用戶"); Add("SSH port", "SSH 埠"); Add("Folder on the server", "伺服器上面嘅資料夾");

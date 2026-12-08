@@ -70,7 +70,7 @@ Deploy shows five targets. Each lists exactly what will happen before anything i
 | --- | --- |
 | This computer | Works when Docker is installed and running. Exports the version, builds the image, starts it with Docker Compose under its own project name, checks `GET /health` up to 10 times within 60 seconds, and shows the link only after it answers. "Stop the running site" removes only the containers the studio started. |
 | A hosting machine over SSH | Works with a server of your own that runs Docker with Compose (see below). Exports and packs the version, checks the server, streams the site into its own release folder there, starts it with `docker compose up -d --build` under the project's own name, checks `GET /health` from this computer, and shows the link only after it answers. If the site answers on the server but not from here, the result says a firewall may block the port. |
-| Appliance image | Not available in this version yet; listed with its plan. |
+| Appliance image | Works when Docker is installed and running (see below). Builds a small bootable system that starts the site, Tailscale and the private network sign-in page at boot, writes raw, VHDX and QCOW2 images with SHA-256 sums, boots one in a test machine inside Docker, and hands the files over only after the site and the sign-in page answered. |
 | AWS container service | Not available in this version yet; listed with its plan and the resources that would be billed (load balancer, Fargate task, registry storage, log group). Internal is the default. |
 | AWS appliance image | Not available in this version yet; listed with its plan and what would be billed. |
 
@@ -104,6 +104,35 @@ again. **Stop the running site** runs `docker compose down` for the project's ow
 Typed values are limited to characters that need no quoting (host names, IP addresses, user names, and folders of
 letters, digits, dots, dashes, underscores and slashes), so nothing typed can become an SSH option or a shell command.
 
+## Appliance image
+
+Choose **Appliance image** in Deploy, then the formats (raw for a USB stick or a disk, VHDX for a Hyper-V Generation 2
+virtual machine with Secure Boot off, QCOW2 for Proxmox and QEMU), the device name, the sign-in page's port (never the
+site's own) and the disk size (2 to 16 GB).
+
+The build runs in Docker on this computer, with the appliance kit that ships inside the app:
+
+1. Build the site's image, the sign-in page's image and the kit's image, and download the Tailscale image.
+2. Save the three images into one file.
+3. Assemble a minimal Alpine system with Docker and Compose that loads the images once and starts the site, Tailscale
+   and the sign-in page at every boot. One GPT disk boots with GRUB on UEFI and SYSLINUX on BIOS.
+4. Write the chosen formats with their SHA-256 sums to `appliance/v<n>/out` in the project's folder.
+5. Boot a throwaway copy in QEMU inside Docker and check `GET /health` of the site and of the sign-in page, and that the
+   sign-in page serves its page. Without hardware virtualisation inside Docker this takes several minutes. If either
+   does not answer in time, the image files are removed and only the boot log is kept: nothing is handed over that did
+   not boot and answer.
+
+What goes into the image, and what does not:
+
+- No password, key or token. Root has no password and cannot sign in, and there is no SSH server.
+- Tailscale runs `tailscaled` on its own, with its state in its own volume, so the device joins a Tailscale network only
+  when someone signs in on the sign-in page, in Tailscale's own browser page. Public sharing (Funnel and Serve) is never
+  used. The sign-in page answers only on the local network and the Tailscale network.
+- The console shows the device's address with the site's and the sign-in page's links.
+
+The kit is in the repository's `appliance/kit` folder; the `Appliance image` workflow builds a sample image with it and
+boots it with UEFI and with BIOS on every change.
+
 ## Where projects live
 
 In the app's data folder under `web-studio`, one folder per project: `site.project.json`, `versions/v<n>.json` for each
@@ -123,5 +152,11 @@ the only one used; that approving and forgetting a key touch only that machine's
 forward-slash names tar reads; that the target waits for a ready machine and plans against it; that an unreachable
 machine stops at the first check; and that saved machines hold no secret.
 
-Not checked yet: a real deployment through Docker on the build machine or to a real server over SSH, and drag and drop
-with a physical mouse.
+For the appliance image it checks, without Docker: that the kit is inside the app; that the Compose file it boots is
+filled in, holds no key or token and never starts a Tailscale sign-in by itself; that unsafe or impossible settings are
+refused; that the kit is written with Linux line endings; that image sums are read back; and that the target needs
+Docker and plans the chosen formats and the test boot.
+
+Not checked yet: a real deployment through Docker on the build machine or to a real server over SSH, the appliance
+build on Windows with Docker Desktop (the same kit is built and boot-tested on Linux by the `Appliance image`
+workflow), and drag and drop with a physical mouse.

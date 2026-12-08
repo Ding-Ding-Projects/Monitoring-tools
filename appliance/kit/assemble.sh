@@ -156,6 +156,4 @@ for f in "${fmts[@]}"; do
   sha256sum "$OUT_NAME.$f" >> SHA256SUMS
   say "wrote   $OUT_NAME.$f  $(du -h --apparent-size "$OUT_NAME.$f" | cut -f1)"
 done
-# the raw disk stays for the test boot even when it is not one of the formats asked for
-[[ -f $OUT_NAME.img ]] || cp --sparse=always /work/disk.img /work/test-source.img
 say "done"

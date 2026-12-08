@@ -54,6 +54,11 @@
     <EmbeddedResource Include="..\..\README.md" LogicalName="docs/README.md" />
   </ItemGroup>
 
+  <!-- The appliance kit the web studio writes next to each appliance build and runs with Docker. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\appliance\**\*" LogicalName="appliance/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <!-- The built-in extensions, installed into the extensions folder on start and kept current while unedited. -->
   <ItemGroup>
     <EmbeddedResource Include="Extensions\Defaults\**\*" LogicalName="defaultext/%(RecursiveDir)%(Filename)%(Extension)" />
