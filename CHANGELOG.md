@@ -6,8 +6,18 @@ releases published after that feature was added.
 
 ## Unreleased
 
-Commits after v1.0.76, up to `c996a29`.
+Commits after v1.0.77, up to `690cfd2`.
 
+- Refresh screenshots for v1.0.77 ([`690cfd2`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/690cfd2e2031c593fb66084d29ddb936849853cf))
+
+## 1.0.77 (2026-12-07)
+
+[Release page](https://github.com/Ding-Ding-Projects/Monitoring-tools/releases/tag/v1.0.77)
+
+- Follow the build that publishes next, and add the coming-soon boards ([`a643f26`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/a643f2683b8141694b39971d3c5210a0d75a9c6b))
+- Show "Update coming soon" on the About page while a build runs ([`a9d1fe3`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/a9d1fe32830466b8ee34a63cde8dab6885f5b792))
+- Follow the release build so the app can say an update is coming ([`5aa8fe4`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/5aa8fe45e703d3932c1ac2dee41468be90c03506))
+- Record v1.0.76 figures and changelog ([`d0e0bb4`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/d0e0bb4e5c040744ea79c60619443ec1d2445b15))
 - Refresh screenshots for v1.0.76 ([`c996a29`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/c996a29a561e9101f74a2e5ded2fda86c8dbac9b))
 
 ## 1.0.76 (2026-12-07)
