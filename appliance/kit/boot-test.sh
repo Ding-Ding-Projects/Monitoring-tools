@@ -4,7 +4,8 @@
 #
 #   boot-test.sh <disk.img|disk.qcow2|disk.vhdx> [uefi|bios]
 #
-# Writes /out/boot-<firmware>.log (the serial console). Exits 0 only when both GET /health answer within the time
+# Writes /out/boot-<firmware>.log (the serial console). Exits 0 only when both GET /health answer, the sign-in page
+# serves its page and Tailscale answers it (a logged-out device reads "ready"), within the time
 # limit (BOOT_TIMEOUT seconds, 900 by default; QEMU without KVM is slow, with KVM it takes about a minute).
 set -euo pipefail
 DISK=${1:?the disk image}
@@ -49,7 +50,17 @@ while (( $(date +%s) - started < BOOT_TIMEOUT )); do
   if [[ -n $app && -n $login ]]; then
     page=$(curl -fsS -m 4 "http://127.0.0.1:${T_LOGIN}/") || { say "FAILED: the sign-in page did not serve its page"; exit 1; }
     grep -q "Private network sign-in" <<< "$page" || { say "FAILED: the sign-in page served something else"; exit 1; }
-    say "passed  $FIRMWARE: booted, the app and the sign-in page answered"
+    # Tailscale's own container is running when the sign-in page can ask tailscaled for its state over the shared
+    # socket: a fresh device is logged out, so the page says "ready" to start a sign-in.
+    state=""
+    for i in $(seq 1 24); do
+      state=$(curl -fsS -m 4 "http://127.0.0.1:${T_LOGIN}/api/state" 2>/dev/null || true)
+      grep -q '"stage":"ready"' <<< "$state" && break
+      sleep 5
+    done
+    grep -q '"stage":"ready"' <<< "$state" || { say "FAILED: Tailscale is not answering the sign-in page: ${state:-no answer}"; exit 1; }
+    say "test    Tailscale is running and logged out; the sign-in page is ready to start a sign-in"
+    say "passed  $FIRMWARE: booted, the app, Tailscale and the sign-in page answered"
     exit 0
   fi
   sleep 5
