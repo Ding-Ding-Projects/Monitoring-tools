@@ -25,6 +25,7 @@ namespace MonitoringTools.UI
             var root = PageRoot("Tools", "Draw, publish and edit",
                 "Annotate pictures, write Base64 beside a file, publish a folder to GitHub and choose which editor opens your files. Each control says what it does and what it starts as.");
             root.Children.Add(ToolsDrawCard());
+            root.Children.Add(ToolsWebStudioCard());
             root.Children.Add(ToolsBase64Card());
             root.Children.Add(ToolsPublishCard());
             root.Children.Add(ToolsCloneCard());

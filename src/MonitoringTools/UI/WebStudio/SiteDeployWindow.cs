@@ -1,0 +1,338 @@
+using System;
+using System.Diagnostics;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Media;
+using MonitoringTools.Core;
+using MonitoringTools.Core.WebStudio;
+using MonitoringTools.UI.Dialogs;
+
+namespace MonitoringTools.UI.WebStudio
+{
+    /// <summary>
+    /// The Deploy panel: pick a target, read exactly what will happen, deploy in one click, follow each stage and the live
+    /// log, open the verified link, and roll back to any earlier version. A target that cannot run here stays visible with
+    /// the reason, and billed targets list what would be billed before anything could be created.
+    /// </summary>
+    public sealed class SiteDeployWindow : Window
+    {
+        private readonly SiteProject _p;
+        private readonly Action<SiteDeployment> _recorded;
+        private System.Collections.Generic.IReadOnlyList<DeployTarget> _targets;
+        private string _target = SiteDeploy.Local;
+        private bool _docker;
+        private CancellationTokenSource _cts;
+
+        private readonly StackPanel _targetList = new StackPanel();
+        private readonly StackPanel _plan = new StackPanel();
+        private readonly StackPanel _stages = new StackPanel { Margin = new Thickness(0, 0, 0, 10) };
+        private readonly TextBox _log = new TextBox { IsReadOnly = true, TextWrapping = TextWrapping.NoWrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, MinHeight = 160, MaxHeight = 260 };
+        private readonly ContentControl _result = new ContentControl { IsTabStop = false, Focusable = false };
+        private readonly StackPanel _history = new StackPanel();
+        private Button _go, _cancel;
+
+        public SiteDeployWindow(Window owner, SiteProject p, Action<SiteDeployment> recorded)
+        {
+            _p = p; _recorded = recorded;
+            Owner = owner;
+            Title = "Deploy " + p.Title;
+            Width = Math.Min(1180, Ui.WorkArea.Width - 60); Height = Math.Min(820, Ui.WorkArea.Height - 60);
+            MinWidth = 640; MinHeight = 480;
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            Background = Ui.Res("B.Window");
+            AutomationProperties.SetName(this, "Deploy " + p.Title);
+            SourceInitialized += (a, b) => Native.ApplyDarkChrome(this);
+            _log.Style = Ui.Style("Input.Multi");
+            _log.FontFamily = Ui.Font("F.Mono");
+            AutomationProperties.SetName(_log, "Deployment log");
+            Content = Build();
+            Closing += (s, e) => _cts?.Cancel();
+            Loaded += async (s, e) =>
+            {
+                Say("Checking for Docker…");
+                _docker = await Task.Run(() => SiteDeploy.DockerReady());
+                _targets = SiteDeploy.Targets(_p, _docker);
+                RenderTargets(); RenderPlan(); RenderHistory(); RenderStages(-1, null);
+                Say("");
+            };
+            ElementMenu.Attach(this);
+        }
+
+        private static TextBlock Text(string t, double size = 13, string brush = "B.Text", FontWeight? weight = null)
+        {
+            var b = new TextBlock { Text = t, FontSize = size, TextWrapping = TextWrapping.Wrap, FontWeight = weight ?? FontWeights.Normal };
+            b.SetResourceReference(TextBlock.ForegroundProperty, brush);
+            return b;
+        }
+
+        private static TextBlock Caption(string t)
+        {
+            var c = Text(t.ToUpperInvariant(), 11.5, "B.TextMute", FontWeights.Medium);
+            c.Margin = new Thickness(0, 0, 0, 8);
+            return c;
+        }
+
+        private FrameworkElement Build()
+        {
+            var grid = new Grid { Margin = new Thickness(18) };
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 220 });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(18) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 220 });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(18) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.15, GridUnitType.Star), MinWidth = 240 });
+
+            var left = new StackPanel();
+            left.Children.Add(Caption("Where to deploy"));
+            left.Children.Add(_targetList);
+            Grid.SetColumn(Scroll(left), 0); grid.Children.Add(Wrap(left, 0));
+
+            var mid = new StackPanel();
+            mid.Children.Add(Caption("What happens, before anything is created"));
+            mid.Children.Add(_plan);
+            Grid.SetColumn(mid, 2); grid.Children.Add(Wrap(mid, 2));
+
+            var right = new StackPanel();
+            right.Children.Add(Caption("Deployment"));
+            right.Children.Add(_stages);
+            right.Children.Add(_log);
+            right.Children.Add(_result);
+            var hTitle = Text("Deployments of this project", 14, "B.Text", FontWeights.Medium);
+            hTitle.Margin = new Thickness(0, 16, 0, 6);
+            right.Children.Add(hTitle);
+            right.Children.Add(_history);
+            grid.Children.Add(Wrap(right, 4));
+            return grid;
+        }
+
+        private static FrameworkElement Wrap(FrameworkElement content, int column)
+        {
+            var sv = Scroll(content);
+            Grid.SetColumn(sv, column);
+            return sv;
+        }
+
+        private static ScrollViewer Scroll(FrameworkElement content)
+        {
+            if (content.Parent is ScrollViewer existing) return existing;
+            return new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false };
+        }
+
+        private void Say(string text) => _result.Content = string.IsNullOrEmpty(text) ? null : Text(text, 12.5, "B.TextSoft");
+
+        // -------------------------------------------------------------- targets and plan
+
+        private void RenderTargets()
+        {
+            _targetList.Children.Clear();
+            foreach (var t in _targets)
+            {
+                var tg = t;
+                var sp = new StackPanel();
+                var name = Text(t.Name, 14.5, "B.Text", FontWeights.Medium);
+                sp.Children.Add(name);
+                var d = Text(t.Description, 12.5, "B.TextSoft"); d.Margin = new Thickness(0, 2, 0, 6);
+                sp.Children.Add(d);
+                var pills = new WrapPanel();
+                if (t.Blocked == null) pills.Children.Add(Pill("Ready", "B.Mint"));
+                else pills.Children.Add(Pill(t.Id == SiteDeploy.Local ? "Docker not found" : "Not available yet", "B.Amber"));
+                if (t.Billed) pills.Children.Add(Pill("Billed to your account", "B.Amber"));
+                sp.Children.Add(pills);
+                if (t.Blocked != null) { var why = Text(t.Blocked, 12, "B.TextMute"); why.Margin = new Thickness(0, 6, 0, 0); sp.Children.Add(why); }
+                var b = new Button { Style = Ui.Style("Btn.Row"), Content = sp, Height = double.NaN, MinHeight = 64, Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 8), HorizontalContentAlignment = HorizontalAlignment.Stretch };
+                b.SetResourceReference(Control.BackgroundProperty, t.Id == _target ? "B.SecondaryContainer" : "B.Raised");
+                AutomationProperties.SetName(b, t.Name + (t.Id == _target ? ", chosen" : "") + (t.Blocked != null ? ", " + t.Blocked : ""));
+                b.Click += (s, e) => { _target = tg.Id; RenderTargets(); RenderPlan(); RenderHistory(); };
+                _targetList.Children.Add(b);
+            }
+        }
+
+        private static Border Pill(string text, string brush)
+        {
+            var t = Text(text, 11.5, brush, FontWeights.Medium);
+            var b = new Border { Child = t, CornerRadius = new CornerRadius(10), Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 6, 4), BorderThickness = new Thickness(1) };
+            b.SetResourceReference(Border.BorderBrushProperty, brush);
+            return b;
+        }
+
+        private DeployTarget Current => _targets?.FirstOrDefault(t => t.Id == _target);
+
+        private void RenderPlan()
+        {
+            _plan.Children.Clear();
+            var t = Current;
+            if (t == null) return;
+            int i = 1;
+            foreach (var step in t.Plan)
+            {
+                var row = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                var n = new Border { Width = 24, Height = 24, CornerRadius = new CornerRadius(12), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Top, Child = new TextBlock { Text = (i++).ToString(), FontSize = 11.5, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
+                n.SetResourceReference(Border.BackgroundProperty, "B.SecondaryContainer");
+                ((TextBlock)n.Child).SetResourceReference(TextBlock.ForegroundProperty, "B.OnSecondaryContainer");
+                row.Children.Add(n);
+                var s = Text(step, 13); Grid.SetColumn(s, 1); row.Children.Add(s);
+                _plan.Children.Add(row);
+            }
+            if (t.Billed)
+            {
+                var bill = new StackPanel { Margin = new Thickness(0, 6, 0, 10) };
+                bill.Children.Add(Text("Billed to your AWS account while it runs", 13.5, "B.Amber", FontWeights.Medium));
+                foreach (var r in t.BilledResources) bill.Children.Add(Text("•  " + r, 12.5, "B.TextSoft"));
+                bill.Children.Add(Text("Internal is the default; internet-facing has to be chosen on purpose. Sign-in happens in the AWS command line's own browser page.", 12, "B.TextMute"));
+                var bb = new Border { Child = bill, Padding = new Thickness(12), CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(1) };
+                bb.SetResourceReference(Border.BorderBrushProperty, "B.Amber");
+                bb.SetResourceReference(Border.BackgroundProperty, "B.AmberWash");
+                _plan.Children.Add(bb);
+            }
+            var row2 = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
+            _go = Ui.Button(t.Billed ? "Create and deploy" : "Deploy version " + NextVersion(), Deploy, "Btn.Accent", Icons.Bolt);
+            _go.IsEnabled = t.Blocked == null && _cts == null;
+            if (t.Blocked != null) _go.ToolTip = t.Blocked;
+            row2.Children.Add(_go);
+            _cancel = Ui.Button("Cancel", () => _cts?.Cancel(), "Btn.Ghost");
+            _cancel.IsEnabled = _cts != null;
+            row2.Children.Add(_cancel);
+            if (t.Id == SiteDeploy.Local)
+                row2.Children.Add(Ui.Button("Stop the running site", async () => { Log("stop    removing the containers this studio started for " + _p.Name); var code = await SiteDeploy.StopLocalAsync(_p, Log); Say(code == 0 ? "Stopped. The image is kept, so roll back and deploy stay quick." : "Docker could not stop it (exit " + code + "). The log says why."); }, "Btn.Ghost", Icons.Pause));
+            _plan.Children.Add(row2);
+            var note = Text("Secrets go to the target's own secret store, never into the image, the project or the log.", 12, "B.TextMute");
+            note.Margin = new Thickness(0, 8, 0, 0);
+            _plan.Children.Add(note);
+        }
+
+        private int NextVersion() => _p.Deployments.Any(d => d.Version == _p.Version) ? _p.Version + 1 : _p.Version;
+
+        // -------------------------------------------------------------- deploy
+
+        private void RenderStages(int at, string state)
+        {
+            _stages.Children.Clear();
+            for (int i = 0; i < SiteDeploy.StageNames.Length; i++)
+            {
+                var st = _stageStates[i];
+                var row = new Grid { Margin = new Thickness(0, 0, 0, 6) };
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                string brush = st == "done" ? "B.Mint" : st == "failed" ? "B.Danger" : st == "running" ? "B.Violet" : "B.TextMute";
+                var dot = new Border { Width = 22, Height = 22, CornerRadius = new CornerRadius(11), Margin = new Thickness(0, 0, 10, 0), BorderThickness = new Thickness(2) };
+                dot.SetResourceReference(Border.BorderBrushProperty, brush);
+                if (st == "done") dot.SetResourceReference(Border.BackgroundProperty, "B.Mint");
+                dot.Child = new TextBlock { Text = st == "done" ? "✓" : st == "failed" ? "✕" : st == "running" ? "…" : "", FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Foreground = st == "done" ? Ui.Res("B.MintInk") : Ui.Res("B.Text") };
+                row.Children.Add(dot);
+                var n = Text(SiteDeploy.StageNames[i], 13.5, st == "waiting" ? "B.TextSoft" : "B.Text"); Grid.SetColumn(n, 1); row.Children.Add(n);
+                var time = Text(_stageTimes[i] > TimeSpan.Zero ? _stageTimes[i].TotalSeconds.ToString("0.0") + " s" : (st == "running" ? "running" : ""), 12, "B.TextMute");
+                time.FontFamily = Ui.Font("F.Mono"); Grid.SetColumn(time, 2); row.Children.Add(time);
+                _stages.Children.Add(row);
+            }
+        }
+
+        private readonly string[] _stageStates = Enumerable.Repeat("waiting", SiteDeploy.StageNames.Length).ToArray();
+        private readonly TimeSpan[] _stageTimes = new TimeSpan[SiteDeploy.StageNames.Length];
+        private readonly DateTime[] _stageStarted = new DateTime[SiteDeploy.StageNames.Length];
+
+        private void Log(string line) => Dispatcher.BeginInvoke(new Action(() =>
+        {
+            _log.AppendText(DateTime.Now.ToString("HH:mm:ss") + "  " + line + Environment.NewLine);
+            _log.ScrollToEnd();
+        }));
+
+        private async void Deploy()
+        {
+            var t = Current;
+            if (t == null || t.Blocked != null || _cts != null) return;
+            if (_p.Deployments.Any(d => d.Version == _p.Version)) _p.Version++;
+            for (int i = 0; i < _stageStates.Length; i++) { _stageStates[i] = "waiting"; _stageTimes[i] = TimeSpan.Zero; }
+            _log.Clear(); _result.Content = null;
+            _cts = new CancellationTokenSource();
+            RenderPlan(); RenderStages(-1, null);
+            var rec = await SiteDeploy.DeployLocalAsync(_p, (i, state) => Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (state == "running") _stageStarted[i] = DateTime.Now;
+                else if (_stageStarted[i] != default) _stageTimes[i] = DateTime.Now - _stageStarted[i];
+                _stageStates[i] = state;
+                RenderStages(i, state);
+            })), Log, _cts.Token);
+            _cts.Dispose(); _cts = null;
+            _recorded(rec);
+            ShowResult(rec);
+            RenderPlan(); RenderHistory();
+        }
+
+        private void ShowResult(SiteDeployment rec)
+        {
+            var sp = new StackPanel { Margin = new Thickness(0, 12, 0, 0) };
+            if (rec.Ok)
+            {
+                sp.Children.Add(Text(string.Format(Core.Language.T("Live · version {0} · {1}"), rec.Version, rec.Note), 13, "B.Mint", FontWeights.Medium));
+                var url = Text(rec.Url, 15, "B.Mint"); url.FontFamily = Ui.Font("F.Mono"); url.Margin = new Thickness(0, 4, 0, 8);
+                sp.Children.Add(url);
+                var row = new WrapPanel();
+                row.Children.Add(Ui.Button("Open", () => Process.Start(new ProcessStartInfo(rec.Url) { UseShellExecute = true }), "Btn.Accent", Icons.Globe));
+                row.Children.Add(Ui.Button("Copy link", () => { try { System.Windows.Clipboard.SetText(rec.Url); Say("Link copied."); } catch { } }, "Btn.Ghost", Icons.Clipboard));
+                sp.Children.Add(row);
+            }
+            else
+            {
+                sp.Children.Add(Text("The deployment did not finish", 14, "B.Danger", FontWeights.Medium));
+                sp.Children.Add(Text(rec.Note, 13, "B.Text"));
+                var prev = _p.Deployments.Where(d => d.Ok && d.Target == rec.Target && d.Version != rec.Version).OrderByDescending(d => d.At).FirstOrDefault();
+                sp.Children.Add(Text(prev != null ? "Version " + prev.Version + " is the last one that went live; nothing removed it." : "Nothing was live before this attempt.", 12.5, "B.TextSoft"));
+            }
+            _result.Content = sp;
+        }
+
+        private void RenderHistory()
+        {
+            _history.Children.Clear();
+            var list = _p.Deployments.Where(d => d.Target == _target).OrderByDescending(d => d.At).Take(10).ToList();
+            if (list.Count == 0) { _history.Children.Add(Text("None yet for this target.", 12.5, "B.TextMute")); return; }
+            foreach (var d in list)
+            {
+                var dep = d;
+                var row = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                var v = Text("v" + d.Version, 12, "B.Text"); v.FontFamily = Ui.Font("F.Mono"); v.Margin = new Thickness(0, 0, 10, 0); v.VerticalAlignment = VerticalAlignment.Center;
+                row.Children.Add(v);
+                var info = new StackPanel();
+                info.Children.Add(Text(d.At.ToString("yyyy-MM-dd HH:mm:ss"), 12.5));
+                info.Children.Add(Text(d.Ok ? "live · " + d.Seconds.ToString("0") + " s · " + d.Url : "failed · " + d.Note, 12, d.Ok ? "B.TextSoft" : "B.Danger"));
+                Grid.SetColumn(info, 1); row.Children.Add(info);
+                if (d.Ok && d.Version != _p.Version && _target == SiteDeploy.Local)
+                {
+                    var rb = Ui.Button("Roll back", () => RollBack(dep), "Btn.Ghost");
+                    rb.IsEnabled = _cts == null;
+                    rb.Margin = new Thickness(8, 0, 0, 0);
+                    Grid.SetColumn(rb, 2); row.Children.Add(rb);
+                }
+                _history.Children.Add(row);
+            }
+        }
+
+        /// <summary>Deploys an earlier version exactly as it was, from the copy saved when it was deployed. The project being edited is not changed.</summary>
+        private async void RollBack(SiteDeployment d)
+        {
+            var old = SiteStore.LoadVersion(_p, d.Version);
+            if (old == null) { Say("The saved copy of version " + d.Version + " is missing, so it cannot be rolled back to."); return; }
+            if (_cts != null) return;
+            for (int i = 0; i < _stageStates.Length; i++) { _stageStates[i] = "waiting"; _stageTimes[i] = TimeSpan.Zero; }
+            _log.Clear(); _result.Content = null;
+            _cts = new CancellationTokenSource();
+            RenderPlan(); RenderStages(-1, null);
+            Log("roll back to version " + d.Version);
+            var rec = await SiteDeploy.DeployLocalAsync(old, (i, state) => Dispatcher.BeginInvoke(new Action(() => { _stageStates[i] = state; RenderStages(i, state); })), Log, _cts.Token);
+            _cts.Dispose(); _cts = null;
+            rec.Note = (rec.Ok ? "rolled back to version " + d.Version + "; " : "roll back failed: ") + rec.Note;
+            _recorded(rec);
+            ShowResult(rec);
+            RenderPlan(); RenderHistory();
+        }
+    }
+}

@@ -186,13 +186,15 @@ namespace MonitoringTools.UI
                     row.ColumnDefinitions.Add(new ColumnDefinition());
                     row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                     var info = new StackPanel();
-                    info.Children.Add(new TextBlock { Text = name, Foreground = Ui.Res("B.Text"), FontSize = 14, FontFamily = Ui.Font("F.Body") });
+                    info.Children.Add(new TextBlock { Text = name, Foreground = Ui.Res("B.Text"), FontSize = 14, FontFamily = Ui.Font("F.Body"), TextWrapping = TextWrapping.Wrap });
                     info.Children.Add(Ui.Mono(entry != null && entry.SizeGb > 0 ? (entry.SizeEstimated ? "about " : "") + entry.SizeGb.ToString("0.0") + " GB" : "size unknown (not in the catalogue)", Ui.Res("B.TextMute"), 11));
                     row.Children.Add(info);
                     var rm = Ui.Button("Remove", () => { if (cartCts != null) return; cart.RemoveAll(x => x.Equals(name, StringComparison.OrdinalIgnoreCase)); Settings.Save(); paintCart(); paintCatalogue(); }, "Btn.Ghost", Icons.Close);
                     rm.ToolTip = "Takes " + name + " out of the cart.";
                     AutomationProperties.SetName(rm, "Remove " + name + " from the cart");
+                    rm.VerticalAlignment = VerticalAlignment.Center;
                     Grid.SetColumn(rm, 1); row.Children.Add(rm);
+                    Ui.BesideOrBelow(row, rm, 1, 0, 160);
                     SearchScope.SetItem(row, "pull cart " + name);
                     cartRows.Children.Add(row);
                 }
@@ -261,7 +263,7 @@ namespace MonitoringTools.UI
                 {
                     var d = await Ollama.ShowAsync(model);
                     detHost.Children.Clear();
-                    detHost.Children.Add(new TextBlock { Text = model, Foreground = Ui.Res("B.Text"), FontSize = 14, FontFamily = Ui.Font("F.Body") });
+                    detHost.Children.Add(new TextBlock { Text = model, Foreground = Ui.Res("B.Text"), FontSize = 14, FontFamily = Ui.Font("F.Body"), TextWrapping = TextWrapping.Wrap });
                     void Line(string k, string v) { if (!string.IsNullOrWhiteSpace(v)) detHost.Children.Add(Ui.Mono($"{k}: {v}", Ui.Res("B.TextSoft"), 12)); }
                     Line("Family", d.Family); Line("Parameters", d.ParameterSize); Line("Quantisation", d.Quantization); Line("Format", d.Format);
                     Line("Context length", d.ContextLength > 0 ? d.ContextLength.ToString("N0") + " tokens" : "not reported");
