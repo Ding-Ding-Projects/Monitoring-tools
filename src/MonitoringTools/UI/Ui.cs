@@ -171,8 +171,16 @@ namespace MonitoringTools.UI
             void Lay(double width)
             {
                 if (width <= 0) return;
+                // The width the side needs beside the main content is worked out the same way in both states: its natural
+                // width without whatever margin it has now, plus its beside margin. Measuring it with its current margin made
+                // the beside and below tests disagree by that margin, and where the page's scroll bar came and went with the
+                // switch, the row flipped back and forth for ever and the window never settled.
                 side.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-                bool now = width < side.DesiredSize.Width + mainMin;
+                var m = side.Margin;
+                double need = side.DesiredSize.Width - m.Left - m.Right + margin.Left + margin.Right + mainMin;
+                // Once below, the side moves back only with room to spare, more than a scroll bar's width, so a scroll bar
+                // appearing or going away can never flip it.
+                bool now = below == true ? width < need + 24 : width < need;
                 if (now == below) return;
                 below = now;
                 Grid.SetRow(side, now ? 1 : 0);

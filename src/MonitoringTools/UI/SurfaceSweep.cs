@@ -39,7 +39,7 @@ namespace MonitoringTools.UI
         }
 
         /// <summary>Kinds that fail the sweep. Trimmed text is listed for review: an ellipsis on a long path or address is by design.</summary>
-        internal static readonly string[] Gating = { "clipped", "text-area-overflow", "client-overflow", "outside-window", "window-too-big", "overlap", "unnamed", "no-focus-ring", "focus-hidden" };
+        internal static readonly string[] Gating = { "never-settles", "clipped", "text-area-overflow", "client-overflow", "outside-window", "window-too-big", "overlap", "unnamed", "no-focus-ring", "focus-hidden" };
 
         private static readonly Dictionary<string, Finding> Found = new Dictionary<string, Finding>();
         private static int _scans;
@@ -175,9 +175,23 @@ namespace MonitoringTools.UI
 
         private static async Task Settle(int ms)
         {
-            await Application.Current.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            await Idle();
             await Task.Delay(ms);
-            await Application.Current.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            await Idle();
+        }
+
+        /// <summary>
+        /// Waits until the window has nothing left to lay out. A surface that keeps laying itself out (a row flipping
+        /// between two arrangements for ever) never gets there; after 20 seconds it is recorded by name and the sweep moves
+        /// on, instead of the whole sweep stopping with no answer.
+        /// </summary>
+        private static async Task Idle()
+        {
+            var op = Application.Current.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            var first = await Task.WhenAny(op.Task, Task.Delay(TimeSpan.FromSeconds(20)));
+            if (first == op.Task) return;
+            op.Abort();
+            Add("never-settles", _where, "layout", "still laying itself out after 20 seconds; something switches its arrangement back and forth");
         }
 
         // ------------------------------------------------------------------ the layout scan
@@ -185,8 +199,11 @@ namespace MonitoringTools.UI
         private static string _progressFile;
 
         /// <summary>Writes where the sweep is, so a run that stops answering says which surface it stopped on.</summary>
+        private static string _where = "";
+
         private static void Progress(string what)
         {
+            _where = what;
             if (_progressFile == null) return;
             try { File.WriteAllText(_progressFile, DateTime.UtcNow.ToString("HH:mm:ss") + "  " + _config + "  " + what + Environment.NewLine); } catch { }
         }
