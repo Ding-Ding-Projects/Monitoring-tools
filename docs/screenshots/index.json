@@ -1518,6 +1518,12 @@
     "height": 1576
   },
   {
+    "file": "coming-soon-narrow.png",
+    "caption": "About: at the narrowest window the stage rows stack, and the problem list is filtered to errors",
+    "width": 1440,
+    "height": 1576
+  },
+  {
     "file": "coming-soon-stalled.png",
     "caption": "About: a build with no stage change for 20 minutes says it is stalled",
     "width": 2088,
@@ -1532,6 +1538,36 @@
   {
     "file": "coming-soon-cantonese.png",
     "caption": "About: Update coming soon in Cantonese",
+    "width": 2088,
+    "height": 1576
+  },
+  {
+    "file": "install-stage-success.png",
+    "caption": "Install takeover: a finished install celebrates with what, where, the command, exit code and time, then leaves by itself",
+    "width": 2048,
+    "height": 1440
+  },
+  {
+    "file": "install-stage-failure.png",
+    "caption": "Install takeover: a failed install raises an alarm with the exit code and last output lines, and stays until dismissed",
+    "width": 2048,
+    "height": 1440
+  },
+  {
+    "file": "install-stage-failure-still.png",
+    "caption": "Install takeover with reduced motion: every fact, no movement",
+    "width": 2048,
+    "height": 1440
+  },
+  {
+    "file": "install-stage-cantonese.png",
+    "caption": "Install takeover in Cantonese",
+    "width": 2048,
+    "height": 1440
+  },
+  {
+    "file": "service-command-line.png",
+    "caption": "Service: the Command line card says whether monitoring-tools is on PATH and why",
     "width": 2088,
     "height": 1576
   },
