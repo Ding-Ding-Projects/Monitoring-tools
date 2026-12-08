@@ -161,6 +161,42 @@ namespace MonitoringTools.UI
                 Walk(d, name);
                 d.Close();
             }
+
+            // the web studio: every inspector section with a button selected, each left panel, and the phone width
+            var studio = new WebStudio.WebStudioWindow();
+            studio.Show();
+            await Settle(400);
+            var button = studio.Project.Pages[0].Root.Walk().FirstOrDefault(e => e.Type == "button");
+            if (button != null) studio.Select(button.Id);
+            foreach (var (left, section, width) in new[]
+            {
+                ("elements", "content", Core.WebStudio.Breakpoints.Desktop), ("layers", "layout", Core.WebStudio.Breakpoints.Desktop), ("pages", "style", Core.WebStudio.Breakpoints.Desktop),
+                ("elements", "states", Core.WebStudio.Breakpoints.Desktop), ("elements", "responsive", Core.WebStudio.Breakpoints.Tablet), ("elements", "data", Core.WebStudio.Breakpoints.Desktop),
+                ("elements", "actions", Core.WebStudio.Breakpoints.Desktop), ("elements", "a11y", Core.WebStudio.Breakpoints.Phone), ("elements", "advanced", Core.WebStudio.Breakpoints.Desktop),
+            })
+            {
+                Progress("web studio " + left + " " + section);
+                studio.ShowForCapture(left, section, width);
+                await Settle(150);
+                Scan(studio, "web studio: " + left + " panel, " + section + " settings");
+            }
+            Walk(studio, "web studio");
+            studio.Close();
+
+            var site = ScreenshotRunner.CaptureProject();
+            await Surface(new WebStudio.SiteDeployWindow(null, site, _ => { }), "web studio deploy");
+            await Surface(new WebStudio.HostMachineWindow(null, null, _ => { }), "hosting machine");
+            var aws = new WebStudio.AwsWizardWindow(null, site, _ => { });
+            aws.Show();
+            await Settle(300);
+            for (int i = 0; i < 3; i++)
+            {
+                aws.ShowStepForCapture(i);
+                await Settle(150);
+                Scan(aws, "deploy to AWS, step " + (i + 1));
+            }
+            Walk(aws, "deploy to AWS");
+            aws.Close();
         }
 
         private static async Task Surface(Window w, string surface, Action<Window> show = null)

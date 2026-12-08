@@ -71,6 +71,9 @@ namespace MonitoringTools.UI.WebStudio
             ElementMenu.Attach(this);
         }
 
+        /// <summary>For captures and the surface sweep: shows one step without running anything.</summary>
+        internal void ShowStepForCapture(int step) { _step = Math.Clamp(step, 0, 4); Render(); }
+
         private static TextBlock Text(string t, double size = 13, string brush = "B.Text", FontWeight? weight = null)
         {
             var b = new TextBlock { Text = t, FontSize = size, TextWrapping = TextWrapping.Wrap, FontWeight = weight ?? FontWeights.Normal };

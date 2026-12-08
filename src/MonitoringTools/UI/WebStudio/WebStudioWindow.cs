@@ -287,6 +287,16 @@ namespace MonitoringTools.UI.WebStudio
             return chain;
         }
 
+        /// <summary>For captures and the surface sweep: the open project, and a way to show one panel, section and width.</summary>
+        internal SiteProject Project => _p;
+        internal void ShowForCapture(string leftTab = null, string inspectorTab = null, string breakpoint = null)
+        {
+            if (leftTab != null) _leftTab = leftTab;
+            if (inspectorTab != null) _inspTab = inspectorTab;
+            if (breakpoint != null) { _bp = breakpoint; _bpSeg?.Select(breakpoint, raise: false); }
+            RenderCanvas(); RenderLeft(); RenderInspector(); RenderStatus();
+        }
+
         internal void Select(string id)
         {
             if (_sel == id) return;
