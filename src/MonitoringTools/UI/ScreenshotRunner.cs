@@ -102,6 +102,7 @@ namespace MonitoringTools.UI
                 {
                     await WebStudioScenes();
                     await InstallerScenes();
+                await TestMachineScenes();
                     File.WriteAllText(Path.Combine(_dir, "index.json"), JsonSerializer.Serialize(Index, new JsonSerializerOptions { WriteIndented = true }));
                     App.Current.Shutdown(0);
                     return;
@@ -290,6 +291,7 @@ namespace MonitoringTools.UI
                 cc.Close();
                 await WebStudioScenes();
                 await InstallerScenes();
+                await TestMachineScenes();
 
                 var gate = new ConfirmWindow("Uninstall Monitoring Tools?", "This stops the background service, removes it from start-up and deletes the program.", "Uninstall", danger: true);
                 gate.Show();

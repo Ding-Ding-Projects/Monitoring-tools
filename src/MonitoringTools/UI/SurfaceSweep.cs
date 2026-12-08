@@ -206,6 +206,15 @@ namespace MonitoringTools.UI
             Scan(installers, "installer builder");
             Walk(installers, "installer builder");
             installers.Close();
+
+            // test machines as they open on a computer without the tooling
+            var machines = new TestMachines.TestMachinesWindow();
+            machines.Show();
+            await Task.WhenAny(machines.Ready.Task, Task.Delay(20000));
+            await Settle(200);
+            Scan(machines, "test machines");
+            Walk(machines, "test machines");
+            machines.Close();
         }
 
         private static async Task Surface(Window w, string surface, Action<Window> show = null)

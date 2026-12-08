@@ -250,7 +250,8 @@ namespace MonitoringTools.UI.WebStudio
                     }
                 case FieldKind.Switch:
                     {
-                        var cb = new CheckBox { Style = Ui.Style("Switch"), IsChecked = current == "true", Content = Core.Language.T(f.Label), Margin = new Thickness(0, 4, 0, 0) };
+                        var cb = new CheckBox { Style = Ui.Style("Switch"), IsChecked = current == "true", Content = new TextBlock { Text = Core.Language.T(f.Label), TextWrapping = TextWrapping.Wrap }, Margin = new Thickness(0, 4, 0, 0) };
+                        AutomationProperties.SetName(cb, Core.Language.T(f.Label));
                         AutomationProperties.SetName(cb, f.Label);
                         cb.Checked += (s, a) => set("true");
                         cb.Unchecked += (s, a) => set("");

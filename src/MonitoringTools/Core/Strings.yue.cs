@@ -477,6 +477,7 @@ namespace MonitoringTools.Core
             AddRedesign(t);
             AddWebStudio(t);
             AddInstallers(t);
+            AddTestMachines(t);
             return t;
         }
 

@@ -23,11 +23,12 @@ namespace MonitoringTools.UI
         private FrameworkElement ToolsPage()
         {
             var root = PageRoot("Tools", "Draw, build and publish",
-                "Annotate pictures, build and deploy a site, build installers, turn JSON into types, write Base64 beside a file, publish a folder to GitHub and choose which editor opens your files. Each control says what it does and what it starts as.");
+                "Annotate pictures, build and deploy a site, build installers, run throwaway test machines, turn JSON into types, write Base64 beside a file, publish a folder to GitHub and choose which editor opens your files. Each control says what it does and what it starts as.");
             root.Children.Add(ToolsDrawCard());
             root.Children.Add(ToolsWebStudioCard());
             root.Children.Add(ToolsQuicktypeCard());
             root.Children.Add(ToolsInstallerCard());
+            root.Children.Add(ToolsTestMachinesCard());
             root.Children.Add(ToolsBase64Card());
             root.Children.Add(ToolsPublishCard());
             root.Children.Add(ToolsCloneCard());

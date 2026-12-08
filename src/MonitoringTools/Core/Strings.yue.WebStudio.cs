@@ -86,6 +86,7 @@ namespace MonitoringTools.Core
             Add("Draw, build and publish", "繪畫、砌嘢同發佈");
             Add("Annotate pictures, build and deploy a site, turn JSON into types, write Base64 beside a file, publish a folder to GitHub and choose which editor opens your files. Each control says what it does and what it starts as.",
                 "為圖片加註解、砌網站同部署、將 JSON 變型別、喺檔案旁邊寫 Base64、將資料夾發佈到 GitHub，以及揀邊個編輯器開啟你嘅檔案。每個控制項都會講明作用同預設值。");
+            Add("Open in a new tab", "喺新分頁開啟");
             // quicktype Studio
             Add("quicktype Studio", "quicktype Studio"); Add("Open quicktype Studio", "開 quicktype Studio");
             Add("quicktype Studio turns JSON, JSON Schema and GraphQL into typed models with serializers in 27 languages, live as you type, and edits JSON in tree, code, split and table views.",

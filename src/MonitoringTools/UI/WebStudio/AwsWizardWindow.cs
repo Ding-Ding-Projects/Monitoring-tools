@@ -100,7 +100,7 @@ namespace MonitoringTools.UI.WebStudio
             railBox.SetResourceReference(Border.BorderBrushProperty, "B.CardEdge");
             g.Children.Add(railBox);
             // the steps rail narrows in a small window, so the step itself keeps the room
-            SizeChanged += (s, e) => railCol.Width = new GridLength(e.NewSize.Width < 940 ? 176 : 220);
+            SizeChanged += (s, e) => railCol.Width = new GridLength(e.NewSize.Width / Appearance.TextScale < 940 ? 176 : 220);
 
             var main = new Border { Child = _main, Padding = new Thickness(26, 24, 26, 24) };
             var side = new Border { BorderThickness = new Thickness(1, 0, 0, 0), Padding = new Thickness(20, 22, 20, 22) };

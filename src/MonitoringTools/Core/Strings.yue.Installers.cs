@@ -17,6 +17,8 @@ namespace MonitoringTools.Core
                 "用呢部電腦裝咗嘅 Installer Studio，冇裝就講清楚。Monitoring Tools 永遠唔會自己下載或者夾帶一份。");
             Add("Inno Setup, NSIS, WiX MSI, Squirrel, self-extractor and zip from one project, with an install test", "一個專案整 Inno Setup、NSIS、WiX MSI、Squirrel、自解壓檔同 zip，仲有安裝測試");
             Add("Draw, build and publish", "繪畫、砌嘢同發佈");
+            Add("Annotate pictures, build and deploy a site, build installers, run throwaway test machines, turn JSON into types, write Base64 beside a file, publish a folder to GitHub and choose which editor opens your files. Each control says what it does and what it starts as.",
+                "為圖片加註解、砌網站同部署、整安裝程式、行即棄測試機、將 JSON 變型別、喺檔案旁邊寫 Base64、將資料夾發佈到 GitHub，以及揀邊個編輯器開啟你嘅檔案。每個控制項都會講明作用同預設值。");
             Add("Annotate pictures, build and deploy a site, build installers, turn JSON into types, write Base64 beside a file, publish a folder to GitHub and choose which editor opens your files. Each control says what it does and what it starts as.",
                 "為圖片加註解、砌網站同部署、整安裝程式、將 JSON 變型別、喺檔案旁邊寫 Base64、將資料夾發佈到 GitHub，以及揀邊個編輯器開啟你嘅檔案。每個控制項都會講明作用同預設值。");
             // engine

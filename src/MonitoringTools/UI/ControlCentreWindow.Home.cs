@@ -79,6 +79,7 @@ namespace MonitoringTools.UI
             new QuickAction("webstudio", "Open the web studio", Icons.Globe, () => WebStudio.WebStudioWindow.Open()),
             new QuickAction("quicktype", "Open quicktype Studio", Icons.Code, () => QuicktypeWindow.Open(this)),
             new QuickAction("installers", "Open the installer builder", Icons.Box, () => Installers.InstallerBuilderWindow.Open(this)),
+            new QuickAction("testmachines", "Open test machines", Icons.Monitor, () => TestMachines.TestMachinesWindow.Open(this)),
             new QuickAction("convert", "Convert a file", Icons.Bolt, () =>
             {
                 var dlg = new Microsoft.Win32.OpenFileDialog { Title = "Choose a video, audio or picture file", Multiselect = true,

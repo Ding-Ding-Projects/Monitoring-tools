@@ -153,12 +153,17 @@ namespace MonitoringTools.UI.WebStudio
             var icon = Ui.Icon(kind?.Icon ?? Icons.Box, Ui.Res(e.Id == _sel ? "B.Mint" : "B.TextSoft"), 15, 1.8);
             icon.Margin = new Thickness(2, 0, 8, 0); icon.VerticalAlignment = VerticalAlignment.Center;
             Grid.SetColumn(icon, 1); g.Children.Add(icon);
-            var name = new TextBlock { Text = e.Name + (e.Hidden ? "  (hidden)" : "") + (e.Locked ? "  (locked)" : ""), FontSize = 13, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
+            // The name and the element type share one column, the type under the name, so a narrow panel or large text still
+            // leaves the name the whole row to wrap in.
+            var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 3, 0, 3) };
+            var name = new TextBlock { Text = e.Name + (e.Hidden ? "  (hidden)" : "") + (e.Locked ? "  (locked)" : ""), FontSize = 13, TextWrapping = TextWrapping.Wrap };
             name.SetResourceReference(TextBlock.ForegroundProperty, e.Hidden ? "B.TextMute" : "B.Text");
-            Grid.SetColumn(name, 2); g.Children.Add(name);
-            var tag = new TextBlock { Text = e.Type, FontSize = 11, FontFamily = Ui.Font("F.Mono"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+            texts.Children.Add(name);
+            var tag = new TextBlock { Text = e.Type, FontSize = 11, FontFamily = Ui.Font("F.Mono"), TextWrapping = TextWrapping.Wrap };
             tag.SetResourceReference(TextBlock.ForegroundProperty, "B.TextMute");
-            Grid.SetColumn(tag, 3); g.Children.Add(tag);
+            Core.Language.SetLiteral(tag, true);
+            texts.Children.Add(tag);
+            Grid.SetColumn(texts, 2); g.Children.Add(texts);
 
             var b = new Button { Style = Ui.Style("Btn.Row"), Content = g, MinHeight = 34, Height = double.NaN, Padding = new Thickness(4 + depth * 14, 2, 10, 2), Margin = new Thickness(0, 0, 0, 2), Tag = e.Id, AllowDrop = true };
             if (e.Id == _sel || (e == _page.Root && _sel == null)) b.SetResourceReference(Control.BackgroundProperty, "B.SecondaryContainer");

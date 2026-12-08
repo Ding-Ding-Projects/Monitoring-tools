@@ -204,7 +204,8 @@ namespace MonitoringTools.UI.WebStudio
         private void FitColumns()
         {
             if (_body == null || ActualWidth <= 0) return;
-            double w = ActualWidth;
+            // Text size scales the whole window's layout, so the room the panels really have is the width divided by it.
+            double w = ActualWidth / Appearance.TextScale;
             double left = w >= 1180 ? 284 : w >= 960 ? 232 : 196;
             double insp = w >= 1180 ? 340 : w >= 960 ? 290 : 262;
             _body.ColumnDefinitions[0].MinWidth = Math.Min(200, left);
@@ -212,7 +213,7 @@ namespace MonitoringTools.UI.WebStudio
             _body.ColumnDefinitions[2].MinWidth = w >= 960 ? 240 : 160;
             _body.ColumnDefinitions[4].MinWidth = Math.Min(260, insp);
             _body.ColumnDefinitions[4].Width = new GridLength(insp);
-            bool compact = ActualHeight > 0 && ActualHeight < 760;
+            bool compact = ActualHeight > 0 && ActualHeight / Appearance.TextScale < 760;
             if (compact != _compactInspector) { _compactInspector = compact; RenderInspector(); }
         }
 

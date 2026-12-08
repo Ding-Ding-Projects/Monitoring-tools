@@ -159,6 +159,7 @@ namespace MonitoringTools.UI
 
             Act("quicktype Studio", Icons.Code, () => QuicktypeWindow.Open(), "Types from JSON, JSON Schema and GraphQL in 27 languages, and a JSON editor", "Tools");
             Act("Installer builder", Icons.Box, () => Installers.InstallerBuilderWindow.Open(), "Inno Setup, NSIS, WiX MSI, Squirrel, self-extractor and zip from one project, with an install test", "Tools");
+            Act("Test machines", Icons.Monitor, () => TestMachines.TestMachinesWindow.Open(), "Throwaway Windows 11 virtual machines for install tests and fresh builds", "Tools");
             Act("Web studio", Icons.Globe, () => WebStudio.WebStudioWindow.Open(), "Build a site by drag and drop and deploy it in one click", "Tools");
             Act("Quick conversions", Icons.Lines, () => Dialogs.ConversionsDialog.Open(""), "Every unit at once, each one copyable (Ctrl+Shift+Alt+U)", "Clipboard");
             Act("Clipboard history", Icons.Clipboard, () => HistoryPopup.Toggle(), "Every copy with a preview (" + Settings.Current.HotkeyHistory + ")", "Clipboard");
