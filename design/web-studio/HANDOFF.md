@@ -16,6 +16,7 @@ repository's Roboto and Roboto Mono, copied into `fonts/`. Icons are stroke icon
 | Web studio: data, preview and narrow (`hb-more`) | 3 · `Preview.dc.html` | Collections and forms that elements bind to, theme tokens, preview at three widths, the generated project with its Dockerfile and Compose file, the studio at 720 and 390 px, and each motion with its reduced end state. | accent, motion, theme |
 | Web studio: your own server over SSH (`hb-host`) | 4 · `Host.dc.html` | Adding a hosting machine: name, address, user, SSH port and folder; key sign-in through the system SSH client with no stored password; the host key fingerprint shown for approval on first contact with the command to compare it; a changed key refusing everything; five read-only checks (reach, host key, sign-in, Docker with Compose, writable folder); saved machines with their state. | accent, motion, theme, state (new, checking, approve, ready, changed, nodocker) |
 | Web studio: the appliance image (`hb-appliance`) | 5 · `Appliance.dc.html` | The appliance target: raw, VHDX and QCOW2 formats, device name, sign-in page port and disk size; what is inside (minimal Alpine, Docker with Compose, the site, Tailscale with its own state, the sign-in page, a data partition); build stages with times; a test boot inside Docker that checks the site and the sign-in page; the files with SHA-256 sums and how to boot each. | accent, motion, theme, state (options, building, ready, failed) |
+| Web studio: deploy to AWS (`hb-aws`) | 6 · `Aws.dc.html` | One guided wizard for both AWS targets: sign-in through the AWS command line's browser page with profiles and a waiting state, a real identity check showing account, identity and region, every billed resource and internal or internet-facing with the required tick, deploy stages, the link once it answers, and the list of only the resources it created with update and remove. | accent, motion, theme, step (signin, waiting, identity, cost, deploying, live, manage), target (fargate, image) |
 
 Each board has a sticky note beside it on the canvas and a page title above it.
 
@@ -79,6 +80,7 @@ Renders of the boards in the design tool's viewer at 1440 px, in `frames/`:
 | `preview-dark.png`, `preview-narrow-dark.png` | Data, theme, preview and code; narrow windows and motion |
 | `host-approve-dark.png`, `host-changed-dark.png` | Your own server over SSH: first contact approval, and a changed host key |
 | `appliance-ready-dark.png` | The appliance image, built and boot-tested |
+| `aws-cost-dark.png`, `aws-manage-dark.png` | Deploy to AWS: cost and reach, and what it created |
 
 ## Not decided yet
 

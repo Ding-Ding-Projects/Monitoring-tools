@@ -29,6 +29,10 @@
   {
    "id": "hb-appliance",
    "name": "Web studio: the appliance image"
+  },
+  {
+   "id": "hb-aws",
+   "name": "Web studio: deploy to AWS"
   }
  ],
  "boards": {
@@ -81,6 +85,16 @@
    "page": "hb-appliance",
    "expand": "fill",
    "is_interactive": true
+  },
+  "Aws.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1100,
+   "title": "6 · Deploy to AWS: container service and appliance image",
+   "page": "hb-aws",
+   "expand": "fill",
+   "is_interactive": true
   }
  },
  "order": [
@@ -88,7 +102,8 @@
   "Deploy.dc.html",
   "Preview.dc.html",
   "Host.dc.html",
-  "Appliance.dc.html"
+  "Appliance.dc.html",
+  "Aws.dc.html"
  ],
  "notes": {
   "sticky-hb-studio": {
@@ -169,6 +184,22 @@
    "w": 360,
    "text": "The appliance target. Minimal Alpine with Docker and Compose; three containers inside: the site, Tailscale (own state volume, sharing off) and the sign-in page. Raw, VHDX and QCOW2 with SHA-256 sums. Each image is boot-tested in QEMU inside Docker and handed over only after the site and the sign-in page answer.",
    "page": "hb-appliance",
+   "fill": "teal"
+  },
+  "t-hb-aws": {
+   "x": 0,
+   "y": -300,
+   "text": "Web studio: one-click deploy to AWS",
+   "kind": "title1",
+   "maxW": 1840,
+   "page": "hb-aws"
+  },
+  "sticky-hb-aws": {
+   "x": 1480,
+   "y": 0,
+   "w": 360,
+   "text": "Both AWS targets in one guided wizard: browser sign-in through the AWS command line, a real identity check, every billed resource and the reach chosen with the tick, deploy stages, the link only after it answers, and a list of only what it created with update and remove.",
+   "page": "hb-aws",
    "fill": "teal"
   }
  },
