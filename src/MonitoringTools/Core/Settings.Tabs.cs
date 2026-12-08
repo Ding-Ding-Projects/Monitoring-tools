@@ -5,8 +5,10 @@ namespace MonitoringTools.Core
     /// <summary>Settings owned by the control centre tab strip: dock edge, open tabs, order, pins, groups and the active tab.</summary>
     public sealed partial class Settings
     {
-        /// <summary>Edge the tab strip is docked to: left (default), top, right or bottom.</summary>
-        public string TabDock { get; set; } = "left";
+        /// <summary>Edge the tab strip is docked to: top (default), right or bottom. The left edge belongs to the navigation rail, so a saved "left" opens as top.</summary>
+        public string TabDock { get; set; } = "top";
+        /// <summary>Quick action ids shown on Home, in order. Null means the defaults.</summary>
+        public List<string> HomeQuickActions { get; set; }
         /// <summary>Open tabs in order. Each entry is a control centre page id. Every page is open by default: the strip
         /// opens each page it has not offered before (see <see cref="KnownTabs"/>), so a new install shows them all.</summary>
         public List<string> OpenTabs { get; set; } = new List<string> { "overview" };

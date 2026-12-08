@@ -53,6 +53,10 @@ namespace MonitoringTools.UI
         public IEnumerable<string> SectionIds => _sections.Select(s => s.Id);
         private Shortcut _editing;
         private Tabs.TabStrip _tabs;
+        private Rail.NavRail _rail;
+        private string _subKey;
+        internal string CurrentSubKeyForTest => _subKey;
+        internal Rail.NavRail RailForTest => _rail;
 
         public ControlCentreWindow()
         {
@@ -67,6 +71,7 @@ namespace MonitoringTools.UI
             FooterVersion.Text = "v" + (typeof(App).Assembly.GetName().Version?.ToString(3) ?? "1.0.0") + (ServiceHost.IsElevated ? ", admin" : "")
                 + Environment.NewLine + BuildInfo.UpdatedLabel.Replace(" (UTC", Environment.NewLine + "(UTC");
             _tabs = new Tabs.TabStrip(this, _sections.Select(x => new Tabs.PageEntry(x.Id, x.Label, x.Icon)).ToList());
+            _rail = new Rail.NavRail(this, NavigateSub);
             // a .vhd, .vhdx, .vhds, .avhd, .avhdx or .iso dropped anywhere on the window joins the virtual disk library
             AllowDrop = true;
             string[] DiskFiles(DragEventArgs e) => e.Data.GetData(DataFormats.FileDrop) is string[] f && f.Length > 0 && f.All(Core.Disks.DiskJobs.IsDiskFile) ? f : null;
@@ -147,9 +152,13 @@ namespace MonitoringTools.UI
             _current = id;
             if (changed && Modes.Momentum && Settings.Current.LastPage != id) { Settings.Current.LastPage = id; Settings.Save(); }   // Momentum: remember the page for next time
             _tabs.Show(id);
+            var sub = Rail.NavMap.Resolve(id, _subKey);
+            _subKey = sub?.Key;
+            if (_subKey != null) _rail?.Select(_subKey);
 
             FrameworkElement page = id switch
             {
+                "overview" => HomePage(),
                 "history" => HistoryPage(),
                 "clipboard" => ClipboardPage(),
                 "shortcuts" => ShortcutsPage(),
@@ -170,7 +179,7 @@ namespace MonitoringTools.UI
                 "records" => RecordsPage(),
                 "help" => HelpPage(),
                 "about" => AboutPage(),
-                _ => OverviewPage(),
+                _ => HomePage(),
             };
             if (page is StackPanel sp && sp.Children.Count > 0)
             {
@@ -181,6 +190,7 @@ namespace MonitoringTools.UI
                 SearchScope.Attach(sp, _pageSearch, id switch { "history" => "copies", "activity" => "entries", "shortcuts" => "shortcuts", _ => "settings and sections" });
             }
             else { _pageSearch = null; _unfoldSearch = null; }
+            ApplyBreadcrumb(page, sub);
             Page.Content = page;
             ApplyShellLook();
             ElementStyles.ApplyAll(page, id);
@@ -196,6 +206,51 @@ namespace MonitoringTools.UI
         }
 
         private int _lastIdx = -1;
+
+        /// <summary>Opens a sub-page of the navigation rail by its key, such as "network.dns". The page that serves it opens, and the
+        /// rail and the breadcrumb name the sub-page.</summary>
+        public void NavigateSub(string key)
+        {
+            var sp = Rail.NavMap.Find(key);
+            if (sp == null) return;
+            _subKey = key;
+            Navigate(sp.PageId);
+        }
+
+        /// <summary>Replaces the small label above a page title with "Group > Sub-page", the way the redesigned header shows where the page lives.</summary>
+        private void ApplyBreadcrumb(FrameworkElement page, Rail.SubPage sub)
+        {
+            if (page is Grid wrap && wrap.Children.Count > 0 && wrap.Children[0] is FrameworkElement inner) page = inner;
+            if (sub == null || !(page is StackPanel root) || root.Children.Count == 0) return;
+            if (!(root.Children[0] is StackPanel head) || head.Children.Count < 2 || !(head.Children[1] is TextBlock)) return;
+            head.Children.RemoveAt(0);
+            head.Children.Insert(0, Breadcrumb(sub));
+        }
+
+        private FrameworkElement Breadcrumb(Rail.SubPage sub)
+        {
+            var group = Rail.NavMap.GroupOf(sub);
+            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            AutomationProperties.SetName(row, Core.Language.T(group.Label) + " > " + Core.Language.T(sub.Label));
+            AutomationProperties.SetItemType(row, "breadcrumb");
+            TextBlock Crumb(string text, bool link)
+            {
+                var t = new TextBlock { Text = Core.Language.T(text), FontSize = 12, FontWeight = FontWeights.Medium, FontFamily = Ui.Font("F.Body"), VerticalAlignment = VerticalAlignment.Center };
+                t.SetResourceReference(TextBlock.ForegroundProperty, "B.Mint");
+                if (link)
+                {
+                    t.Cursor = Cursors.Hand;
+                    t.MouseLeftButtonUp += (s, e) => NavigateSub(group.Pages[0].Key);
+                }
+                return t;
+            }
+            row.Children.Add(Crumb(group.Label, true));
+            var sep = Ui.Icon("M9 6l6 6-6 6", Ui.Res("B.TextMute"), 12, 2);
+            sep.Margin = new Thickness(6, 0, 6, 0); sep.VerticalAlignment = VerticalAlignment.Center;
+            row.Children.Add(sep);
+            row.Children.Add(Crumb(sub.Label, false));
+            return row;
+        }
 
         // -------------------------------------------------------------- building blocks
 
@@ -388,93 +443,6 @@ namespace MonitoringTools.UI
         }
 
         // -------------------------------------------------------------- overview
-
-        private FrameworkElement OverviewPage()
-        {
-            var net = App.Net.Current;
-            bool online = net == null || net.Online;
-            var root = PageRoot("Overview", online ? (App.ShouldSuppress ? (App.Games.IsGaming ? Core.Language.Headline("game.mode", App.Games.ActiveGame) : App.IsSnoozed ? Core.Language.Headline("snooze", App.SnoozeUntil.ToString("HH:mm")) : "Quiet while you play") : "Everything is quiet") : (net.Headline ?? "Offline"));
-
-            var h = App.History;
-            var s = Settings.Current;
-            var status = new[]
-            {
-                (Label: "Internet", Value: online ? "Online" : "Offline",
-                 Sub: online && net != null ? $"Gateway {(net.GatewayMs >= 0 ? net.GatewayMs + " ms" : "silent")}, DNS {(net.DnsMs >= 0 ? net.DnsMs + " ms" : "not answering")}" : DnsSwitcher.ActiveProfileName() ?? "",
-                 Accent: online ? Ui.Res("B.Mint") : Ui.Res("B.Amber"), Edge: online ? null : "#FF4A3A22"),
-                (Label: "Clipboard today", Value: h.Today == 1 ? "1 copy" : $"{h.Today} copies",
-                 Sub: Counted((h.TextCount, "text", "text"), (h.LinkCount, "link", "links"), (h.FileCount, "file", "files"), (h.MediaCount, "picture or clip", "pictures and clips")),
-                 Accent: Ui.Res("B.Text"), Edge: (string)null),
-                (Label: "Game mode", Value: !s.GameModeEnabled ? "Off" : App.Games.IsGaming ? App.Games.ActiveGame : "Standing by",
-                 Sub: $"{s.GameProcesses.Count} {(s.GameProcesses.Count == 1 ? "game" : "games")} watched, fullscreen {(s.GameModeFullscreen ? "counts" : "ignored")}",
-                 Accent: Ui.Res("B.Violet"), Edge: "#FF3A2F5A"),
-            };
-            var lookNow = Looks.Current;
-            if (lookNow == Looks.Graphite || lookNow == Looks.Blueprint)
-            {
-                // Graphite and Blueprint: one status band split in three, instead of three cards that look the same
-                var band = new Grid();
-                for (int i = 0; i < status.Length; i++)
-                {
-                    band.ColumnDefinitions.Add(new ColumnDefinition());
-                    var seg = new StackPanel { Margin = new Thickness(i == 0 ? 0 : 20, 0, i == status.Length - 1 ? 0 : 20, 0) };
-                    seg.Children.Add(new TextBlock { Text = status[i].Label, Style = Ui.Style("T.Body"), FontSize = 13, Foreground = Ui.Res("B.TextSoft") });
-                    seg.Children.Add(new TextBlock { Text = status[i].Value, Style = Ui.Style("T.Title"), FontSize = 26, Foreground = status[i].Accent, Margin = new Thickness(0, 6, 0, 6), TextTrimming = TextTrimming.CharacterEllipsis });
-                    seg.Children.Add(new TextBlock { Text = status[i].Sub, Style = Ui.Style("T.Body"), FontSize = 12.5, Foreground = Ui.Res("B.TextMute") });
-                    var cell = new Border { Child = seg, BorderThickness = new Thickness(i == 0 ? 0 : 1, 0, 0, 0) };
-                    cell.SetResourceReference(Border.BorderBrushProperty, lookNow == Looks.Blueprint ? "B.LineStrong" : "B.Line");
-                    Grid.SetColumn(cell, i);
-                    band.Children.Add(SearchScope.SetItem(cell));
-                }
-                root.Children.Add(Card(band, null, 16));
-            }
-            else
-            {
-                var tiles = new CardGrid { Columns = 3, MinColumnWidth = 190, Margin = new Thickness(0, 0, -14, 0) };
-                for (int i = 0; i < status.Length; i++) tiles.Children.Add(Tile(status[i].Label, status[i].Value, status[i].Sub, status[i].Accent, status[i].Edge, i));
-                root.Children.Add(tiles);
-            }
-
-            // quick command cheat sheet
-            root.Children.Add(LiveCard());
-
-            var lists = new CardGrid { Columns = 2, MinColumnWidth = 300, Margin = new Thickness(0, 0, -14, 0) };
-            lists.Children.Add(Wrap(OutagesCard(4)));
-            lists.Children.Add(Wrap(ActivityCard(5, null, "Latest activity")));
-            root.Children.Add(lists);
-
-            var cheat = new StackPanel();
-            cheat.Children.Add(CardTitle("Quick commands", "Copy a path with a command on the end. The command runs the moment it lands on the clipboard."));
-            var g = new WrapPanel();
-            foreach (var (cmd, what) in new[]
-            {
-                (":mp4", "video or audio to MP4"), (":gif", "video to animated GIF"), (":mp3", "extract or convert audio"),
-                (":webp", "image to WebP"), (":png", "image or first frame to PNG"), (":push", "commit and push the repo"),
-            }.Concat(s.Shortcuts.Select(x => (":" + x.Name, string.IsNullOrWhiteSpace(x.Description) ? "your shortcut" : x.Description))))
-            {
-                // a dock panel, so a long description wraps beside its command instead of running out of the card
-                var item = new DockPanel { Margin = new Thickness(0, 0, 18, 10) };
-                var cmdChip = new Border { Background = Ui.Res("B.MintWash"), CornerRadius = new CornerRadius(8), Padding = new Thickness(8, 3, 8, 4), Child = Ui.Mono(cmd, Ui.Res("B.Mint")), VerticalAlignment = VerticalAlignment.Top };
-                DockPanel.SetDock(cmdChip, Dock.Left);
-                item.Children.Add(cmdChip);
-                var whatText = new TextBlock { Text = what, Style = Ui.Style("T.Body"), Margin = new Thickness(8, 2, 0, 0), VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
-                if (s.Shortcuts.Any(x => ":" + x.Name == cmd && !string.IsNullOrWhiteSpace(x.Description) && x.Description == what)) Core.Language.SetLiteral(whatText, true);   // a shortcut description is the person's own
-                item.Children.Add(whatText);
-                g.Children.Add(item);
-            }
-            cheat.Children.Add(g);
-            cheat.Children.Add(Ui.Mono(@"Example: D:\Footage\clip.mov:mp4   or   ""C:\Code\my-repo"":push", Ui.Res("B.TextMute")));
-            root.Children.Add(Card(cheat));
-
-            if (App.History.Items.Count > 0)
-            {
-                var recent = new StackPanel();
-                recent.Children.Add(CardTitle("Recently copied"));
-                foreach (var it in App.History.Items.Take(5)) recent.Children.Add(HistoryRow(it));
-                root.Children.Add(Card(recent));
-            }
-            return root;
-        }
 
         // -------------------------------------------------------------- bulk selection state (one reusable helper per list)
 

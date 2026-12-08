@@ -50,6 +50,8 @@ namespace MonitoringTools.UI
         public const string Wand = "M4 20L14 10M15 4v3M18.5 5.5l-2 2M20 9h-3";
         public const string Gear = "M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1";
         public const string Chip = "M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3M6 6h12v12H6zM10 10h4v4h-4z";
+        public const string Home = "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10";
+        public const string Chevron = "M6 9l6 6 6-6";
         public const string Drag = "M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01";
     }
 

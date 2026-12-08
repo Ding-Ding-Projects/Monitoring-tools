@@ -27,7 +27,7 @@ namespace MonitoringTools.UI.Tabs
             ("Primary", "B.Mint"), ("Violet", "B.Violet"), ("Amber", "B.Amber"), ("Tertiary", "B.OnTertiaryContainer"), ("Alert", "B.Danger"),
         };
 
-        private static readonly string[] Docks = { "left", "top", "right", "bottom" };
+        private static readonly string[] Docks = { "top", "right", "bottom" };
 
         /// <summary>Raised when something outside the strip changes the dock edge (for example a settings control).</summary>
         public static event Action DockRequested;
@@ -158,7 +158,7 @@ namespace MonitoringTools.UI.Tabs
         {
             var sp = new StackPanel { Margin = new Thickness(0, 4, 0, 10) };
             sp.Children.Add(new TextBlock { Text = T("Tab strip position"), Foreground = Ui.Res("B.Text"), FontSize = 14, FontFamily = Ui.Font("F.Body"), Margin = new Thickness(0, 0, 0, 4) });
-            sp.Children.Add(new TextBlock { Text = T("Which edge of the control centre the tabs sit on. Default: left."), Style = Ui.Style("T.Body"), FontSize = 12, Foreground = Ui.Res("B.TextMute"), Margin = new Thickness(0, 0, 0, 8) });
+            sp.Children.Add(new TextBlock { Text = T("Which edge of the control centre the tabs sit on. Default: top."), Style = Ui.Style("T.Body"), FontSize = 12, Foreground = Ui.Res("B.TextMute"), Margin = new Thickness(0, 0, 0, 8) });
             var wrap = new WrapPanel();
             var buttons = new List<(Button B, string V)>();
             void Paint()
@@ -185,9 +185,9 @@ namespace MonitoringTools.UI.Tabs
             return sp;
         }
 
-        private static string Normalise(string d) => Docks.Contains(d) ? d : "left";
+        private static string Normalise(string d) => Docks.Contains(d) ? d : "top";
         private string Dock => Normalise(S.TabDock);
-        private bool IsVertical => Dock == "left" || Dock == "right";
+        private bool IsVertical => Dock == "right";
 
         // -------------------------------------------------------------- state
 
@@ -694,28 +694,21 @@ namespace MonitoringTools.UI.Tabs
             Grid.SetColumnSpan(host, 1);
             switch (d)
             {
-                case "right": Grid.SetRow(host, 1); Grid.SetColumn(host, 2); break;
-                case "top": Grid.SetRow(host, 0); Grid.SetColumn(host, 0); Grid.SetColumnSpan(host, 3); break;
-                case "bottom": Grid.SetRow(host, 2); Grid.SetColumn(host, 0); Grid.SetColumnSpan(host, 3); break;
-                default: Grid.SetRow(host, 1); Grid.SetColumn(host, 0); break;
+                case "right": Grid.SetRow(host, 1); Grid.SetColumn(host, 3); break;
+                case "bottom": Grid.SetRow(host, 2); Grid.SetColumn(host, 1); Grid.SetColumnSpan(host, 3); break;
+                default: Grid.SetRow(host, 0); Grid.SetColumn(host, 1); Grid.SetColumnSpan(host, 3); break;   // top: beside the rail
             }
             _w.ContentCaptionRow.Height = d == "top" ? new GridLength(0) : new GridLength(44);
             host.Width = v ? (_compact ? 76 : 264) : double.NaN;   // wide enough for the longest page name beside the open tab's buttons
             sg.RowDefinitions.Clear();
             sg.ColumnDefinitions.Clear();
-            var brand = _w.BrandPanel; var scroll = _w.TabScroll; var actions = _w.ActionBar; var foot = _w.FooterPanel;
+            var scroll = _w.TabScroll; var actions = _w.ActionBar;
             if (v)
             {
                 sg.Margin = new Thickness(_compact ? 10 : 14, 14, _compact ? 10 : 14, 16);
                 sg.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
                 sg.RowDefinitions.Add(new RowDefinition());
-                sg.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                sg.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                Place(brand, 0, 0); Place(scroll, 1, 0); Place(actions, 2, 0); Place(foot, 3, 0);
-                brand.Visibility = Visibility.Visible;
-                _w.AppName.Visibility = _compact ? Visibility.Collapsed : Visibility.Visible;
-                brand.Margin = new Thickness(_compact ? 10 : 8, 4, 0, 16);
-                foot.Visibility = _compact ? Visibility.Collapsed : Visibility.Visible;
+                Place(scroll, 1, 0); Place(actions, 2, 0);
                 scroll.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
                 scroll.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
                 scroll.Margin = new Thickness(0, 0, 0, 12);
@@ -727,8 +720,6 @@ namespace MonitoringTools.UI.Tabs
                 sg.ColumnDefinitions.Add(new ColumnDefinition());
                 sg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 Place(scroll, 0, 0); Place(actions, 0, 1);
-                brand.Visibility = Visibility.Collapsed;
-                foot.Visibility = Visibility.Collapsed;
                 scroll.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
                 scroll.HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
                 scroll.Margin = new Thickness(0);
