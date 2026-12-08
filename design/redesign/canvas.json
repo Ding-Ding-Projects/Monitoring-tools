@@ -1,0 +1,176 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-08T12:00:00Z"
+  },
+  "title": "Control Centre Redesign",
+  "launch": {
+    "view": "canvas",
+    "page": "shell"
+  },
+  "pages": [
+    {
+      "id": "shell",
+      "name": "Shell and rail"
+    },
+    {
+      "id": "home",
+      "name": "Home"
+    },
+    {
+      "id": "template",
+      "name": "Page template"
+    },
+    {
+      "id": "navigation",
+      "name": "Navigation map"
+    },
+    {
+      "id": "narrow",
+      "name": "Narrow widths"
+    }
+  ],
+  "boards": {
+    "Shell.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 2239,
+      "title": "1 · Window shell, dark and light",
+      "page": "shell",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Home.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 1230,
+      "title": "2 · Home",
+      "page": "home",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PageTemplate.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 2340,
+      "title": "3 · Page template on Code and GitHub",
+      "page": "template",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Navigation.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 1571,
+      "title": "4 · Old tabs to new groups, and search",
+      "page": "navigation",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Narrow.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1616,
+      "h": 1176,
+      "title": "5 · 720 px and 360 px",
+      "page": "narrow",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Shell.dc.html",
+    "Home.dc.html",
+    "PageTemplate.dc.html",
+    "Navigation.dc.html",
+    "Narrow.dc.html"
+  ],
+  "notes": {
+    "t-shell": {
+      "x": 0,
+      "y": -300,
+      "text": "Shell and rail: the window frame with search, the grouped rail, workspace tabs and the version line",
+      "kind": "title1",
+      "maxW": 1936,
+      "page": "shell"
+    },
+    "sticky-shell": {
+      "x": 1576,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "shell",
+      "text": "The new window at 1440 x 900, dark above and light below: top bar with search, Aa, .* and Builder, the 7 group rail with sub-pages, workspace tabs (pinned, New tab, More tabs, Tab options), breadcrumb, section tabs and the version and updated line in the rail footer.\nTry: open and close groups in the rail; pick a sub-page and watch the page rise in and a tab appear; the language button switches to Cantonese; Tweaks > accent, motion, theme.\nUnbuilt: none of this is in the app yet. The app has 21 flat tabs today. Values are example data."
+    },
+    "t-home": {
+      "x": 0,
+      "y": -300,
+      "text": "Home: what is happening and what can I do",
+      "kind": "title1",
+      "maxW": 1936,
+      "page": "home"
+    },
+    "sticky-home": {
+      "x": 1576,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "home",
+      "text": "Home replaces Overview: a problems strip with one fixing action each, eight live status tiles that open their group, the last three copies, four quick actions and the latest activity.\nTry: press a tile or a quick action (a toast names where it goes); Tweaks > theme for light; turn motion off to see the end state.\nUnbuilt: Home does not exist in the app. The tile set and quick actions are proposals; values are example data."
+    },
+    "t-template": {
+      "x": 0,
+      "y": -300,
+      "text": "Page template: one layout for every page, shown on the split of the old Tools page",
+      "kind": "title1",
+      "maxW": 1936,
+      "page": "template"
+    },
+    "sticky-template": {
+      "x": 1576,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "template",
+      "text": "One page layout for all 27 pages: breadcrumb, title, supporting line, section tabs, sibling chips, section cards and settings rows, plus the empty and error states, with measurements. Shown on Code and GitHub, one of the pages the old Tools page splits into.\nTry: the section tabs Publish, Clone and Editor; the sibling chips; the segmented choice; Tweaks > theme.\nUnbuilt: the app pages use PageRoot and CardTitle with mixed spacing; the template, empty state and error state are proposals."
+    },
+    "t-navigation": {
+      "x": 0,
+      "y": -300,
+      "text": "Navigation: where each of the 21 old tabs went, and finding anything by search",
+      "kind": "title1",
+      "maxW": 1936,
+      "page": "navigation"
+    },
+    "sticky-navigation": {
+      "x": 1576,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "navigation",
+      "text": "Every old tab on the left, joined by a curve to its new group and page on the right, then a live search over all 122 inventory items with plain text and regular expression examples.\nTry: Tweaks > page highlights one old tab and its destinations; type in the search or press the query chips, including the ^(clone|publish) pattern.\nUnbuilt: search in the app covers settings rows today; indexing every page and card is a proposal. The Builder is drawn, not working."
+    },
+    "t-narrow": {
+      "x": 0,
+      "y": -300,
+      "text": "Narrow widths: 720 px icon rail with flyouts, 360 px bottom bar, drawer and More sheet",
+      "kind": "title1",
+      "maxW": 2016,
+      "page": "narrow"
+    },
+    "sticky-narrow": {
+      "x": 1656,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "narrow",
+      "text": "At 720 px the rail becomes seven group icons with a flyout of sub-pages; at 360 px a bottom bar holds four groups and More, the menu opens the full tree with the footer, and More opens a sheet of every other page.\nTry: the Drawer and More sheet chips; press a rail icon at 720 px; Tweaks > lang for Cantonese labels; turn motion off.\nUnbuilt: the app has no narrow layout for the control centre. Cantonese labels need a native review."
+    }
+  },
+  "designSystems": []
+}
