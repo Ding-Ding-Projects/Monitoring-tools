@@ -72,6 +72,14 @@ namespace MonitoringTools.Core
             // public IP history (Network)
             Add("Every change of address is saved as a commit in this folder.", "每次地址有變都會喺呢個資料夾存做一個 commit。");
             Add("Git remote to push it to (optional)", "推送去嘅 Git 遠端（可以唔填）");
+            // drawing keys (Tools)
+            Add("Pens", "筆"); Add("Tools", "工具"); Add("While drawing", "畫緊嘅時候");
+            Add("Pencil", "鉛筆"); Add("Pen", "鋼筆"); Add("Fineliner", "針筆"); Add("Marker", "麥克筆"); Add("Highlighter", "螢光筆"); Add("Brush", "毛筆"); Add("Fountain pen", "墨水筆");
+            Add("Eraser", "擦膠"); Add("Select", "選取"); Add("Line", "直線"); Add("Arrow", "箭嘴"); Add("Rectangle", "長方形"); Add("Ellipse", "橢圓"); Add("Text", "文字");
+            Add("Colour palette", "色板"); Add("Size sliders", "大小滑桿");
+            Add("Undo", "復原"); Add("Redo", "重做"); Add("Save a PNG", "儲存 PNG"); Add("Minimise", "最小化"); Add("Hold to keep a stroke to eight directions", "按住就將筆劃鎖喺八個方向");
+            Add("Projects are kept in the app's data folder. Preview runs on this computer only. Deploying needs Docker, here or on your own server over SSH; appliance images and AWS are listed in the studio with what is still to come.",
+                "專案放喺程式嘅資料夾。預覽淨係喺呢部電腦行。部署要 Docker，喺呢度或者經 SSH 喺你自己嘅伺服器都得；開機映像同 AWS 喺工作室列咗出嚟，註明仲未有嘅部分。");
             // hosting machines over SSH
             Add("Add a hosting machine", "加一部託管機"); Add("Hosting machine", "託管機"); Add("Saved hosting machines", "儲存咗嘅託管機"); Add("The hosting machine", "託管機");
             Add("Name", "名"); Add("Address", "地址"); Add("User", "用戶"); Add("SSH port", "SSH 埠"); Add("Folder on the server", "伺服器上面嘅資料夾");

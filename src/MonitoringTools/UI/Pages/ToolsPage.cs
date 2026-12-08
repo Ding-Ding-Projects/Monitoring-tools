@@ -93,8 +93,10 @@ namespace MonitoringTools.UI
                 "How many times larger the exported PNG is than the board on screen. 2x and 3x are sharper and make bigger files. Default: 1x.",
                 Math.Max(1, Math.Min(3, s.DrawExportScale)), 1, 3, 1, v => s.DrawExportScale = (int)v, "×"));
 
-            sp.Children.Add(ToolsNote("Pens: Pencil P, Pen N, Fineliner F, Marker M, Highlighter H, Brush B, Fountain pen U. Eraser E, Select S, Line L, Arrow A, Rectangle R, Ellipse O, Text T. " +
-                "Colour C and size Z turn the toolbar into a palette or sliders. Ctrl+Z undo, Ctrl+Y redo, Ctrl+S save a PNG, Ctrl+Shift+C copy, Esc minimise. Hold Shift to lock a stroke to the nearest of eight directions."));
+            sp.Children.Add(Ui.KeyGuide(
+                ("Pens", new[] { ("P", "Pencil"), ("N", "Pen"), ("F", "Fineliner"), ("M", "Marker"), ("H", "Highlighter"), ("B", "Brush"), ("U", "Fountain pen") }),
+                ("Tools", new[] { ("E", "Eraser"), ("S", "Select"), ("L", "Line"), ("A", "Arrow"), ("R", "Rectangle"), ("O", "Ellipse"), ("T", "Text"), ("C", "Colour palette"), ("Z", "Size sliders") }),
+                ("While drawing", new[] { ("Ctrl+Z", "Undo"), ("Ctrl+Y", "Redo"), ("Ctrl+S", "Save a PNG"), ("Ctrl+Shift+C", "Copy"), ("Esc", "Minimise"), ("Shift", "Hold to keep a stroke to eight directions") })));
             sp.Children.Add(ToolsNote("How it is built: this is a native Windows drawing board built on the ink canvas that ships with Windows. The Drawesome package is a JavaScript library, and using it would need a web view and a package download that this app does not have, so it is not used. " +
                 "Pencil, Pen and Brush thin as you draw faster and the Fountain pen follows the stroke direction; the width is applied when you lift the pen, so the live line is a constant width while you draw. " +
                 "Saved pictures never overwrite the original: a PNG goes next to it with \"-annotated\" added to the name."));

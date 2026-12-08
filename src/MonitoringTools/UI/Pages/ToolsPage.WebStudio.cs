@@ -16,7 +16,7 @@ namespace MonitoringTools.UI
             var row = new WrapPanel();
             row.Children.Add(Ui.Button("Open the web studio", WebStudioWindow.Open, "Btn.Accent", Icons.Globe));
             sp.Children.Add(row);
-            sp.Children.Add(ToolsNote("Projects are kept in the app's data folder. Preview runs on this computer only. Deploying needs Docker; servers, appliance images and AWS are listed in the studio with what is still to come."));
+            sp.Children.Add(ToolsNote("Projects are kept in the app's data folder. Preview runs on this computer only. Deploying needs Docker, here or on your own server over SSH; appliance images and AWS are listed in the studio with what is still to come."));
             return SearchScope.SetItem(Card(sp), "web studio site builder website page drag drop deploy docker html preview");
         }
     }

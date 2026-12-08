@@ -308,6 +308,40 @@ namespace MonitoringTools.UI
             return (grid, Set);
         }
 
+        /// <summary>
+        /// Keyboard keys as a scannable guide instead of a sentence: a caption per group, then each key as a keycap beside
+        /// what it does, wrapping as the page narrows. Keycaps are shown as typed; the labels follow the language.
+        /// </summary>
+        public static FrameworkElement KeyGuide(params (string Group, (string Key, string Label)[] Keys)[] groups)
+        {
+            var root = new StackPanel { Margin = new Thickness(0, 4, 0, 10) };
+            foreach (var (group, keys) in groups)
+            {
+                var cap = new TextBlock { Text = group, FontSize = 12, FontWeight = FontWeights.Medium, Margin = new Thickness(0, 6, 0, 6), TextWrapping = TextWrapping.Wrap };
+                cap.SetResourceReference(TextBlock.ForegroundProperty, "B.TextSoft");
+                root.Children.Add(cap);
+                var wrap = new WrapPanel();
+                foreach (var (key, label) in keys)
+                {
+                    var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 16, 8) };
+                    var keyText = new TextBlock { Text = key, FontFamily = Font("F.Mono"), FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center };
+                    keyText.SetResourceReference(TextBlock.ForegroundProperty, "B.Text");
+                    Core.Language.SetLiteral(keyText, true);
+                    var cap2 = new Border { Child = keyText, CornerRadius = new CornerRadius(6), BorderThickness = new Thickness(1, 1, 1, 2), Padding = new Thickness(7, 2, 7, 2), MinWidth = 24, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+                    cap2.SetResourceReference(Border.BackgroundProperty, "B.Sunken");
+                    cap2.SetResourceReference(Border.BorderBrushProperty, "B.CardEdge");
+                    row.Children.Add(cap2);
+                    var l = new TextBlock { Text = label, FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
+                    l.SetResourceReference(TextBlock.ForegroundProperty, "B.Text");
+                    row.Children.Add(l);
+                    System.Windows.Automation.AutomationProperties.SetName(row, key + ": " + label);
+                    wrap.Children.Add(row);
+                }
+                root.Children.Add(wrap);
+            }
+            return root;
+        }
+
         /// <summary>A small rounded label, as used for model sizes, server versions and format extensions.</summary>
         public static Border Pill(string text, Brush bg = null, Brush fg = null, bool mono = false, double size = 12)
         {
