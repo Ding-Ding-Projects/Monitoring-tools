@@ -77,6 +77,8 @@ jobs:
           docker run --rm "${kvm[@]}" -e BOOT_TIMEOUT=420 -v "$PWD/out:/out" --entrypoint boot-test.sh monitoring-tools-appliance-kit /out/sample-site-1.img uefi
 
       - name: Boot it with BIOS and check the site and the sign-in page
+        # also after a failed UEFI boot, so both consoles are in the log
+        if: success() || failure()
         run: |
           kvm=(); [ -e /dev/kvm ] && kvm=(--device /dev/kvm)
           docker run --rm "${kvm[@]}" -e BOOT_TIMEOUT=420 -v "$PWD/out:/out" --entrypoint boot-test.sh monitoring-tools-appliance-kit /out/sample-site-1.img bios
