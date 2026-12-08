@@ -1,0 +1,102 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-07T12:00:00Z"
+  },
+  "title": "Command On PATH Design",
+  "launch": {
+    "view": "canvas",
+    "page": "card"
+  },
+  "pages": [
+    {
+      "id": "card",
+      "name": "Card and states"
+    },
+    {
+      "id": "narrow",
+      "name": "Narrow and motion"
+    }
+  ],
+  "boards": {
+    "CommandLine.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 813,
+      "title": "1 · Command line card",
+      "page": "card",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "CommandLineStates.dc.html": {
+      "x": 1960,
+      "y": 0,
+      "w": 1440,
+      "h": 1767,
+      "title": "2 · Every state, English and Cantonese",
+      "page": "card",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "CommandLineNarrow.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1228,
+      "title": "3 · Narrow window and motion",
+      "page": "narrow",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "CommandLine.dc.html",
+    "CommandLineStates.dc.html",
+    "CommandLineNarrow.dc.html"
+  ],
+  "notes": {
+    "t-card": {
+      "x": 0,
+      "y": -300,
+      "text": "Command line: the Service page card that says whether the monitoring-tools command is on PATH, and why not",
+      "kind": "title1",
+      "maxW": 3920,
+      "page": "card"
+    },
+    "t-narrow": {
+      "x": 0,
+      "y": -300,
+      "text": "Narrow and motion: the card at 360 px, and every animation with its reduced motion end state",
+      "kind": "title1",
+      "maxW": 3920,
+      "page": "narrow"
+    },
+    "sticky-card": {
+      "x": 1480,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "card",
+      "text": "The Command line card on the Service page, below Background service, beside an illustration of a new terminal running the command.\nTry: the state chips; in a not on PATH state press Put it on PATH (spinner, then the line turns mint and the check pops); Run again replays the terminal; Tweaks > state sets the starting state.\nUnbuilt: the card exists in the app as plain coloured text; the status icon, tinted line, wash, pop and working spinner are proposals. The terminal is an illustration; nothing runs and the exit code is an example."
+    },
+    "sticky-states": {
+      "x": 3440,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "card",
+      "text": "All five lines the card can show (on PATH, not on PATH yet, a file in the way, an unexpected PATH type, portable copy) with colour and button, the order the app checks them, then the same five in Hong Kong Cantonese with a string table.\nTry: Tweaks > state outlines one state in both languages.\nUnbuilt: the app has no Cantonese strings for this card yet; they need a native review. The install folder shown is a placeholder."
+    },
+    "sticky-narrow": {
+      "x": 1480,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "narrow",
+      "text": "The card at 360 px: on PATH with the long folder breaking inside the line, not on PATH with the keyboard focus ring on a full-width 48 px button, and Cantonese. Below, three motion tiles with timing and the reduced motion end state.\nTry: Tweaks > state changes the not on PATH phones; turn motion off to see every tile rest on its end state.\nUnbuilt: the motions are not in the app; the button press timing is a proposal."
+    }
+  },
+  "designSystems": []
+}

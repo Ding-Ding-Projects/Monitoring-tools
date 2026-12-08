@@ -392,6 +392,22 @@ namespace MonitoringTools.UI
             else if (r.Declined) Declined(r, secs);
             else if (r.Cancelled) Cancelled(r);
             else Failed(r, secs);
+            if (r.Ok || (!r.Declined && !r.Cancelled)) Stage(r, secs);
+        }
+
+        /// <summary>The full-window takeover for a finished or failed install; the toast stays as the record either way.</summary>
+        private void Stage(InstallResult r, int secs)
+        {
+            var o = new InstallOutcome
+            {
+                Ok = r.Ok, ExitCode = r.ExitCode, Took = TimeSpan.FromSeconds(secs), Command = _c.Display, Source = "Install from the clipboard",
+                What = string.Join(", ", _c.Packages.Select(p => r.Versions.TryGetValue(p, out var v) ? p + " " + v : p)),
+                Where = _c.Exe, OutputTail = r.Ok ? "" : ActionProvider.Tail(r.Output ?? "", 8),
+            };
+            if (!string.IsNullOrEmpty(r.LogPath)) o.Recovery.Add(("Open log", () => ActionProvider.Shell(r.LogPath)));
+            o.Recovery.Add(("Copy summary", () => ClipboardWatcher.SetText(Summary(r, secs))));
+            if (!r.Ok) o.Recovery.Insert(0, ("Try again", () => { InstallStage.Current?.Close(); Start(auto: false); }));
+            InstallStage.Show(o);
         }
 
         private string Summary(InstallResult r, int secs)

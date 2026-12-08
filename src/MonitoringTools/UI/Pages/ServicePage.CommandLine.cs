@@ -24,9 +24,17 @@ namespace MonitoringTools.UI
                     : "Not on PATH yet. It is added at the next start, or press Put it on PATH.";
                 brush = on ? "B.Mint" : "B.Amber";
             }
-            var t = new TextBlock { Text = text, Style = Ui.Style("T.Body"), Foreground = Ui.Res(brush), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) };
+            // As on the board: the state line sits in a tinted panel with an icon; the words always carry the state.
+            var t = new TextBlock { Text = text, Style = Ui.Style("T.Body"), Foreground = Ui.Res(brush), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
             AutomationProperties.SetLiveSetting(t, AutomationLiveSetting.Polite);
-            c.Children.Add(t);
+            var line = new Grid();
+            line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            line.ColumnDefinitions.Add(new ColumnDefinition());
+            var icon = new ContentControl { Content = Ui.Icon(brush == "B.Mint" ? Icons.Check : brush == "B.Amber" ? Icons.Shield : Icons.Help, Ui.Res(brush), 18), Margin = new Thickness(0, 1, 10, 0), Focusable = false, VerticalAlignment = VerticalAlignment.Top };
+            line.Children.Add(icon);
+            Grid.SetColumn(t, 1); line.Children.Add(t);
+            var wash = brush == "B.Mint" ? "B.MintWash" : brush == "B.Amber" ? "B.AmberWash" : "B.Sunken";
+            c.Children.Add(new Border { Background = Ui.Res(wash), CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 10, 12, 10), Margin = new Thickness(0, 0, 0, 10), Child = line });
             if (!ServiceHost.IsPortableBuild && !CommandOnPath.Check().onPath)
                 c.Children.Add(Ui.Button("Put it on PATH", () => { CommandOnPath.Ensure(); Navigate("service", animate: false); }, "Btn.Accent", Icons.Bolt));
             c.Children.Add(Ui.Mono(CommandOnPath.CommandName + " --regex \"error|warn\" app.log", Ui.Res("B.TextMute"), 11));

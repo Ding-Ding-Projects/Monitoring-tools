@@ -629,6 +629,7 @@ namespace MonitoringTools.UI
             var root = PageRoot("Clipboard", "Toasts", "What shows up in the corner when the clipboard changes.");
             var a = new StackPanel();
             a.Children.Add(Switch("Clipboard toasts", "Shows a small card in the corner for every copy. On by default.", s.ClipboardEnabled, v => s.ClipboardEnabled = v));
+            a.Children.Add(Switch("Install results take over the screen", "Every installation that finishes or fails fills the screen: a short celebration that leaves by itself, or an alarm that stays until you dismiss it. Off, or in low stimulation or while a game runs, an ordinary notification is shown instead. On by default.", s.InstallTakeover, v => s.InstallTakeover = v));
             a.Children.Add(Switch("Keep open on hover", "Resting the pointer on a toast holds it open and shows its action buttons. On by default.", s.KeepOpenOnHover, v => s.KeepOpenOnHover = v));
             a.Children.Add(Switch("Render Markdown", "Shows headings, lists, code and links in the preview as formatted text instead of raw characters. On by default.", s.RenderMarkdown, v => s.RenderMarkdown = v));
             a.Children.Add(Switch("Skip password managers", "Copies the source app marks as private (password managers do this) never pop up or reach history. On by default.", s.IgnoreSensitiveSources, v => s.IgnoreSensitiveSources = v));
@@ -1043,8 +1044,14 @@ namespace MonitoringTools.UI
             if (ff == null)
                 row.Children.Add(Ui.Button("Install with winget", () => App.Toasts.ShowTask("Installing FFmpeg", "winget · Gyan.FFmpeg", async () =>
                 {
-                    var p = await Converter.InstallFfmpegAsync();
-                    Dispatcher.Invoke(() => Navigate("conversion", animate: false));
+                    var (p, r) = await Converter.InstallFfmpegDetailedAsync();
+                    Dispatcher.Invoke(() =>
+                    {
+                        Navigate("conversion", animate: false);
+                        var o = new InstallOutcome { Ok = p != null, What = "FFmpeg", Where = p ?? "winget", Command = "winget " + Converter.FfmpegInstallArgs, ExitCode = r.ExitCode, Took = r.Took, Source = "Conversion", OutputTail = p != null ? "" : ActionProvider.Tail(r.Output ?? "", 8) };
+                        if (p == null) o.Recovery.Add(("Open Conversion", () => { InstallStage.Current?.Close(); Navigate("conversion", animate: false); }));
+                        InstallStage.Show(o);
+                    });
                     return (p != null, p != null ? "FFmpeg installed" : "Install did not finish", p ?? "Try winget install Gyan.FFmpeg in a terminal.");
                 }), "Btn.Accent", Icons.Bolt));
             row.Children.Add(Ui.Button("Pick ffmpeg.exe", () =>

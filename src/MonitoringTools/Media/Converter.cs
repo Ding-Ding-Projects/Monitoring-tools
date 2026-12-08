@@ -114,20 +114,31 @@ namespace MonitoringTools.Media
         }
 
         /// <summary>Fallback for builds without the bundle: obtains FFmpeg with winget, then resolves the path.</summary>
-        public static async Task<string> InstallFfmpegAsync()
+        public const string FfmpegInstallArgs = "install -e --id Gyan.FFmpeg --silent --accept-source-agreements --accept-package-agreements";
+
+        public static async Task<string> InstallFfmpegAsync() => (await InstallFfmpegDetailedAsync()).path;
+
+        /// <summary>Installs FFmpeg with winget and reports the real exit code, output and time, plus where it landed.</summary>
+        public static async Task<(string path, InstallResult result)> InstallFfmpegDetailedAsync()
         {
             return await Task.Run(() =>
             {
+                var r = new InstallResult();
+                var watch = Stopwatch.StartNew();
                 try
                 {
-                    var p = Process.Start(new ProcessStartInfo("winget",
-                        "install -e --id Gyan.FFmpeg --silent --accept-source-agreements --accept-package-agreements")
+                    var p = Process.Start(new ProcessStartInfo("winget", FfmpegInstallArgs)
                     { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true });
-                    p.StandardOutput.ReadToEnd();
+                    var err = p.StandardError.ReadToEndAsync();
+                    r.Output = p.StandardOutput.ReadToEnd() + err.Result;
                     p.WaitForExit();
+                    r.ExitCode = p.ExitCode;
                 }
-                catch (Exception ex) { Log.Warn("winget failed: " + ex.Message); }
-                return FindFfmpeg();
+                catch (Exception ex) { Log.Warn("winget failed: " + ex.Message); r.ExitCode = -1; r.Message = ex.Message; r.Output = ex.Message; }
+                r.Took = watch.Elapsed;
+                var found = FindFfmpeg();
+                r.Ok = found != null && r.ExitCode != -1;
+                return (found, r);
             });
         }
 

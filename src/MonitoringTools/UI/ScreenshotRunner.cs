@@ -88,6 +88,16 @@ namespace MonitoringTools.UI
                     App.Current.Shutdown(0);
                     return;
                 }
+                if (Environment.GetEnvironmentVariable("MT_SHOTS_ONLY") == "installstage")   // quick loop for the install takeover and the command line card
+                {
+                    var isc = new ControlCentreWindow { Width = 1180, Height = 820 };
+                    isc.Show(); await Task.Delay(1200);
+                    await InstallStageScenes(isc);
+                    isc.Close();
+                    File.WriteAllText(Path.Combine(_dir, "index.json"), JsonSerializer.Serialize(Index, new JsonSerializerOptions { WriteIndented = true }));
+                    App.Current.Shutdown(0);
+                    return;
+                }
                 if (Environment.GetEnvironmentVariable("MT_SHOTS_ONLY") == "cleandrop")   // quick loop for the clean-up reminder and the path drop helper
                 {
                     var ccc = new ControlCentreWindow { Width = 1180, Height = 820 };
@@ -247,6 +257,7 @@ namespace MonitoringTools.UI
                 await HealthScenes(cc);
                 await CleanDropScenes(cc);
                 await ComingSoonScenes(cc);
+                await InstallStageScenes(cc);
                 cc.Close();
 
                 var gate = new ConfirmWindow("Uninstall Monitoring Tools?", "This stops the background service, removes it from start-up and deletes the program.", "Uninstall", danger: true);

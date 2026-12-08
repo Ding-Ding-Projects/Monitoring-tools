@@ -42,5 +42,6 @@ The Service page has a **Command line** card that says whether the command is on
   exact restoration on uninstall, a launcher somebody else wrote kept, and arguments and the exit code passed through a
   folder with spaces and non-English letters. Disabling the duplicate check turned the first check red; restoring it
   turned it green.
+- Captures: `service-command-line.png` in `docs/evidence/2026-12-08-install-stage-and-path/`. Design boards: `design/command-on-path/`.
 - Not tested yet: a real built installer on a host, with a new terminal running the command after install and after an
   update, and the entry gone after uninstall.

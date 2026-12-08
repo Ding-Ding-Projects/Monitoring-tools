@@ -15,6 +15,8 @@ namespace MonitoringTools.Core
         public bool IgnoreSensitiveSources { get; set; } = true;
         /// <summary>Copying the path of a valid personal wording file applies it, like dropping it on a window.</summary>
         public bool ApplyCopiedWordingFile { get; set; } = true;
+        /// <summary>Show every installation result as a full-window takeover. Off: an ordinary notification instead.</summary>
+        public bool InstallTakeover { get; set; } = true;
         public int HistorySize { get; set; } = 50;
         /// <summary>Keep every copy in a local Git repository (one commit per copy, no limit).</summary>
         public bool ClipRepoEnabled { get; set; } = true;

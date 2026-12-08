@@ -1,0 +1,32 @@
+[
+  {
+    "file": "install-stage-success.png",
+    "caption": "Install takeover: a finished install celebrates with what, where, the command, exit code and time, then leaves by itself",
+    "width": 3840,
+    "height": 2064
+  },
+  {
+    "file": "install-stage-failure.png",
+    "caption": "Install takeover: a failed install raises an alarm with the exit code and last output lines, and stays until dismissed",
+    "width": 3840,
+    "height": 2064
+  },
+  {
+    "file": "install-stage-failure-still.png",
+    "caption": "Install takeover with reduced motion: every fact, no movement",
+    "width": 3840,
+    "height": 2064
+  },
+  {
+    "file": "install-stage-cantonese.png",
+    "caption": "Install takeover in Cantonese",
+    "width": 3840,
+    "height": 2064
+  },
+  {
+    "file": "service-command-line.png",
+    "caption": "Service: the Command line card says whether monitoring-tools is on PATH and why",
+    "width": 2360,
+    "height": 1640
+  }
+]

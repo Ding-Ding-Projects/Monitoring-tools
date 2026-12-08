@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Command line · every state</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Roboto';src:url('./fonts/roboto-latin-1404ca34.woff2') format('woff2');font-weight:100 900;font-style:normal}
+@font-face{font-family:'Roboto Mono';src:url('./fonts/roboto-mono-latin-b81cd551.woff2') format('woff2');font-weight:100 700;font-style:normal}
+body{margin:0;background:#0A0F0D}
+*{box-sizing:border-box}
+.root{color-scheme:dark;--primary:var(--accent);--on-primary:color-mix(in srgb,var(--accent) 16%,#000);--primary-container:color-mix(in srgb,var(--accent) 30%,#0F1512);--on-primary-container:color-mix(in srgb,var(--accent) 52%,#fff);--secondary-container:#354B41;--on-secondary-container:#CFE9DB;--tertiary-container:#244C5D;--on-tertiary-container:#C2E8FD;--ground:#0A0F0D;--surface:#0F1512;--low:#171D1A;--container:#1B211E;--high:#262B28;--highest:#303633;--on-surface:#DEE4DF;--on-variant:#BFC9C2;--outline:#89938C;--outline-variant:#404943;--amber:#FFB95F;--amber-wash:#3B2A12;--on-amber-wash:#FFDDB8;--danger:#FFB4AB;--danger-wash:#93000A;--on-danger-wash:#FFDAD6;--violet:#CFBCFF;--violet-wash:#2B2640;--shadow:0 18px 40px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35)}
+.root.light{color-scheme:light;--primary:color-mix(in srgb,var(--accent) 46%,#000);--on-primary:#FFFFFF;--primary-container:color-mix(in srgb,var(--accent) 40%,#fff);--on-primary-container:color-mix(in srgb,var(--accent) 20%,#000);--secondary-container:#CFE9DB;--on-secondary-container:#09201A;--tertiary-container:#C2E8FD;--on-tertiary-container:#001F2A;--ground:#E9EFEA;--surface:#F5FBF6;--low:#EFF5F0;--container:#E9EFEA;--high:#FFFFFF;--highest:#DEE4DF;--on-surface:#171D1A;--on-variant:#404943;--outline:#5F6862;--outline-variant:#BFC9C2;--amber:#855300;--amber-wash:#FFDDB8;--on-amber-wash:#2A1700;--danger:#BA1A1A;--danger-wash:#FFDAD6;--on-danger-wash:#410002;--violet:#5B4A8E;--violet-wash:#E8DEFF;--shadow:0 18px 40px rgba(23,29,26,.16),0 2px 6px rgba(23,29,26,.12)}
+.root{background:var(--surface);color:var(--on-surface);font-family:'Roboto','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased;width:max-content;min-width:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.i{flex:none;display:inline-block;vertical-align:middle;fill:currentColor}
+.mono{font-family:'Roboto Mono',Consolas,monospace}
+.board{padding:40px 48px 56px}
+.bh{display:flex;align-items:flex-start;gap:16px;margin-bottom:32px}
+.bh .no{width:40px;height:40px;border-radius:20px;background:var(--secondary-container);color:var(--on-secondary-container);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:16px;flex:none}
+.bh h1{margin:0;font-size:28px;line-height:36px;font-weight:400}
+.bh p{margin:4px 0 0;max-width:900px;color:var(--on-variant);font-size:14px;line-height:21px}
+.bh .sp{flex:1}
+.cell{display:flex;flex-direction:column;gap:14px;min-width:0}
+.cap{display:flex;gap:10px;align-items:flex-start}
+.cap .k{width:24px;height:24px;border-radius:12px;background:var(--secondary-container);color:var(--on-secondary-container);font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.cap b{display:block;font-weight:500;font-size:14px;line-height:20px}
+.cap span{display:block;color:var(--on-variant);font-size:12.5px;line-height:18px;margin-top:2px}
+.kbd{font-family:'Roboto Mono',monospace;font-size:11.5px;line-height:1;padding:3px 6px;border-radius:6px;border:1px solid var(--outline-variant);color:var(--on-variant);background:var(--low);white-space:nowrap}
+.muted{color:var(--on-variant)}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1;min-width:0}
+/* buttons */
+.btn{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;line-height:1;white-space:nowrap;background:var(--secondary-container);color:var(--on-secondary-container);transition:background-color .2s cubic-bezier(.2,0,0,1),box-shadow .2s,transform .35s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.btn:hover{background:color-mix(in srgb,var(--on-secondary-container) 10%,var(--secondary-container))}
+.btn:active{transform:scale(.96)}
+.btn.p{background:var(--primary);color:var(--on-primary);padding:0 22px 0 18px}
+.btn.p:hover{background:color-mix(in srgb,var(--on-primary) 10%,var(--primary));box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.btn.g{background:transparent;color:var(--primary);padding:0 14px}
+.btn.g:hover{background:color-mix(in srgb,var(--primary) 10%,transparent)}
+.btn.d{background:var(--danger-wash);color:var(--on-danger-wash)}
+.btn.o{background:transparent;border:1px solid var(--outline-variant);color:var(--primary)}
+.btn.o:hover{background:color-mix(in srgb,var(--primary) 8%,transparent)}
+.btn.sm{height:32px;padding:0 14px;font-size:13px}
+.btn[disabled]{opacity:.38;pointer-events:none}
+.btn:focus-visible,.chip:focus-visible,.ibtn:focus-visible,.drv:focus-visible,.key:focus-visible,.cb:focus-visible,.swb:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--primary)}
+.btn.focus{box-shadow:0 0 0 2px var(--high),0 0 0 4px var(--primary)}
+.ibtn{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:var(--on-variant);flex:none;transition:background-color .2s}
+.ibtn:hover{background:color-mix(in srgb,var(--on-variant) 12%,transparent)}
+.chip{height:32px;padding:0 12px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;line-height:1;border:1px solid var(--outline-variant);color:var(--on-variant);white-space:nowrap;transition:background-color .22s cubic-bezier(.2,0,0,1),color .22s,border-color .22s}
+.chip:hover{background:color-mix(in srgb,var(--on-variant) 8%,transparent)}
+.chip.on{background:var(--secondary-container);color:var(--on-secondary-container);border-color:transparent}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:500;line-height:1;background:var(--secondary-container);color:var(--on-secondary-container);white-space:nowrap}
+.pill.ok{background:var(--primary-container);color:var(--on-primary-container)}
+.pill.warn{background:var(--amber-wash);color:var(--amber)}
+.pill.bad{background:var(--danger-wash);color:var(--on-danger-wash)}
+.pill.vio{background:var(--violet-wash);color:var(--violet)}
+.pill.line{background:transparent;border:1px solid var(--outline-variant);color:var(--on-variant)}
+/* cards */
+.card{background:var(--container);border:1px solid var(--outline-variant);border-radius:24px;padding:20px 22px}
+.card .ch{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.card .ch .t{font-size:18px;line-height:24px;font-weight:500}
+.card .ch .s{font-size:12.5px;line-height:18px;color:var(--on-variant);margin-top:2px}
+.bar{height:8px;border-radius:4px;background:var(--highest);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--primary);transition:width .5s cubic-bezier(.2,0,0,1)}
+.banner{border-radius:16px;padding:12px 14px;display:flex;gap:12px;font-size:12.5px;line-height:18px;align-items:flex-start;color:var(--on-surface)}
+.banner.danger{background:var(--danger-wash);color:var(--on-danger-wash)}
+.banner.danger .i{color:var(--danger)}
+.root:not(.light) .banner.danger{background:color-mix(in srgb,var(--danger-wash) 55%,var(--high))}
+.root:not(.light) .banner.danger .i{color:var(--danger)}
+.banner.amber{background:var(--amber-wash);color:var(--on-amber-wash)}
+.banner.amber .i{color:var(--amber)}
+.banner.info{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.banner.ok{background:var(--primary-container);color:var(--on-primary-container)}
+.banner.vio{background:var(--violet-wash);color:var(--on-surface)}
+.banner.vio .i{color:var(--violet)}
+.sw{width:52px;height:32px;border-radius:16px;border:2px solid var(--outline);background:var(--highest);position:relative;flex:none;display:inline-block;transition:background-color .25s cubic-bezier(.2,0,0,1),border-color .25s}
+.sw::after{content:"";position:absolute;top:50%;left:6px;width:16px;height:16px;border-radius:8px;background:var(--outline);transform:translateY(-50%);transition:left .3s cubic-bezier(.34,1.56,.64,1),width .3s,height .3s,background-color .25s}
+.sw.on{background:var(--primary);border-color:var(--primary)}
+.sw.on::after{left:24px;width:22px;height:22px;border-radius:11px;background:var(--on-primary)}
+.swb{border-radius:18px;display:inline-flex}
+/* motion */
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes rise40{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes heat{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.95;transform:scale(1.08)}}
+@keyframes fillw{from{width:0}}
+@keyframes flow{from{background-position:0 0}to{background-position:40px 0}}
+@keyframes sweep{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes draw{from{stroke-dashoffset:var(--len,800)}to{stroke-dashoffset:0}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes breathe{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c,var(--primary)) 55%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes leaveloop{0%,8%{opacity:0;transform:translateY(16px)}18%,62%{opacity:1;transform:none}70%,100%{opacity:0;transform:translateY(10px) scale(.98)}}
+@keyframes leave{to{opacity:0;transform:translateY(10px) scale(.98)}}
+.rise{animation:rise .48s cubic-bezier(.34,1.36,.64,1) both}
+.rise40{animation:rise40 .38s cubic-bezier(.05,.7,.1,1) both}
+.fill{animation:fillw .9s cubic-bezier(.05,.7,.1,1) both}
+.flowbar{background-image:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--on-primary) 22%,transparent) 0 10px,transparent 10px 20px);background-size:40px 100%;animation:flow .9s linear infinite}
+.draw{stroke-dasharray:var(--len,800);animation:draw 1.4s cubic-bezier(.2,0,0,1) both}
+.shim{background:linear-gradient(90deg,var(--highest) 0,color-mix(in srgb,var(--on-surface) 14%,var(--highest)) 50%,var(--highest) 100%);background-size:400px 100%;animation:shimmer 1.2s linear infinite}
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.root{font-family:'Roboto','Microsoft JhengHei UI','Microsoft JhengHei','Noto Sans HK','Segoe UI',system-ui,sans-serif;--mint:#6FDBB4}
+.root.light{--mint:#00694D}
+.yue{font-family:'Microsoft JhengHei UI','Microsoft JhengHei','Noto Sans HK','Roboto',sans-serif}
+.note{font-size:12.5px;line-height:18px;color:var(--on-variant)}
+.tnum{font-variant-numeric:tabular-nums}
+.win{border-radius:16px;background:var(--surface);border:1px solid var(--outline-variant);box-shadow:var(--shadow);overflow:hidden;position:relative}
+.win .wt{height:40px;display:flex;align-items:center;gap:10px;padding:0 6px 0 16px;font-size:12.5px;color:var(--on-variant);border-bottom:1px solid var(--outline-variant);background:var(--low)}
+.win .wt .ctl{margin-left:auto;display:flex;gap:2px}
+.win .wt .ctl span{width:40px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:6px}
+.nav{width:200px;flex:none;padding:12px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--outline-variant);background:var(--low)}
+.nav .ni{height:44px;border-radius:22px;display:flex;align-items:center;gap:12px;padding:0 16px;font-size:14px;font-weight:500;color:var(--on-variant)}
+.nav .ni.on{background:var(--secondary-container);color:var(--on-secondary-container)}
+.pgh{font-size:22px;line-height:28px;margin:0 0 2px;font-weight:400}
+.swrow{display:flex;align-items:center;gap:16px;padding:12px 0 0;border-top:1px solid var(--outline-variant);margin-top:14px}
+.ucard{background:var(--container);border:1px solid var(--outline-variant);border-radius:24px;padding:20px 22px}
+.ucard+.ucard{margin-top:16px}
+.ucard .ct{font-size:18px;line-height:24px;font-weight:500}
+.ucard .cs{font-size:12.5px;line-height:18px;color:var(--on-variant);margin-top:2px}
+/* the command line card */
+.sl{display:flex;gap:10px;align-items:flex-start;margin:14px 0 10px;padding:10px 12px;border-radius:14px;font-size:14px;line-height:20px;position:relative}
+.sl span.tx{min-width:0;overflow-wrap:anywhere}
+.sl.ok{color:var(--mint);background:color-mix(in srgb,var(--mint) 8%,transparent)}
+.sl.warn{color:var(--amber);background:color-mix(in srgb,var(--amber) 8%,transparent)}
+.sl.mute{color:var(--on-variant);background:color-mix(in srgb,var(--on-variant) 6%,transparent)}
+.slic{display:flex;flex:none;margin-top:0;position:relative;border-radius:12px}
+.sl.ok .slic{animation:pop .42s cubic-bezier(.34,1.56,.64,1) both,breathe .7s cubic-bezier(.2,0,0,1) .12s 1;--c:var(--mint)}
+@keyframes slin-ok{0%{opacity:0;transform:translateY(6px);background:color-mix(in srgb,var(--mint) 26%,transparent)}30%{opacity:1;transform:none}100%{background:color-mix(in srgb,var(--mint) 8%,transparent)}}
+@keyframes slin-warn{0%{opacity:0;transform:translateY(6px);background:color-mix(in srgb,var(--amber) 24%,transparent)}30%{opacity:1;transform:none}100%{background:color-mix(in srgb,var(--amber) 8%,transparent)}}
+@keyframes slin-mute{0%{opacity:0;transform:translateY(6px)}30%{opacity:1;transform:none}100%{opacity:1}}
+.sl.in-ok{animation:slin-ok .9s cubic-bezier(.05,.7,.1,1) both}
+.sl.in-warn{animation:slin-warn .9s cubic-bezier(.05,.7,.1,1) both}
+.sl.in-mute{animation:slin-mute .6s cubic-bezier(.05,.7,.1,1) both}
+.putbtn{margin-bottom:12px}
+.putbtn.busy{pointer-events:none;background:color-mix(in srgb,var(--primary) 70%,var(--high))}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid color-mix(in srgb,var(--on-primary) 30%,transparent);border-top-color:var(--on-primary);animation:spin .9s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ex{font-size:11px;line-height:16px;color:var(--on-variant);overflow-wrap:anywhere}
+.cmdcard.sel{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+/* terminal illustration */
+.term{border-radius:20px;background:#0A0E0C;border:1px solid #26302B;overflow:hidden;box-shadow:var(--shadow);color:#C9D3CD}
+.term .tt{height:40px;display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;font-size:12.5px;border-bottom:1px solid #26302B;background:#111814;color:#AEB9B2}
+.term .tt .pill.line{border-color:#3A4640;color:#AEB9B2;height:22px;font-size:11px}
+.term .tb{padding:12px 14px 14px;font-family:'Roboto Mono',Consolas,monospace;font-size:12px;line-height:19px;min-height:212px}
+.term .tl{white-space:pre-wrap;overflow-wrap:anywhere;animation-duration:.24s;animation-timing-function:cubic-bezier(.05,.7,.1,1);animation-fill-mode:both}
+.term .ra .tl{animation-name:tl-a}.term .rb .tl{animation-name:tl-b}
+@keyframes tl-a{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes tl-b{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.term .cmd{color:#E4ECE7}.term .dim{color:#6F7C75}.term .out{color:#8FE3BF}.term .err{color:#FF9C8F}
+.caret{display:inline-block;width:8px;height:15px;vertical-align:-3px;background:#C9D3CD;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.term .tf{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid #26302B;background:#0E1411;font-size:12px;color:#AEB9B2}
+.term .tf .btn.g{color:#8FE3BF}
+.term .tf .pill.ok{background:#173D2F;color:#B6F2D7}
+.term .tf .pill.bad{background:#4A1D19;color:#FFDAD6}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cap>div{min-height:44px}
+.phonerow .cap>div{min-height:60px}
+.tblc td:nth-child(2){white-space:nowrap}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;line-height:18px}
+.tbl th{text-align:left;font-weight:500;color:var(--on-variant);padding:6px 8px;border-bottom:1px solid var(--outline-variant)}
+.tbl td{padding:7px 8px;border-bottom:1px solid color-mix(in srgb,var(--outline-variant) 60%,transparent);vertical-align:top}
+.dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:6px;vertical-align:-1px}
+.stgrid>.cell{animation:rise .42s cubic-bezier(.05,.7,.1,1) both}
+.stgrid>.cell:nth-child(2){animation-delay:.04s}.stgrid>.cell:nth-child(3){animation-delay:.08s}.stgrid>.cell:nth-child(4){animation-delay:.12s}.stgrid>.cell:nth-child(5){animation-delay:.16s}.stgrid>.cell:nth-child(6){animation-delay:.2s}
+.sech{display:flex;align-items:baseline;gap:12px;margin:36px 0 16px;font-size:20px;line-height:26px}
+.sech span{font-size:13px;color:var(--on-variant)}
+/* narrow */
+.phone{width:360px;border-radius:28px;background:var(--surface);border:1px solid var(--outline-variant);box-shadow:var(--shadow);overflow:hidden;flex:none}
+.phone .pbar2{height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:12px;color:var(--on-variant);font-variant-numeric:tabular-nums}
+.phone .papp{height:52px;display:flex;align-items:center;gap:10px;padding:0 8px 0 4px;border-bottom:1px solid var(--outline-variant)}
+.phone .pcontent{padding:14px 12px 18px}
+.phone .ucard{padding:16px 14px;border-radius:20px}
+.phone .putbtn{width:100%;height:48px;border-radius:24px}
+.focusring{box-shadow:0 0 0 2px var(--container),0 0 0 4px var(--primary)!important}
+/* motion tiles */
+.mt{background:var(--container);border:1px solid var(--outline-variant);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.mt .stage{height:200px;background:var(--low);border-bottom:1px solid var(--outline-variant);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.mt .meta{padding:16px 18px 18px}
+.mt .meta h3{margin:0;font-size:16px;line-height:22px;font-weight:500;display:flex;align-items:center;gap:8px}
+.mt .meta .tm{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.mt .meta p{margin:10px 0 0;font-size:12.5px;line-height:18px;color:var(--on-variant)}
+.mt .meta p b{color:var(--on-surface);font-weight:500}
+@keyframes swapA{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
+@keyframes swapB{0%,45%{opacity:0;transform:translateY(6px)}52%,95%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes washloop{0%,45%{background:color-mix(in srgb,var(--mint) 8%,transparent)}50%{background:color-mix(in srgb,var(--mint) 28%,transparent)}75%,100%{background:color-mix(in srgb,var(--mint) 8%,transparent)}}
+@keyframes poploop{0%,8%{transform:scale(.4);opacity:0}16%{transform:scale(1.18);opacity:1}24%,100%{transform:scale(1);opacity:1}}
+@keyframes ringloop{0%,8%{box-shadow:0 0 0 0 color-mix(in srgb,var(--mint) 55%,transparent)}40%,100%{box-shadow:0 0 0 14px transparent}}
+@keyframes pressloop{0%,20%{transform:scale(1)}24%{transform:scale(.96)}30%,100%{transform:scale(1)}}
+@keyframes lblA{0%,24%{opacity:1}28%,70%{opacity:0}74%,100%{opacity:1}}
+@keyframes lblB{0%,24%{opacity:0}28%,70%{opacity:1}74%,100%{opacity:0}}
+</style>
+</helmet>
+<div class="root {{themeClass}} {{motionCls}}" style="--accent:{{accent}}">
+<div class="board" id="board">
+<header class="bh"><span class="no" aria-hidden="true">2</span><div><h1>Every state, in English and Cantonese</h1><p>Five lines the card can show, each with its colour and whether the button appears. The Cantonese version below carries the same five.</p></div><span class="sp"></span></header>
+
+<div class="stgrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px 24px;width:1344px;align-items:start"><div class="cell"><div class="cap"><span class="k">A</span><div><b>On PATH</b><span>Mint. The launcher is in bin and bin is on the user PATH.</span></div></div><div class="ucard cmdcard {{e_on.selCls}} {{e_on.yueCls}}">
+<div class="ct">{{e_on.title}}</div><div class="cs">{{e_on.sub}}</div>
+<div class="sl {{e_on.tone}} {{e_on.anim}}" role="status" aria-live="polite">
+<sc-if value="{{e_on.isOk}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-check_circle"/></svg></span></sc-if><sc-if value="{{e_on.isWarn}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-warning"/></svg></span></sc-if><sc-if value="{{e_on.isMute}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg></span></sc-if>
+<span class="tx">{{e_on.text}}</span></div>
+<sc-if value="{{e_on.showBtn}}"><div><button class="btn p putbtn {{e_on.busyCls}} "><sc-if value="{{e_on.busy}}"><span class="spin"></span>{{e_on.busyText}}</sc-if><sc-if value="{{e_on.idle}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-bolt"/></svg>{{e_on.btn}}</sc-if></button></div></sc-if>
+<div class="ex mono">{{e_on.example}}</div>
+</div></div><div class="cell"><div class="cap"><span class="k">B</span><div><b>Not on PATH yet</b><span>Amber. Nothing went wrong; it is added at the next start, or now with the button.</span></div></div><div class="ucard cmdcard {{e_notyet.selCls}} {{e_notyet.yueCls}}">
+<div class="ct">{{e_notyet.title}}</div><div class="cs">{{e_notyet.sub}}</div>
+<div class="sl {{e_notyet.tone}} {{e_notyet.anim}}" role="status" aria-live="polite">
+<sc-if value="{{e_notyet.isOk}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-check_circle"/></svg></span></sc-if><sc-if value="{{e_notyet.isWarn}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-warning"/></svg></span></sc-if><sc-if value="{{e_notyet.isMute}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg></span></sc-if>
+<span class="tx">{{e_notyet.text}}</span></div>
+<sc-if value="{{e_notyet.showBtn}}"><div><button class="btn p putbtn {{e_notyet.busyCls}} "><sc-if value="{{e_notyet.busy}}"><span class="spin"></span>{{e_notyet.busyText}}</sc-if><sc-if value="{{e_notyet.idle}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-bolt"/></svg>{{e_notyet.btn}}</sc-if></button></div></sc-if>
+<div class="ex mono">{{e_notyet.example}}</div>
+</div></div><div class="cell"><div class="cap"><span class="k">C</span><div><b>A file is in the way</b><span>Amber. A monitoring-tools.cmd the app did not write is left alone.</span></div></div><div class="ucard cmdcard {{e_foreign.selCls}} {{e_foreign.yueCls}}">
+<div class="ct">{{e_foreign.title}}</div><div class="cs">{{e_foreign.sub}}</div>
+<div class="sl {{e_foreign.tone}} {{e_foreign.anim}}" role="status" aria-live="polite">
+<sc-if value="{{e_foreign.isOk}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-check_circle"/></svg></span></sc-if><sc-if value="{{e_foreign.isWarn}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-warning"/></svg></span></sc-if><sc-if value="{{e_foreign.isMute}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg></span></sc-if>
+<span class="tx">{{e_foreign.text}}</span></div>
+<sc-if value="{{e_foreign.showBtn}}"><div><button class="btn p putbtn {{e_foreign.busyCls}} "><sc-if value="{{e_foreign.busy}}"><span class="spin"></span>{{e_foreign.busyText}}</sc-if><sc-if value="{{e_foreign.idle}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-bolt"/></svg>{{e_foreign.btn}}</sc-if></button></div></sc-if>
+<div class="ex mono">{{e_foreign.example}}</div>
+</div></div><div class="cell"><div class="cap"><span class="k">D</span><div><b>Unexpected PATH type</b><span>Amber. The user PATH is not a string value, so nothing is written.</span></div></div><div class="ucard cmdcard {{e_badtype.selCls}} {{e_badtype.yueCls}}">
+<div class="ct">{{e_badtype.title}}</div><div class="cs">{{e_badtype.sub}}</div>
+<div class="sl {{e_badtype.tone}} {{e_badtype.anim}}" role="status" aria-live="polite">
+<sc-if value="{{e_badtype.isOk}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-check_circle"/></svg></span></sc-if><sc-if value="{{e_badtype.isWarn}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-warning"/></svg></span></sc-if><sc-if value="{{e_badtype.isMute}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg></span></sc-if>
+<span class="tx">{{e_badtype.text}}</span></div>
+<sc-if value="{{e_badtype.showBtn}}"><div><button class="btn p putbtn {{e_badtype.busyCls}} "><sc-if value="{{e_badtype.busy}}"><span class="spin"></span>{{e_badtype.busyText}}</sc-if><sc-if value="{{e_badtype.idle}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-bolt"/></svg>{{e_badtype.btn}}</sc-if></button></div></sc-if>
+<div class="ex mono">{{e_badtype.example}}</div>
+</div></div><div class="cell"><div class="cap"><span class="k">E</span><div><b>Portable copy</b><span>Muted. Runs in place, never touches PATH, so no button.</span></div></div><div class="ucard cmdcard {{e_portable.selCls}} {{e_portable.yueCls}}">
+<div class="ct">{{e_portable.title}}</div><div class="cs">{{e_portable.sub}}</div>
+<div class="sl {{e_portable.tone}} {{e_portable.anim}}" role="status" aria-live="polite">
+<sc-if value="{{e_portable.isOk}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-check_circle"/></svg></span></sc-if><sc-if value="{{e_portable.isWarn}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-warning"/></svg></span></sc-if><sc-if value="{{e_portable.isMute}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg></span></sc-if>
+<span class="tx">{{e_portable.text}}</span></div>
+<sc-if value="{{e_portable.showBtn}}"><div><button class="btn p putbtn {{e_portable.busyCls}} "><sc-if value="{{e_portable.busy}}"><span class="spin"></span>{{e_portable.busyText}}</sc-if><sc-if value="{{e_portable.idle}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-bolt"/></svg>{{e_portable.btn}}</sc-if></button></div></sc-if>
+<div class="ex mono">{{e_portable.example}}</div>
+</div></div><div class="cell"><div class="cap"><span class="k"><svg class="i " width="14" height="14" aria-hidden="true"><use href="#i-table_rows"/></svg></span><div><b>Which line, when</b><span>The app checks in this order. Every line names the state in words; colour only repeats it.</span></div></div>
+<div class="ucard" style="padding:14px 16px"><table class="tbl tblc"><tr><th>State</th><th>Colour</th><th>Button</th></tr>
+<tr><td>Portable copy</td><td><span class="dot" style="background:var(--on-variant)"></span>muted</td><td>none</td></tr>
+<tr><td>On PATH</td><td><span class="dot" style="background:var(--mint)"></span>mint</td><td>none</td></tr>
+<tr><td>Check found a problem (file in the way, PATH type)</td><td><span class="dot" style="background:var(--amber)"></span>amber</td><td>Put it on PATH</td></tr>
+<tr><td>Last attempt failed</td><td><span class="dot" style="background:var(--amber)"></span>amber</td><td>Put it on PATH</td></tr>
+<tr><td>Not on PATH yet</td><td><span class="dot" style="background:var(--amber)"></span>amber</td><td>Put it on PATH</td></tr></table></div></div></div>
+<div class="sech">粵語 <span>Hong Kong Cantonese, the same five states</span></div>
+<div class="stgrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px 24px;width:1344px;align-items:start"><div class="cell"><div class="cap"><span class="k">F</span><div><b>已放入 PATH</b><span>薄荷綠。</span></div></div><div class="ucard cmdcard {{y_on.selCls}} {{y_on.yueCls}}">
+<div class="ct">{{y_on.title}}</div><div class="cs">{{y_on.sub}}</div>
+<div class="sl {{y_on.tone}} {{y_on.anim}}" role="status" aria-live="polite">
+<sc-if value="{{y_on.isOk}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-check_circle"/></svg></span></sc-if><sc-if value="{{y_on.isWarn}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-warning"/></svg></span></sc-if><sc-if value="{{y_on.isMute}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg></span></sc-if>
+<span class="tx">{{y_on.text}}</span></div>
+<sc-if value="{{y_on.showBtn}}"><div><button class="btn p putbtn {{y_on.busyCls}} "><sc-if value="{{y_on.busy}}"><span class="spin"></span>{{y_on.busyText}}</sc-if><sc-if value="{{y_on.idle}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-bolt"/></svg>{{y_on.btn}}</sc-if></button></div></sc-if>
+<div class="ex mono">{{y_on.example}}</div>
+</div></div><div class="cell"><div class="cap"><span class="k">G</span><div><b>未放入 PATH</b><span>琥珀色。</span></div></div><div class="ucard cmdcard {{y_notyet.selCls}} {{y_notyet.yueCls}}">
+<div class="ct">{{y_notyet.title}}</div><div class="cs">{{y_notyet.sub}}</div>
+<div class="sl {{y_notyet.tone}} {{y_notyet.anim}}" role="status" aria-live="polite">
+<sc-if value="{{y_notyet.isOk}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-check_circle"/></svg></span></sc-if><sc-if value="{{y_notyet.isWarn}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-warning"/></svg></span></sc-if><sc-if value="{{y_notyet.isMute}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg></span></sc-if>
+<span class="tx">{{y_notyet.text}}</span></div>
+<sc-if value="{{y_notyet.showBtn}}"><div><button class="btn p putbtn {{y_notyet.busyCls}} "><sc-if value="{{y_notyet.busy}}"><span class="spin"></span>{{y_notyet.busyText}}</sc-if><sc-if value="{{y_notyet.idle}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-bolt"/></svg>{{y_notyet.btn}}</sc-if></button></div></sc-if>
+<div class="ex mono">{{y_notyet.example}}</div>
+</div></div><div class="cell"><div class="cap"><span class="k">H</span><div><b>有檔案阻住</b><span>琥珀色。</span></div></div><div class="ucard cmdcard {{y_foreign.selCls}} {{y_foreign.yueCls}}">
+<div class="ct">{{y_foreign.title}}</div><div class="cs">{{y_foreign.sub}}</div>
+<div class="sl {{y_foreign.tone}} {{y_foreign.anim}}" role="status" aria-live="polite">
+<sc-if value="{{y_foreign.isOk}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-check_circle"/></svg></span></sc-if><sc-if value="{{y_foreign.isWarn}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-warning"/></svg></span></sc-if><sc-if value="{{y_foreign.isMute}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg></span></sc-if>
+<span class="tx">{{y_foreign.text}}</span></div>
+<sc-if value="{{y_foreign.showBtn}}"><div><button class="btn p putbtn {{y_foreign.busyCls}} "><sc-if value="{{y_foreign.busy}}"><span class="spin"></span>{{y_foreign.busyText}}</sc-if><sc-if value="{{y_foreign.idle}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-bolt"/></svg>{{y_foreign.btn}}</sc-if></button></div></sc-if>
+<div class="ex mono">{{y_foreign.example}}</div>
+</div></div><div class="cell"><div class="cap"><span class="k">I</span><div><b>PATH 類型唔啱</b><span>琥珀色。</span></div></div><div class="ucard cmdcard {{y_badtype.selCls}} {{y_badtype.yueCls}}">
+<div class="ct">{{y_badtype.title}}</div><div class="cs">{{y_badtype.sub}}</div>
+<div class="sl {{y_badtype.tone}} {{y_badtype.anim}}" role="status" aria-live="polite">
+<sc-if value="{{y_badtype.isOk}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-check_circle"/></svg></span></sc-if><sc-if value="{{y_badtype.isWarn}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-warning"/></svg></span></sc-if><sc-if value="{{y_badtype.isMute}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg></span></sc-if>
+<span class="tx">{{y_badtype.text}}</span></div>
+<sc-if value="{{y_badtype.showBtn}}"><div><button class="btn p putbtn {{y_badtype.busyCls}} "><sc-if value="{{y_badtype.busy}}"><span class="spin"></span>{{y_badtype.busyText}}</sc-if><sc-if value="{{y_badtype.idle}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-bolt"/></svg>{{y_badtype.btn}}</sc-if></button></div></sc-if>
+<div class="ex mono">{{y_badtype.example}}</div>
+</div></div><div class="cell"><div class="cap"><span class="k">J</span><div><b>免安裝版本</b><span>灰色，冇掣。</span></div></div><div class="ucard cmdcard {{y_portable.selCls}} {{y_portable.yueCls}}">
+<div class="ct">{{y_portable.title}}</div><div class="cs">{{y_portable.sub}}</div>
+<div class="sl {{y_portable.tone}} {{y_portable.anim}}" role="status" aria-live="polite">
+<sc-if value="{{y_portable.isOk}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-check_circle"/></svg></span></sc-if><sc-if value="{{y_portable.isWarn}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-warning"/></svg></span></sc-if><sc-if value="{{y_portable.isMute}}"><span class="slic"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg></span></sc-if>
+<span class="tx">{{y_portable.text}}</span></div>
+<sc-if value="{{y_portable.showBtn}}"><div><button class="btn p putbtn {{y_portable.busyCls}} "><sc-if value="{{y_portable.busy}}"><span class="spin"></span>{{y_portable.busyText}}</sc-if><sc-if value="{{y_portable.idle}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-bolt"/></svg>{{y_portable.btn}}</sc-if></button></div></sc-if>
+<div class="ex mono">{{y_portable.example}}</div>
+</div></div><div class="cell"><div class="cap"><span class="k"><svg class="i " width="14" height="14" aria-hidden="true"><use href="#i-translate"/></svg></span><div><b>String table</b><span>Cantonese strings need a native review before they ship.</span></div></div>
+<div class="ucard" style="padding:14px 16px"><table class="tbl"><tr><th>English</th><th>Cantonese</th></tr>
+<tr><td>Command line</td><td class="yue">命令列</td></tr><tr><td>Put it on PATH</td><td class="yue">放入 PATH</td></tr><tr><td>On PATH: ...</td><td class="yue">已放入 PATH：...</td></tr><tr><td>Not on PATH yet. ...</td><td class="yue">未放入 PATH。下次啟動會加，或者撳「放入 PATH」。</td></tr><tr><td>Not on PATH: ...</td><td class="yue">未放入 PATH：...</td></tr><tr><td>This copy runs in place ...</td><td class="yue">呢個版本唔使安裝，喺原位直接執行，所以唔會改 PATH。</td></tr></table></div></div></div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-check_circle" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM9.29 16.29 5.7 12.7a.996.996 0 1 1 1.41-1.41L10 14.17l6.88-6.88a.996.996 0 1 1 1.41 1.41l-7.59 7.59a.996.996 0 0 1-1.41 0z"/></symbol><symbol id="i-warning" viewBox="0 0 24 24" fill="currentColor"><path d="M4.47 21h15.06c1.54 0 2.5-1.67 1.73-3L13.73 4.99c-.77-1.33-2.69-1.33-3.46 0L2.74 18c-.77 1.33.19 3 1.73 3zM12 14c-.55 0-1-.45-1-1v-2c0-.55.45-1 1-1s1 .45 1 1v2c0 .55-.45 1-1 1zm1 4h-2v-2h2v2z"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 15c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1s1 .45 1 1v4c0 .55-.45 1-1 1zm1-8h-2V7h2v2z"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24" fill="currentColor"><path d="M10.67 21c-.35 0-.62-.31-.57-.66L11 14H7.5c-.88 0-.33-.75-.31-.78 1.26-2.23 3.15-5.53 5.65-9.93a.577.577 0 0 1 1.07.37l-.9 6.34h3.51c.4 0 .62.19.4.66-3.29 5.74-5.2 9.09-5.75 10.05-.1.18-.29.29-.5.29z"/></symbol><symbol id="i-table_rows" viewBox="0 0 24 24" fill="currentColor"><path d="M19 8H5c-1.1 0-2-.9-2-2s.9-2 2-2h14c1.1 0 2 .9 2 2s-.9 2-2 2zm0 2H5c-1.1 0-2 .9-2 2s.9 2 2 2h14c1.1 0 2-.9 2-2s-.9-2-2-2zm0 6H5c-1.1 0-2 .9-2 2s.9 2 2 2h14c1.1 0 2-.9 2-2s-.9-2-2-2z"/></symbol><symbol id="i-translate" viewBox="0 0 24 24" fill="currentColor"><path d="M12.65 15.67c.14-.36.05-.77-.23-1.05l-2.09-2.06.03-.03A17.52 17.52 0 0 0 14.07 6h1.94c.54 0 .99-.45.99-.99v-.02c0-.54-.45-.99-.99-.99H10V3c0-.55-.45-1-1-1s-1 .45-1 1v1H1.99c-.54 0-.99.45-.99.99 0 .55.45.99.99.99h10.18A15.66 15.66 0 0 1 9 11.35c-.81-.89-1.49-1.86-2.06-2.88A.885.885 0 0 0 6.16 8c-.69 0-1.13.75-.79 1.35.63 1.13 1.4 2.21 2.3 3.21L3.3 16.87a.99.99 0 0 0 0 1.42c.39.39 1.02.39 1.42 0L9 14l2.02 2.02c.51.51 1.38.32 1.63-.35zM17.5 10c-.6 0-1.14.37-1.35.94l-3.67 9.8c-.24.61.22 1.26.87 1.26.39 0 .74-.24.88-.61l.89-2.39h4.75l.9 2.39c.14.36.49.61.88.61.65 0 1.11-.65.88-1.26l-3.67-9.8c-.22-.57-.76-.94-1.36-.94zm-1.62 7 1.62-4.33L19.12 17h-3.24z"/></symbol></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6FDBB4","options":["#6FDBB4","#8AB4FF","#FFB870","#CFBCFF"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"state":{"editor":"enum","options":["on","notyet","foreign","badtype","portable"],"default":"foreign","section":"State"},"$preview":{"width":1440,"height":1000}}'>
+function cmdModel(st, lang) {
+  const BIN = "%LOCALAPPDATA%\\Programs\\MonitoringTools\\bin";
+  const yue = lang === "yue";
+  const L = {
+    on: ["On PATH: monitoring-tools runs from " + BIN + ".", "已放入 PATH：monitoring-tools 喺 " + BIN + " 執行。", "ok"],
+    notyet: ["Not on PATH yet. It is added at the next start, or press Put it on PATH.", "未放入 PATH。下次啟動會加，或者撳「放入 PATH」。", "warn"],
+    foreign: ["Not on PATH: A file this app did not write is already at " + BIN + "\\monitoring-tools.cmd, so it was left alone and the command is not on PATH.", "未放入 PATH：" + BIN + "\\monitoring-tools.cmd 已經有個唔係呢個 app 寫嘅檔案，所以冇郁佢，命令亦冇放入 PATH。", "warn"],
+    badtype: ["Not on PATH: The user PATH has an unexpected type (DWord). Nothing was written, so the command is not on PATH.", "未放入 PATH：用戶 PATH 嘅類型唔啱（DWord）。乜都冇寫，所以命令冇放入 PATH。", "warn"],
+    portable: ["This copy runs in place without installing, so it does not change PATH.", "呢個版本唔使安裝，喺原位直接執行，所以唔會改 PATH。", "mute"],
+  };
+  const e = L[st] || L.on;
+  return {
+    st, tone: e[2], text: yue ? e[1] : e[0],
+    isOk: e[2] === "ok", isWarn: e[2] === "warn", isMute: e[2] === "mute",
+    anim: "in-" + e[2],
+    title: yue ? "命令列" : "Command line",
+    sub: yue ? "安裝會將 monitoring-tools 命令放入你嘅 PATH，任何新開嘅終端機都用得。唔加參數就開個 app；加參數就會等佢做完，再交返結束代碼。"
+      : "Installing puts the monitoring-tools command on your PATH, so it runs from any new terminal. With no arguments it opens the app; with arguments it waits and gives back the exit code.",
+    showBtn: st !== "on" && st !== "portable",
+    btn: yue ? "放入 PATH" : "Put it on PATH",
+    busyText: yue ? "放緊入 PATH" : "Putting it on PATH",
+    example: 'monitoring-tools --regex "error|warn" app.log',
+    yueCls: yue ? "yue" : "",
+  };
+}
+function termLines(st) {
+  const P = "PS C:\\work> ";
+  if (st === "on") return [
+    { c: "cmd", t: P + 'monitoring-tools --regex "error|warn" app.log', d: 0 },
+    { c: "dim", t: "# waits while the app works, then gives back its exit code", d: 600 },
+    { c: "cmd", t: P + "$LASTEXITCODE", d: 1400 },
+    { c: "out", t: "0", d: 1800 },
+    { c: "cmd", t: P + "monitoring-tools", d: 2500 },
+    { c: "dim", t: "# no arguments: the app opens and the prompt comes straight back", d: 3000 },
+  ];
+  return [
+    { c: "cmd", t: P + 'monitoring-tools --regex "error|warn" app.log', d: 0 },
+    { c: "err", t: "monitoring-tools: The term 'monitoring-tools' is not recognized as a name of a cmdlet, function, script file, or executable program.", d: 600 },
+    { c: "dim", t: "# not on PATH, so the shell cannot find the command", d: 1300 },
+  ];
+}
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = {}; }
+  base() { const p = this.props; return { accent: p.accent || "#6FDBB4", motionCls: p.motion === false ? "still" : "", themeClass: "" }; }
+  renderVals() {
+    const sel = this.props.state || "foreign";
+    const v = this.base();
+    ["on","notyet","foreign","badtype","portable"].forEach(s => {
+      for (const [k, lang] of [["e_", "en"], ["y_", "yue"]]) { const m = cmdModel(s, lang); m.busy = false; m.idle = true; m.busyCls = ""; m.selCls = s === sel ? "sel" : ""; v[k + s] = m; }
+    });
+    return v;
+  }
+}
+</script>
+</body>
+</html>

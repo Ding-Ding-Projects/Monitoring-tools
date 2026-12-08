@@ -267,6 +267,20 @@ namespace MonitoringTools.Core
         // ------------------------------------------------------------- the installing process
 
         private static string FlagPath => Path.Combine(Settings.DataDir, InstallNote.UpdatedFlag);
+        private static string FailedFlagPath => Path.Combine(Settings.DataDir, "update-failed.txt");
+
+        /// <summary>In the agent: the version and reason of a background update that could not replace the installed copy, or null.</summary>
+        public static (string version, string reason)? TakeFailedNote()
+        {
+            try
+            {
+                if (!File.Exists(FailedFlagPath)) return null;
+                var lines = File.ReadAllText(FailedFlagPath).Split('\n', 2);
+                File.Delete(FailedFlagPath);
+                return (lines[0].Trim(), lines.Length > 1 ? lines[1].Trim() : "");
+            }
+            catch { return null; }
+        }
 
         /// <summary>Runs in the downloaded installer: replace the installed copy, then start the service again.
         /// The previous version keeps running from the same folder if the copy fails.</summary>
@@ -278,7 +292,11 @@ namespace MonitoringTools.Core
                 ServiceHost.Install();
                 File.WriteAllText(FlagPath, InstallNote.UpdatedText(from, Current, manual: false));
             }
-            catch (Exception ex) { Log.Error("Background update could not replace the installed copy; starting the previous version", ex); }
+            catch (Exception ex)
+            {
+                Log.Error("Background update could not replace the installed copy; starting the previous version", ex);
+                try { File.WriteAllText(FailedFlagPath, $"{Current?.ToString(3)}\n{ex.Message}"); } catch { }
+            }
             try
             {
                 if (Settings.Current.RunElevated) ServiceHost.RelaunchForElevationChange();

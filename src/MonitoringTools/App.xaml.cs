@@ -111,7 +111,19 @@ namespace MonitoringTools
             ListenForSignal(ServiceHost.ShowEventName, () => OpenControlCentre(null));
 
             var updated = AutoUpdater.TakeUpdatedNote();
-            if (updated != null) Toasts.ShowNotice("Monitoring Tools updated", updated, Toasts.Mint, 6);
+            if (updated != null)
+            {
+                Toasts.ShowNotice("Monitoring Tools updated", updated, Toasts.Mint, 6);
+                InstallStage.Show(new InstallOutcome { Ok = true, What = "Monitoring Tools " + AutoUpdater.Current?.ToString(3), Where = ServiceHost.InstallDir, Source = "Automatic update" });
+            }
+            if (AutoUpdater.TakeFailedNote() is (string ver, string why))
+            {
+                Toasts.ShowNotice("Update not installed", why, Toasts.Amber, 8);
+                var o = new InstallOutcome { Ok = false, What = "Monitoring Tools " + ver, Where = ServiceHost.InstallDir, Source = "Automatic update", OutputTail = why };
+                o.Recovery.Add(("Open log folder", () => ActionProvider.Shell(Log.Folder)));
+                o.Recovery.Add(("Check for updates", () => { InstallStage.Current?.Close(); OpenControlCentre("about"); }));
+                InstallStage.Show(o);
+            }
 
             // First install: the setup wizard does the real setup and the tour stays one click away in the tray. A reinstall
             // or the same version started again just opens the control centre. Updates never bring the tour back.
