@@ -1,0 +1,50 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-08T21:40:00Z"
+ },
+ "title": "Test machines in Monitoring Tools",
+ "launch": {
+  "view": "canvas",
+  "page": "tm-machines"
+ },
+ "pages": [
+  {
+   "id": "tm-machines",
+   "name": "Test machines: the machines"
+  },
+  {
+   "id": "tm-create",
+   "name": "Test machines: create, install test, fresh build and build runner"
+  }
+ ],
+ "boards": {
+  "Machines.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "1 · Every throwaway Windows 11 test machine with power, address, network and clean point",
+   "page": "tm-machines",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Create.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "2 · Create unattended, install test from the clean point, fresh build, private build runner",
+   "page": "tm-create",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Machines.dc.html",
+  "Create.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}

@@ -1,0 +1,65 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-08T21:40:00Z"
+ },
+ "title": "Installer builder in Monitoring Tools",
+ "launch": {
+  "view": "canvas",
+  "page": "ib-engine"
+ },
+ "pages": [
+  {
+   "id": "ib-engine",
+   "name": "Installer builder: the engine and toolchains"
+  },
+  {
+   "id": "ib-project",
+   "name": "Installer builder: the project"
+  },
+  {
+   "id": "ib-build",
+   "name": "Installer builder: build, install test and convert"
+  }
+ ],
+ "boards": {
+  "Engine.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "1 · The Installer Studio engine found on this computer, and its pinned toolchains",
+   "page": "ib-engine",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Project.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "2 · One project, six tabs, saved through the engine's project model",
+   "page": "ib-project",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Build.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "3 · Live compiler log, outputs with SHA-256, the install test and conversion reports",
+   "page": "ib-build",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Engine.dc.html",
+  "Project.dc.html",
+  "Build.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}

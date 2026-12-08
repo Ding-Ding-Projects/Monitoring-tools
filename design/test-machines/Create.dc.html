@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Test machines: create, install test and fresh build</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Roboto';src:url('./fonts/roboto-latin-1404ca34.woff2') format('woff2');font-weight:100 900;font-style:normal}
+@font-face{font-family:'Roboto Mono';src:url('./fonts/roboto-mono-latin-b81cd551.woff2') format('woff2');font-weight:100 700;font-style:normal}
+body{margin:0;background:#0A0F0D}
+*{box-sizing:border-box}
+.root{color-scheme:dark;--primary:var(--accent);--on-primary:color-mix(in srgb,var(--accent) 16%,#000);--primary-container:color-mix(in srgb,var(--accent) 30%,#0F1512);--on-primary-container:color-mix(in srgb,var(--accent) 52%,#fff);--secondary-container:#354B41;--on-secondary-container:#CFE9DB;--tertiary-container:#244C5D;--on-tertiary-container:#C2E8FD;--ground:#0A0F0D;--surface:#0F1512;--low:#171D1A;--container:#1B211E;--high:#262B28;--highest:#303633;--on-surface:#DEE4DF;--on-variant:#BFC9C2;--outline:#89938C;--outline-variant:#404943;--amber:#FFB95F;--amber-wash:#3B2A12;--on-amber-wash:#FFDDB8;--danger:#FFB4AB;--danger-wash:#93000A;--on-danger-wash:#FFDAD6;--sel:#8AB4FF;--guide:#FF8FB1;--shadow:0 18px 40px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35)}
+.root.light{color-scheme:light;--primary:color-mix(in srgb,var(--accent) 46%,#000);--on-primary:#FFFFFF;--primary-container:color-mix(in srgb,var(--accent) 40%,#fff);--on-primary-container:color-mix(in srgb,var(--accent) 20%,#000);--secondary-container:#CFE9DB;--on-secondary-container:#09201A;--tertiary-container:#C2E8FD;--on-tertiary-container:#001F2A;--ground:#E9EFEA;--surface:#F5FBF6;--low:#EFF5F0;--container:#E9EFEA;--high:#FFFFFF;--highest:#DEE4DF;--on-surface:#171D1A;--on-variant:#404943;--outline:#5F6862;--outline-variant:#BFC9C2;--amber:#855300;--amber-wash:#FFDDB8;--on-amber-wash:#2A1800;--danger:#BA1A1A;--danger-wash:#FFDAD6;--on-danger-wash:#410002;--sel:#1F5FCC;--guide:#C2185B;--shadow:0 18px 40px rgba(0,0,0,.14),0 2px 6px rgba(0,0,0,.08)}
+.root{background:var(--surface);color:var(--on-surface);font-family:'Roboto','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased;min-width:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+input,select{font:inherit;color:inherit}
+.i{flex:none;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:'Roboto Mono',Consolas,monospace}
+.muted{color:var(--on-variant)}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1;min-width:0}
+.board{padding:40px 48px 56px;max-width:1440px}
+.bh{display:flex;align-items:flex-start;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+.bh .no{width:40px;height:40px;border-radius:20px;background:var(--secondary-container);color:var(--on-secondary-container);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:16px;flex:none}
+.bh h1{margin:0;font-size:28px;line-height:36px;font-weight:400}
+.bh p{margin:4px 0 0;max-width:900px;color:var(--on-variant);font-size:14px;line-height:21px}
+.btn{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;line-height:1;white-space:nowrap;background:var(--secondary-container);color:var(--on-secondary-container);transition:background-color .2s cubic-bezier(.2,0,0,1),box-shadow .2s,transform .35s cubic-bezier(.34,1.56,.64,1)}
+.btn:hover{background:color-mix(in srgb,var(--on-secondary-container) 10%,var(--secondary-container))}
+.btn:active{transform:scale(.96)}
+.btn.p{background:var(--primary);color:var(--on-primary)}
+.btn.g{background:transparent;color:var(--primary);padding:0 14px}
+.btn.o{background:transparent;border:1px solid var(--outline-variant);color:var(--primary)}
+.btn.d{background:var(--danger-wash);color:var(--on-danger-wash)}
+.btn.sm{height:32px;padding:0 14px;font-size:13px}
+.btn:focus-visible,.ibtn:focus-visible,.chip:focus-visible,.tile:focus-visible,.lrow:focus-visible,.tgt:focus-visible,.seg button:focus-visible,.itab:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--primary)}
+.ibtn{width:40px;height:40px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;color:var(--on-variant);flex:none;transition:background-color .2s}
+.ibtn:hover{background:color-mix(in srgb,var(--on-variant) 12%,transparent)}
+.ibtn.sm{width:32px;height:32px;border-radius:16px}
+.chip{height:32px;padding:0 12px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;line-height:1;border:1px solid var(--outline-variant);color:var(--on-variant);white-space:nowrap;transition:background-color .22s cubic-bezier(.2,0,0,1),color .22s}
+.chip.on{background:var(--secondary-container);color:var(--on-secondary-container);border-color:transparent}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:500;line-height:1;background:var(--secondary-container);color:var(--on-secondary-container);white-space:nowrap}
+.pill.ok{background:var(--primary-container);color:var(--on-primary-container)}
+.pill.warn{background:var(--amber-wash);color:var(--amber)}
+.pill.bad{background:var(--danger-wash);color:var(--on-danger-wash)}
+.pill.sel{background:color-mix(in srgb,var(--sel) 22%,transparent);color:var(--sel)}
+.seg{display:inline-flex;border:1px solid var(--outline);border-radius:20px;overflow:hidden;flex:none}
+.seg button{height:36px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--on-variant);border-right:1px solid var(--outline-variant);transition:background-color .22s}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--secondary-container);color:var(--on-secondary-container)}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:12px;font-weight:500;color:var(--on-variant)}
+.inp{height:40px;border-radius:12px;background:var(--low);border:1px solid var(--outline-variant);padding:0 12px;display:flex;align-items:center;gap:8px;font-size:13.5px;min-width:0}
+.inp.focus{border:2px solid var(--primary);padding:0 11px}
+.inp .ov{width:8px;height:8px;border-radius:4px;background:var(--sel);flex:none}
+.card{background:var(--container);border:1px solid var(--outline-variant);border-radius:24px;padding:20px 22px;min-width:0}
+.card .ct{font-size:18px;line-height:24px;font-weight:500;margin:0}
+.card .cs{font-size:12.5px;line-height:18px;color:var(--on-variant);margin:2px 0 14px}
+.sw{width:44px;height:26px;border-radius:13px;border:2px solid var(--outline);background:var(--highest);position:relative;flex:none;display:inline-block}
+.sw::after{content:"";position:absolute;top:50%;left:4px;width:12px;height:12px;border-radius:6px;background:var(--outline);transform:translateY(-50%)}
+.sw.on{background:var(--primary);border-color:var(--primary)}
+.sw.on::after{left:21px;width:16px;height:16px;border-radius:8px;background:var(--on-primary)}
+.ann{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
+.ann .a{display:flex;gap:12px;align-items:flex-start}
+.ann .k{width:26px;height:26px;border-radius:13px;background:var(--secondary-container);color:var(--on-secondary-container);font-size:12.5px;font-weight:500;display:flex;align-items:center;justify-content:center;flex:none}
+.ann b{display:block;font-weight:500;font-size:14px;line-height:20px}
+.ann span{display:block;color:var(--on-variant);font-size:12.5px;line-height:18px;margin-top:2px}
+.win{border:1px solid var(--outline-variant);border-radius:20px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.tbar{height:56px;display:flex;align-items:center;gap:10px;padding:0 12px 0 16px;background:var(--low);border-bottom:1px solid var(--outline-variant);flex-wrap:wrap;min-height:56px}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center;flex:none}
+.tt{font-weight:500;font-size:15px}
+.kbd{font-family:'Roboto Mono',monospace;font-size:11px;line-height:1;padding:3px 6px;border-radius:6px;border:1px solid var(--outline-variant);color:var(--on-variant);background:var(--low);white-space:nowrap}
+.sbar{height:32px;display:flex;align-items:center;gap:16px;padding:0 16px;background:var(--low);border-top:1px solid var(--outline-variant);font-size:12px;color:var(--on-variant);white-space:nowrap;overflow:hidden}
+.dot{width:8px;height:8px;border-radius:4px;background:var(--primary);flex:none}
+.dot.live{animation:breathe 2.4s infinite}
+@keyframes breathe{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 55%,transparent)}70%{box-shadow:0 0 0 5px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes march{to{stroke-dashoffset:-16}}
+@keyframes slidein{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes float{0%,100%{transform:translate(0,0) rotate(-2deg)}50%{transform:translate(6px,-4px) rotate(1deg)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes shimmer{0%{background-position:-240px 0}100%{background-position:240px 0}}
+.rise{animation:rise .42s cubic-bezier(.05,.7,.1,1) both}
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.two{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:1150px){.two{grid-template-columns:minmax(0,1fr)}}
+.tcard{background:var(--container);border:1px solid var(--outline-variant);border-radius:20px;padding:22px 24px}
+.tcard h3{margin:0;font-size:18px;line-height:24px;font-weight:500}
+.tcard p{margin:4px 0 14px;font-size:13px;line-height:19px;color:var(--on-variant)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.wbody{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.banner{display:flex;gap:14px;align-items:flex-start;border-radius:18px;padding:14px 16px;background:var(--primary-container);color:var(--on-primary-container);flex-wrap:wrap}
+.banner.warn{background:var(--amber-wash);color:var(--on-amber-wash)}
+.banner .bt{font-weight:500;font-size:15px;line-height:20px}
+.banner .bs{font-size:12.5px;line-height:18px;opacity:.9;margin-top:2px}
+.tbl{border:1px solid var(--outline-variant);border-radius:16px;overflow:hidden}
+.tr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr) minmax(0,1.6fr) 96px;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--outline-variant);font-size:13px}
+.tr:first-child{border-top:0}
+.tr.h{background:var(--low);font-size:11.5px;font-weight:500;color:var(--on-variant);text-transform:uppercase;letter-spacing:.4px}
+.tr .nm{font-weight:500}
+.tr .sub{font-size:11.5px;color:var(--on-variant)}
+.bar{height:6px;border-radius:3px;background:var(--highest);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--primary);border-radius:3px;transform-origin:left;animation:grow 1.6s cubic-bezier(.2,0,0,1) both}
+.proj{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:520px}
+.plist{background:var(--low);border-right:1px solid var(--outline-variant);padding:14px 12px;display:flex;flex-direction:column;gap:6px}
+.pi{border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.pi.on{background:var(--secondary-container);color:var(--on-secondary-container)}
+.pi .n{font-weight:500;font-size:13.5px}
+.pi .m{font-size:11.5px;color:var(--on-variant)}
+.pi.on .m{color:inherit;opacity:.8}
+.cap{font-size:11.5px;font-weight:500;color:var(--on-variant);text-transform:uppercase;letter-spacing:.4px;margin:8px 4px 2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tree{border:1px solid var(--outline-variant);border-radius:16px;padding:8px 6px;font-size:13px}
+.tn{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px}
+.tn.main{background:color-mix(in srgb,var(--primary) 14%,transparent)}
+.tn .sz{margin-left:auto;font-size:11.5px;color:var(--on-variant)}
+.drop{border:2px dashed var(--outline-variant);border-radius:16px;padding:14px;text-align:center;color:var(--on-variant);font-size:12.5px}
+.tg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tgt{border:1px solid var(--outline-variant);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.tgt.off{opacity:.55}
+.tgt .tn2{display:flex;align-items:center;gap:8px;font-weight:500}
+.tgt .tf{font-size:11.5px;color:var(--on-variant);font-family:'Roboto Mono',monospace}
+.lst{border:1px solid var(--outline-variant);border-radius:16px}
+.li{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--outline-variant);font-size:13px;flex-wrap:wrap}
+.li:first-child{border-top:0}
+.log{background:#0B0E0C;color:#C9D6CE;border-radius:14px;padding:12px 14px;font-family:'Roboto Mono',monospace;font-size:11.5px;line-height:18px;white-space:pre;overflow:hidden;max-height:200px}
+.log .ok{color:#7EE2B8}.log .bad{color:#FFB4AB}.log .dim{color:#6B7A72}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:1100px){.res,.tg,.fgrid{grid-template-columns:minmax(0,1fr)}}
+.sha{font-family:'Roboto Mono',monospace;font-size:11.5px;color:var(--on-variant)}
+.note{font-size:12px;line-height:17px;color:var(--on-variant)}
+
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:1150px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+.mc{border:1px solid var(--outline-variant);border-radius:20px;background:var(--container);overflow:hidden;display:flex;flex-direction:column}
+.mc .shot{height:132px;background:linear-gradient(135deg,#0E3B5C,#1D6FA3 55%,#5FB0E8);position:relative;display:flex;align-items:flex-end;padding:10px 12px;color:#fff;font-size:11.5px}
+.mc .shot.off{background:repeating-linear-gradient(135deg,var(--low),var(--low) 8px,var(--container) 8px,var(--container) 16px);color:var(--on-variant)}
+.mc .shot .tb{position:absolute;left:0;right:0;bottom:0;height:22px;background:rgba(10,20,30,.72)}
+.mc .shot span{position:relative;z-index:1}
+.mc .mb{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.mc .mn{display:flex;align-items:center;gap:8px;font-weight:500;font-size:15px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:12.5px}
+.kv dt{color:var(--on-variant)}
+.kv dd{margin:0;font-family:'Roboto Mono',monospace;font-size:12px;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:4px;border-top:1px solid var(--outline-variant);padding:8px 10px}
+.steps{display:flex;flex-direction:column;gap:2px}
+.st{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:14px}
+.st.now{background:var(--secondary-container);color:var(--on-secondary-container)}
+.st .n{width:26px;height:26px;border-radius:13px;background:var(--highest);display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.st.done .n{background:var(--primary);color:var(--on-primary)}
+.st .d{font-size:12px;color:var(--on-variant);margin-top:2px}
+.st.now .d{color:inherit;opacity:.85}
+.form3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:1100px){.form3{grid-template-columns:minmax(0,1fr)}}
+</style>
+</helmet>
+<div class="root {{ themeClass }} {{ motionCls }}" style="--accent: {{ accent }}"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="m9 10 2 2 4-4"/></symbol><symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol><symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l2-3h4l2 3"/><circle cx="12" cy="13.5" r="3.5"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol><symbol id="i-net" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M12 12l-6 5M12 12l6 5"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></symbol><symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></symbol><symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r=".8"/><circle cx="7" cy="16.5" r=".8"/></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol><symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol><symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol></svg><div class="board"><div class="bh"><span class="no">2</span><div><h1>Test machines: create, install test and fresh build</h1><p>Create a machine with its size, network and guest sign-in, and watch it install itself. Test an installer on a fresh copy of Windows. Build a repository from a clean clone with no tools preinstalled. Or register a build runner for a private repository. Try the Tweaks: state.</p></div></div><div class="win"><div class="tbar"><span class="logo"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-monitor"></use></svg></span><span class="tt">Test machines</span><span class="chip">{{ stateLabel }}</span><span class="sp"></span><span class="kbd">Ctrl+Shift+F</span><button class="ibtn" aria-label="Close"><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-close"></use></svg></button></div><div class="wbody"><div class="tabs"><button class="chip {{ t_create }}"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-plus"></use></svg>New machine</button><button class="chip {{ t_itest }}"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-package"></use></svg>Install test</button><button class="chip {{ t_build }}"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-terminal"></use></svg>Fresh build</button><button class="chip {{ t_runner }}"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-server"></use></svg>Build runner</button></div><sc-if value="{{ isCreate }}" hint-placeholder-val="{{ true }}"><div class="form3"><div class="field"><label>Name</label><div class="inp focus">proof-2</div></div><div class="field"><label>Project</label><div class="inp">Monitoring-tools</div></div><div class="field"><label>Memory</label><div class="inp">8 GB</div></div><div class="field"><label>Processors</label><div class="inp">4</div></div><div class="field"><label>Disk</label><div class="inp">96 GB</div></div><div class="field"><label>Guest user</label><div class="inp">dccbuilder</div></div></div><div class="row" style="flex-wrap:wrap;gap:16px"><div class="field"><label>Network</label><div class="seg"><button class="on">NAT</button><button>Bridged</button><button>Host only</button></div></div><div class="field"><label>Guest password</label><div class="seg"><button class="on">The default, 1234</button><button>A random one</button><button>Type one</button></div></div></div><div class="note"><svg class="i" width="14" height="14" aria-hidden="true"><use href="#i-lock"></use></svg> A password you type goes to the tooling once, on standard input. Monitoring Tools never saves it, and the tooling keeps it encrypted for this machine only.</div><div class="row" style="flex-wrap:wrap"><span class="sw on"></span><span>Guest tools and a shared folder</span><span class="sp"></span><button class="btn p"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-plus"></use></svg>Create the test machine</button></div></sc-if><sc-if value="{{ isProv }}" hint-placeholder-val="{{ false }}"><div class="banner"><span class="dot live" style="margin-top:6px"></span><div class="sp"><div class="bt">Creating proof-2</div><div class="bs">You can close this window; the tooling keeps going and the machine shows up here when it is ready.</div></div><button class="btn sm o">Cancel</button></div><div class="steps"><div class="st done"><span class="n"><svg class="i" width="14" height="14" aria-hidden="true"><use href="#i-check"></use></svg></span><div><b>Evaluation media</b><div class="d">Microsoft’s ISO, SHA-256 checked against the published value</div></div></div><div class="st done"><span class="n"><svg class="i" width="14" height="14" aria-hidden="true"><use href="#i-check"></use></svg></span><div><b>Answer file</b><div class="d">Written for this machine; no password inside it</div></div></div><div class="st now"><span class="n">3</span><div><b>Windows installs unattended</b><div class="d">About 18 minutes so far; nothing to click</div></div></div><div class="st "><span class="n">4</span><div><b>Guest tools</b><div class="d">VMware Tools, then a shared folder with this computer</div></div></div><div class="st "><span class="n">5</span><div><b>Clean point</b><div class="d">dcc-baseline, so Reset always comes back here</div></div></div></div></sc-if><sc-if value="{{ isItest }}" hint-placeholder-val="{{ false }}"><div class="fgrid"><div class="field"><label>Installer</label><div class="inp"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-file"></use></svg>Harbour Notes-2.4.0-inno-setup.exe</div></div><div class="field"><label>Arguments</label><div class="inp mono">/VERYSILENT /SUPPRESSMSGBOXES</div></div></div><div class="banner"><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-check"></use></svg><div class="sp"><div class="bt">Installed on a fresh proof-1: passed</div><div class="bs">Reset to the clean point first. Exit code 0 after 41 s; 2 new folders; a screenshot of the guest and the receipt are saved with the evidence.</div></div><button class="btn sm o"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-folder"></use></svg>Open the evidence</button></div><div class="note">Every installer test starts from the clean point, so what it proves is a first install on a computer that has never seen the app.</div></sc-if><sc-if value="{{ isBuild }}" hint-placeholder-val="{{ false }}"><div class="fgrid"><div class="field"><label>Repository</label><div class="inp">Ding-Ding-Projects/Monitoring-tools</div></div><div class="field"><label>Commit or branch</label><div class="inp mono">main · 576fc04</div></div></div><div class="row" style="flex-wrap:wrap;gap:8px"><span class="chip on"><svg class="i" width="14" height="14" aria-hidden="true"><use href="#i-check"></use></svg>build.bat</span><span class="chip on"><svg class="i" width="14" height="14" aria-hidden="true"><use href="#i-check"></use></svg>build-installer.bat</span><span class="sp"></span><button class="btn sm p"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-play"></use></svg>Build on a fresh machine</button></div><div class="log"><span class="dim">== fresh clone at 576fc04 on proof-1 (reset to dcc-baseline)</span>
+build.bat /s
+[build] fetching pinned dependencies (dotnet 8.0.416, ffmpeg 8.0, MinGit 2.51)
+[build] publishing version 1.0.81
+<span class="ok">build.bat finished: exit 0 in 6 min 12 s</span>
+build-installer.bat /s
+<span class="ok">build-installer.bat finished: exit 0 in 1 min 48 s</span>
+<span class="ok">verdict: passed · receipts saved</span></div></sc-if><sc-if value="{{ isRunner }}" hint-placeholder-val="{{ false }}"><div class="banner warn"><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-key"></use></svg><div class="sp"><div class="bt">Private repositories only</div><div class="bs">A build runner on a test machine serves private repositories, never a public one. The registration token is pasted once, handed to the tooling on standard input and never saved or shown again.</div></div></div><div class="fgrid"><div class="field"><label>Repository</label><div class="inp">Ding-Ding-Projects/home-poke-guy-log</div></div><div class="field"><label>Registration token</label><div class="inp"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-lock"></use></svg>••••••••••••••••</div></div></div><div class="row"><span class="sp"></span><button class="btn sm p"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-server"></use></svg>Register the runner</button></div></sc-if></div></div><div class="ann"><div class="a"><span class="k">1</span><div><b>Unattended from start to clean point</b><span>Media check, answer file, Windows, guest tools and the clean point run on their own, each shown as it happens.</span></div></div><div class="a"><span class="k">2</span><div><b>Fresh means fresh</b><span>Install tests and builds start from the clean point, so they prove what a first-time user sees.</span></div></div><div class="a"><span class="k">3</span><div><b>Secrets pass through, never stay</b><span>A typed password or a runner token goes to the tooling once on standard input and is never saved or shown.</span></div></div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#8AB4FF","options":["#6FDBB4","#8AB4FF","#FFB870","#CFBCFF"]},"motion":{"editor":"boolean","default":true},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"state":{"editor":"enum","options":["create","provisioning","itest","build","runner"],"default":"create"},"$preview":{"width":1440,"height":900}}'>
+
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props, s = p.state || "create";
+    const tab = s === "provisioning" ? "create" : s;
+    const labels = { create: "New machine", provisioning: "Creating proof-2", itest: "Install test", build: "Fresh build", runner: "Build runner" };
+    return { accent: p.accent || "#8AB4FF", motionCls: p.motion === false ? "still" : "", themeClass: p.theme === "light" ? "light" : "", stateLabel: labels[s],
+      t_create: tab === "create" ? "on" : "", t_itest: tab === "itest" ? "on" : "", t_build: tab === "build" ? "on" : "", t_runner: tab === "runner" ? "on" : "",
+      isCreate: s === "create", isProv: s === "provisioning", isItest: s === "itest", isBuild: s === "build", isRunner: s === "runner" };
+  }
+}
+
+</script>
+</body>
+</html>
