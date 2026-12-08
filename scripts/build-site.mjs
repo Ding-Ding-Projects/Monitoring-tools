@@ -367,6 +367,7 @@ function footer(page) {
       <li><a href="${r}docs/${STATUS_SLUG}/required-features.html" data-t="nav.status">Status</a></li>
       <li><a href="${r}screenshots/index.html" data-t="nav.shots">Gallery</a></li>
       <li><a href="${r}settings/index.html" data-t="nav.settings">Settings</a></li>
+      <li><a href="${r}studio/index.html">Web studio</a></li>
       <li><a href="${r}base64/index.html">Base64</a></li>
       <li><a href="${REPO_URL}" rel="noopener noreferrer">Source on GitHub</a></li>
       <li><a href="${REPO_URL}/releases" rel="noopener noreferrer">All releases</a></li>
@@ -775,6 +776,22 @@ function buildQuicktype() {
   writeOut(page, pageHtml({ page, title: 'quicktype Studio', description: 'Generate typed models with serializers from JSON, JSON Schema and GraphQL in 27 languages, and edit JSON, all in your browser.', active: '', body, area: 'tools' }));
 }
 
+// The web studio: the app's builder running in the browser, from site/src/studio. It reads and writes the same project
+// file as the app and generates the same site; a build step checks the two generators agree byte for byte.
+function buildStudio() {
+  const page = 'studio/index.html';
+  copyDir(path.join(srcDir, 'studio'), path.join(outDir, 'studio'));
+  const doc = byKey.get('tools/web-studio');
+  const body = `<section class="stu-page" data-feature="web-studio">
+  <div class="stu-page-head"><h1>Web studio</h1>
+  <p>The app's web studio, running in this browser: drag elements onto the page, nest them in layers, style each one per width, bind them to data, and download the generated site. Projects stay in this browser and swap one file with the app. Nothing is uploaded.${doc ? ` <a href="${relUrl(page, doc.page)}">How it works</a>` : ''}</p></div>
+  <div id="studio" class="stu" aria-busy="true" aria-label="Web studio"><noscript><p class="hint" style="padding:24px">The web studio runs in the page and needs JavaScript. The app's web studio does the same without a browser.</p></noscript></div>
+  <link rel="stylesheet" href="studio.css">
+  <script type="module" src="studio.js"></script>
+</section>`;
+  writeOut(page, pageHtml({ page, title: 'Web studio', description: 'Build a website by drag and drop in your browser: layers, per-element styling for three widths, data, preview, and a download that runs anywhere with Docker. The same project file opens in the app.', active: '', body, area: 'tools' }));
+}
+
 // search index: pages, sections, tasks and screenshots
 function buildSearchIndex() {
   const items = [];
@@ -791,6 +808,7 @@ function buildSearchIndex() {
   for (const t of TASKS) add(t.title, 'Task', byKey.get(t.to).page, byKey.get(t.to).excerpt);
   for (const s of shots) add(s.caption, 'Screenshot', `screenshots/index.html#${s.file.replace(/\.png$/, '')}`, s.file);
   add('Download Monitoring Tools for Windows', 'Action', 'index.html#download', 'installer download latest release');
+  add('Web studio in the browser', 'Page', 'studio/index.html', 'website builder drag and drop layers inspector responsive tablet phone pages collections preview download zip docker export import project file html');
   add('quicktype Studio', 'Page', 'quicktype/index.html', 'types from json json schema graphql typescript models serializers 27 languages json editor');
   add('How it works: copying a file path', 'Diagram', 'diagram/index.html', 'interactive workflow diagram clipboard watcher toast ffmpeg conversion');
   add('Base64, and back, in your browser', 'Action', 'base64/index.html', 'base64 encode decode file text download sha-256 round trip data url');
@@ -833,6 +851,7 @@ const SITE_FEATURES = [
   ['resizable panels', 'docs/clipboard/toasts.html', 'data-feature="resizable-panels"'],
   ['Base64 in the browser', 'base64/index.html', 'data-feature="base64"'],
   ['quicktype Studio in the browser', 'quicktype/index.html', 'data-feature="quicktype"'],
+  ['web studio in the browser', 'studio/index.html', 'data-feature="web-studio"'],
   ['dim sum switch that stays on', 'settings/index.html', 'data-feature="dimsum-switch"'],
 ];
 
@@ -855,6 +874,7 @@ buildDiagram();
 buildSettings();
 buildBase64();
 buildQuicktype();
+buildStudio();
 build404();
 const nIndex = buildSearchIndex();
 

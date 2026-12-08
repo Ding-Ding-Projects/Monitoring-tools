@@ -74,6 +74,14 @@ result is a download you save where you like. Each result counts only when a SHA
 accepts the standard and URL-safe alphabets, line breaks, missing padding and a `data:` prefix, and stops at the
 exact byte that is not Base64. Files up to 64 MB each, because the browser holds the whole file in memory.
 
+## Web studio in the browser
+
+The **Web studio** page (in the footer and the palette) is the app's [web studio](../tools/web-studio.md) running in
+the page: the element library, a canvas at desktop, tablet and phone widths, layers, pages, data collections and the
+inspector with all nine sections. It reads and writes the same `site.project.json` as the app and generates the same
+site with the same generator, which the build checks byte for byte. Projects are kept in this browser; downloading the
+generated site works here, and Docker, SSH, the appliance image and AWS hand the project file to the app.
+
 ## Articles
 
 Articles are rendered at build time from the same Markdown as the app's Help page. `:shortcode:` emoji show as
@@ -114,6 +122,14 @@ and keeps nothing, an old "off" is dropped, live settings change the page and ke
 keeps only matching actions and an invalid one filters nothing, a file and its Base64 text make the same bytes both
 ways, a stray character and text after the padding are refused at their byte, a fold remembers being closed, and
 the builder's size is kept and put back. That run is not part of the build.
+
+The web studio's generator is checked in the build: the app's self-test writes two projects and the files it
+generates for them, and the site's generator must write exactly the same files. The studio itself was driven in a
+headless browser before release (select, restyle, undo and redo, add, drop, move, inline edit, the right-click menu,
+layer keys, a phone override, preview with links between pages, the zip and the project file, an HTML import, both
+themes and all three language modes, and the narrow layout). Drops were sent as synthetic drag events, because the
+headless browser does not drag into a frame; a drag with a physical mouse is not checked. That run is not part of the
+build either.
 
 ## Related
 

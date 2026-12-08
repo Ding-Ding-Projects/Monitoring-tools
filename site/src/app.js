@@ -8,6 +8,7 @@
   var root = document.body.getAttribute('data-root') || './';
   var here = document.body.getAttribute('data-page') || 'index.html';
   var html = document.documentElement;
+  window.SITE = window.SITE || { actions: [] };
   function $(s, c) { return (c || document).querySelector(s); }
   function $all(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
   function load(key, fallback) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } }
@@ -464,7 +465,7 @@
         out.push({ t: t, c: 'On this page', k: 'here', n: n });
       });
       index.forEach(function (e) { out.push({ t: e.t, c: e.c, k: e.c === 'Setting' ? 'setting' : 'page', u: root + e.u }); });
-      ACTIONS.forEach(function (a) { out.push({ t: a.t, c: 'Action · ' + a.key, k: 'action', run: a.run }); });
+      ACTIONS.concat(window.SITE.actions).forEach(function (a) { out.push({ t: a.t, c: 'Action' + (a.key ? ' · ' + a.key : ''), k: 'action', run: a.run }); });
       var seen = {}; return out.filter(function (o) { var key = o.k + o.t; if (seen[key]) return false; seen[key] = 1; return true; });
     }
     function draw() {
@@ -920,6 +921,8 @@
   if (gf) $all('button', gf).forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-k'); $all('button', gf).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); var n = 0; $all('.gallery > li').forEach(function (li) { var on = !k || li.getAttribute('data-k') === k; li.hidden = !on; if (on) n++; }); $('#gallery-count').textContent = n + ' shown'; }); });
 
   /* ---------- start ---------- */
+  // Pages with their own tools (the web studio) use the site's notifications, filter builder and palette.
+  window.SITE.notify = notify; window.SITE.miniBuilder = miniBuilder;
   applyPrefs(); initLanguage(); applyLooks(); renderPresets();
   initPalette(); initTabs(); initContextMenu(); initLocks(); initAuthenticator(); initMotion(); initPanels(); initDiagram(); initDimSum(); initSettingsReports();
   initBase64(); initFolds();

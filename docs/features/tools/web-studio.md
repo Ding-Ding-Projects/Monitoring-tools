@@ -171,6 +171,43 @@ and the temporary storage.
 Not run yet against a real AWS account: there is none for the build. The self-test runs the whole wizard's logic
 against a stand-in AWS command line instead.
 
+## On the project site
+
+The project site carries the same builder at `studio/index.html`, running in the browser. It is not a tour: every
+element is placed, nested, restyled per element and per width, bound to data and given an action in the page.
+
+- **The same project file both ways.** Export writes `site.project.json`, the very file this window opens with
+  **Import a project file…**, and Import takes the app's file back with every element, setting, page, collection and
+  theme value. A project file always opens as a new project in the browser and never replaces one kept there.
+- **The same generator.** The site's generator is a JavaScript port of this one. The build runs both on the café
+  sample and on a project with every element, setting and encoded character, and fails if one file differs.
+- **Canvas.** The generated page itself in a sandboxed frame with no access to the site or its storage. Click to
+  select, drag to move, double-click a heading, text, button or link to edit its words, and right-click for the
+  element menu. Drops show an insertion line or a drop box.
+- **Library, layers, pages, data.** The same 37 elements with a filter and the regex builder; layers with drag to nest,
+  `Alt` and the arrow keys to move and indent, `F2` to rename, hide and lock; pages with routes, home page, duplicate
+  and order; collections with fields, rows and pasted spreadsheet rows.
+- **Inspector.** The same nine sections. Layout and Style edit the width on the canvas and write tablet or phone
+  overrides there, each with Reset; Responsive lists them and hides an element per width; Access lists what a screen
+  reader user would meet. With nothing selected it edits the page and the site's theme and settings.
+- **Undo and keys.** Every change is a named step; `Ctrl+Z`, `Ctrl+Shift+Z`, `Ctrl+D`, `Ctrl+C`, `Ctrl+V`,
+  `Delete`, `Esc` and `Ctrl+Enter` (preview) work on the canvas and in the panels, and the site's `Ctrl+Shift+F`
+  palette runs the studio's actions.
+- **Preview** shows the whole page at each width with links between pages working; forms say what they would send.
+- **Download** writes the generated project as a zip (pages, stylesheet, script, Dockerfile, Compose file, README and
+  the project file) that runs with `docker compose up -d --build`.
+- **Deploy** says what a web page cannot do. Downloading works there; this computer, your own server, the appliance
+  image and AWS download the project file with the steps to open it in this window, because Docker, SSH keys and AWS
+  sign-in stay in the app. Nothing is uploaded from the page.
+- **Where it keeps projects.** In the browser's own storage, several projects at once, with Projects to open,
+  duplicate and delete them. A browser that refuses storage says so on the status line; export the file instead.
+- **Take a tour** walks through the library, canvas, widths, layers, inspector, undo, export and deploy, with Back,
+  Skip this step, Next and Close; it opens once on the first visit and again from the toolbar or the palette.
+
+Its labels follow the site's English, Cantonese and both modes; longer help text is English only for now. Not there:
+pictures uploaded into the project (use a picture address), and one-click opening of the app from the page (the
+project file is downloaded and imported by hand).
+
 ## Where projects live
 
 In the app's data folder under `web-studio`, one folder per project: `site.project.json`, `versions/v<n>.json` for each
@@ -204,6 +241,9 @@ recorded, in order, keeping the registry unless asked; the appliance image's tem
 named before they exist and the role reads only that storage; and nothing is created without a boot-tested image,
 the storage is private, the account's own `vmimport` role is never touched, and the instance opens only the site's
 port inside the network.
+
+On the project site, `scripts/studio-parity.mjs` checks that the browser studio generates the same files as this
+window for the two projects the self-test writes.
 
 Not checked yet: a real deployment to AWS, a real deployment through Docker on the build machine or to a real server over SSH, the appliance
 build on Windows with Docker Desktop (the same kit is built and boot-tested on Linux by the `Appliance image`
