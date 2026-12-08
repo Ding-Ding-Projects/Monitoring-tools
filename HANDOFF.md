@@ -26,11 +26,28 @@ checked; anything unchecked is labelled.
   validation, checked copy, `ProfileRepo` keeping the profile in Git) and `UI/Pages/ServicePage.Folders.cs`. Self-tests in
   `UI/SelfTest.Folders.cs`, run in the web studio lane. Article: `docs/features/app/profile-and-save-folders.md`. Board:
   `design/profile-folders/`. Not built: pushing the profile to a remote.
-- **Open problem.** The sweep in runs `48053884996` (`303e033`) and `48057683707` (`fb755cf`) did not finish within its
-  25 minutes (it normally takes about 9). `15eb5a4` makes the sweep write `sweep/progress.txt` and the workflow print it on
-  a timeout, to name the surface it stops on. Until that is found and fixed, no release is published from these commits.
-- **Not checked:** any of the above on a real desktop by hand; a real Docker deployment from the web studio; a real profile
-  move and restart.
+- **Sweep timeout found and fixed (`f05db40`).** The progress file (`15eb5a4`) named Instrument, English, 1180x820,
+  Virtual disks. `Ui.BesideOrBelow` measured the side controls with whichever margin they had, so the beside and below
+  tests disagreed by that margin; where the page's scroll bar came and went with the switch, the row flipped for ever
+  and the dispatcher never reached idle. Both states now measure the same way, and moving back beside needs 24 px to
+  spare. The sweep waits at most 20 s for a window to settle and records `never-settles` by name instead of hanging.
+  Run `48077219579` finished the sweep in about 9 minutes with 5 clipped findings at 150% text, fixed in `92a6dee`.
+- **Polish (`7f16f37`, `8229d43`).** Number steppers as tall as their box, Put it on PATH at its own size, labelled
+  public IP history fields, the rail footer in the body font, drawing keys as keycaps (`Ui.KeyGuide`).
+- **Web studio: your own server over SSH (`e6837ff`).** `Core/WebStudio/SiteHosts.cs` and `UI/WebStudio/HostMachineWindow.cs`:
+  key sign-in only through the system SSH client in batch mode, host key approved by fingerprint into the studio's own
+  `known_hosts`, a changed key refuses, five read-only checks; deploy packs the site, streams it into a release folder on
+  the server, runs Compose and checks `/health` from this computer. Self-tests in `UI/SelfTest.WebHosts.cs`. Board 4 in
+  `design/web-studio/`. Not checked: a real server.
+- **Web studio: the appliance image (`449b91c`, `e98da46`, `62e3864`).** `appliance/kit` (assembler `Dockerfile`,
+  `assemble.sh`, `boot-test.sh`, `compose.template.yaml`, the sign-in page in `tailscale-login/`) is embedded in the app
+  and written next to each build by `Core/WebStudio/SiteAppliance.cs`; the Deploy panel has the formats, device name,
+  sign-in port and disk size. The `Appliance image` workflow (`.github/workflows/appliance.yml`, Ubuntu with KVM)
+  assembles a sample image in about a minute and boots it with UEFI and BIOS. First runs: assembly passed; the UEFI boot
+  reached GRUB, which could not find the partition by label (fixed in `62e3864`, not yet seen green). Self-tests in
+  `UI/SelfTest.WebAppliance.cs`. Board 5 in `design/web-studio/`. Not checked: the build on Windows with Docker Desktop.
+- **Not checked:** any of the above on a real desktop by hand; a real Docker deployment from the web studio; a real
+  server over SSH; a real profile move and restart.
 
 ### Clean-up reminder and path drop helper (2026-12-07)
 
