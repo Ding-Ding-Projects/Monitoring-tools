@@ -22,6 +22,7 @@ namespace MonitoringTools.UI
             await QuicktypeChecksAsync();
             await InstallerBuilderChecksAsync(dir);
             await TestMachineChecksAsync(dir);
+            WebParityFiles(dir);
             var sample = SiteStore.Sample("selftest-site");
 
             Check("web studio: the sample builds pages, a stylesheet, a Dockerfile with a health check and a Compose file", () =>
