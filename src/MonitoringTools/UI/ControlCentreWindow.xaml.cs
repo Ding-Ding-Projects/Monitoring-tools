@@ -225,12 +225,39 @@ namespace MonitoringTools.UI
             if (!(root.Children[0] is StackPanel head) || head.Children.Count < 2 || !(head.Children[1] is TextBlock)) return;
             head.Children.RemoveAt(0);
             head.Children.Insert(0, Breadcrumb(sub));
+            var siblings = SiblingChips(sub);
+            if (siblings != null) head.Children.Add(siblings);
+        }
+
+        /// <summary>The other sub-pages of the same group as chips under the page title ("Also in Network and system"), so a
+        /// neighbouring page is one click away without opening the rail.</summary>
+        private FrameworkElement SiblingChips(Rail.SubPage sub)
+        {
+            var group = Rail.NavMap.GroupOf(sub);
+            var others = group.Pages.Where(p => p.Key != sub.Key).ToList();
+            if (others.Count == 0) return null;
+            var row = new WrapPanel { Margin = new Thickness(0, 14, 0, 0) };
+            var label = new TextBlock { Text = string.Format(Core.Language.T("Also in {0}"), Core.Language.T(group.Label)), FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 6), TextWrapping = TextWrapping.Wrap };
+            label.SetResourceReference(TextBlock.ForegroundProperty, "B.TextMute");
+            Core.Language.SetLiteral(label, true);   // already translated; rebuilt when the language changes
+            row.Children.Add(label);
+            foreach (var o in others)
+            {
+                var key = o.Key;
+                var chip = new Button { Style = Ui.Style("Btn.Chip"), Content = Core.Language.T(o.Label), Margin = new Thickness(0, 0, 6, 6) };
+                Ui.LetGrow(chip);
+                AutomationProperties.SetName(chip, Core.Language.T(group.Label) + " > " + Core.Language.T(o.Label));
+                chip.Click += (s, e) => NavigateSub(key);
+                row.Children.Add(chip);
+            }
+            AutomationProperties.SetName(row, string.Format(Core.Language.T("Also in {0}"), Core.Language.T(group.Label)));
+            return row;
         }
 
         private FrameworkElement Breadcrumb(Rail.SubPage sub)
         {
             var group = Rail.NavMap.GroupOf(sub);
-            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            var row = new WrapPanel();
             AutomationProperties.SetName(row, Core.Language.T(group.Label) + " > " + Core.Language.T(sub.Label));
             AutomationProperties.SetItemType(row, "breadcrumb");
             TextBlock Crumb(string text, bool link)
@@ -259,8 +286,9 @@ namespace MonitoringTools.UI
             var root = new StackPanel { MaxWidth = 900, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 20) };
             var head = new StackPanel { Margin = new Thickness(0, 4, 0, Appearance.Gap(22)) };
             head.Children.Add(LookParts.PageEyebrow(eyebrow));
-            head.Children.Add(new TextBlock { Text = title, Style = Ui.Style("T.Title"), FontSize = 34, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) });
-            if (sub != null) head.Children.Add(new TextBlock { Text = sub, Style = Ui.Style("T.Body"), Foreground = Ui.Res("B.TextMute"), Margin = new Thickness(0, 6, 0, 0), MaxWidth = 640, HorizontalAlignment = HorizontalAlignment.Left });
+            // the page template (design/redesign/HANDOFF.md): title 28/36 regular, supporting line 14/20 at most 720 wide
+            head.Children.Add(new TextBlock { Text = title, Style = Ui.Style("T.Title"), FontSize = 28, LineHeight = 36, FontWeight = FontWeights.Normal, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) });
+            if (sub != null) head.Children.Add(new TextBlock { Text = sub, Style = Ui.Style("T.Body"), FontSize = 14, LineHeight = 20, Foreground = Ui.Res("B.TextMute"), Margin = new Thickness(0, 4, 0, 0), MaxWidth = 720, HorizontalAlignment = HorizontalAlignment.Left, TextWrapping = TextWrapping.Wrap });
             root.Children.Add(head);
             return root;
         }
@@ -283,7 +311,7 @@ namespace MonitoringTools.UI
         {
             var b = new Border
             {
-                Background = Ui.Res("B.Surface"), CornerRadius = new CornerRadius(28), Padding = new Thickness(Appearance.Gap(pad + 4)),
+                Background = Ui.Res("B.Surface"), CornerRadius = new CornerRadius(20), Padding = new Thickness(Appearance.Gap(pad + 6), Appearance.Gap(pad + 2), Appearance.Gap(pad + 6), Appearance.Gap(pad)),
                 BorderBrush = edge == null ? Brushes.Transparent : Brushes.Transparent,
                 BorderThickness = new Thickness(edge == null ? 0 : 1), Margin = new Thickness(0, 0, 0, Appearance.Gap(16)), Child = child
             };
@@ -320,8 +348,8 @@ namespace MonitoringTools.UI
         private static StackPanel CardTitle(string title, string sub = null)
         {
             var sp = new StackPanel { Margin = new Thickness(0, 0, 0, Appearance.Gap(12)) };
-            sp.Children.Add(new TextBlock { Text = title, Style = Ui.Style("T.Title"), FontSize = 16, TextWrapping = TextWrapping.Wrap });
-            if (sub != null) sp.Children.Add(new TextBlock { Text = sub, Style = Ui.Style("T.Body"), Foreground = Ui.Res("B.TextMute"), Margin = new Thickness(0, 3, 0, 0) });
+            sp.Children.Add(new TextBlock { Text = title, Style = Ui.Style("T.Title"), FontSize = 18, LineHeight = 24, FontWeight = FontWeights.Medium, TextWrapping = TextWrapping.Wrap });
+            if (sub != null) sp.Children.Add(new TextBlock { Text = sub, Style = Ui.Style("T.Body"), FontSize = 13, LineHeight = 19, Foreground = Ui.Res("B.TextMute"), Margin = new Thickness(0, 2, 0, 0), MaxWidth = 640, HorizontalAlignment = HorizontalAlignment.Left, TextWrapping = TextWrapping.Wrap });
             return sp;
         }
 

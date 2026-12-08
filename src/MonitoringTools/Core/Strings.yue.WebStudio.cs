@@ -8,6 +8,8 @@ namespace MonitoringTools.Core
         private static void AddWebStudio(Dictionary<string, string> t)
         {
             void Add(string en, string yue) => t.TryAdd(en, yue);
+            // page template
+            Add("Also in {0}", "{0}仲有");
             // entry points
             Add("Web studio", "網站工作室");
             Add("Open the web studio", "開網站工作室");

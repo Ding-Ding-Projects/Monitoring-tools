@@ -300,9 +300,9 @@ namespace MonitoringTools.Core.WebStudio
                     foreach (var it in Lines(e.Prop("items"), 1)) o.Append("<option>").Append(H(it[0])).Append("</option>");
                     o.Append("</select></label>\n"); break;
                 case "checkbox":
-                    o.Append(pad).Append("<label class=\"inline\"").Append(Attrs(e, "inline")).Append("><input type=\"checkbox\" name=\"").Append(H(e.Prop("name"))).Append("\">").Append(H(e.Prop("label"))).Append("</label>\n"); break;
+                    o.Append(pad).Append("<label").Append(Attrs(e, "inline")).Append("><input type=\"checkbox\" name=\"").Append(H(e.Prop("name"))).Append("\">").Append(H(e.Prop("label"))).Append("</label>\n"); break;
                 case "switch":
-                    o.Append(pad).Append("<label class=\"inline\"").Append(Attrs(e, "inline")).Append("><input type=\"checkbox\" role=\"switch\" name=\"").Append(H(e.Prop("name"))).Append("\">").Append(H(e.Prop("label"))).Append("</label>\n"); break;
+                    o.Append(pad).Append("<label").Append(Attrs(e, "inline")).Append("><input type=\"checkbox\" role=\"switch\" name=\"").Append(H(e.Prop("name"))).Append("\">").Append(H(e.Prop("label"))).Append("</label>\n"); break;
                 case "submit": o.Append(pad).Append("<button type=\"submit\"").Append(Attrs(e, "btn")).Append('>').Append(H(e.Prop("text"))).Append("</button>\n"); break;
                 case "chart":
                     {

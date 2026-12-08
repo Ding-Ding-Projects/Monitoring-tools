@@ -4,6 +4,7 @@ The Tools page in the control centre holds three things that work on your files:
 
 - [Live check](live-check.md): runs the app against real voices, Ollama, the dish catalogue, a forge server and the Minecraft jar.
 - [Drawing and annotation](drawing.md)
+- [Web studio](web-studio.md): build a site by drag and drop, set every element, preview and deploy in one click.
 - [Publishing to GitHub, GitLab and Gitea](publishing.md)
 - [External editor](external-editor.md)
 - [Progress and recovery](progress-recovery.md)
