@@ -50,6 +50,13 @@ namespace MonitoringTools.UI
                 await Use(SelfTest.ComingSoonFixture("1.0.76", "completed", "failure", "completed", "failure", annotation: true), now);
                 await Shot(cc, "coming-soon-failed", "About: a failed build leads with its first problem and lists every recorded problem", 600);
 
+                var wide = cc.Width;
+                cc._comingProblemFilter = "failure"; cc.Width = 720;
+                await Use(SelfTest.ComingSoonFixture("1.0.76", "completed", "failure", "completed", "failure", annotation: true), now);
+                await Task.Delay(300);
+                await Shot(cc, "coming-soon-narrow", "About: at the narrowest window the stage rows stack, and the problem list is filtered to errors", 600);
+                cc.Width = wide; cc._comingProblemFilter = "all";
+
                 cc._comingProblemsOpen = false;
                 await Use(SelfTest.ComingSoonFixture("1.0.76", "in_progress", null, "in_progress", null), now.AddMinutes(30));
                 await Shot(cc, "coming-soon-stalled", "About: a build with no stage change for 20 minutes says it is stalled", 600);
@@ -68,7 +75,7 @@ namespace MonitoringTools.UI
             {
                 BuildWatch.ResetForTest();
                 ControlCentreWindow.ComingNowForTest = null;
-                cc._comingDetailOpen = false; cc._comingProblemsOpen = false;
+                cc._comingDetailOpen = false; cc._comingProblemsOpen = false; cc._comingProblemFilter = "all";
             }
         }
     }

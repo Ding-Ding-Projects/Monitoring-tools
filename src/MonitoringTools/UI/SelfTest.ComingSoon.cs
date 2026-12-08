@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using MonitoringTools.Core;
 
 namespace MonitoringTools.UI
@@ -117,6 +120,49 @@ namespace MonitoringTools.UI
                     if (s.Coming != new Version(1, 0, 77)) return "coming version " + s.Coming;
                     if (!(s.Note ?? "").Contains("1 more build is queued")) return "note: " + s.Note;
                     return null;
+                });
+
+                await CheckAsync("update coming soon: each stage carries the real times of its steps", async () =>
+                {
+                    UseFixture(ComingSoonFixture("1.0.76", "in_progress", null, "in_progress", null), now);
+                    var s = await BuildWatch.RefreshAsync(installed);
+                    var build = s.Stages.First(x => x.Key == "build");
+                    if (build.Started != DateTimeOffset.Parse("2026-12-07T10:00:30Z") || build.Ended != null) return $"build stage times {build.Started} to {build.Ended}";
+                    if (s.Stages.First(x => x.Key == "package").Started != null) return "a waiting stage had a start time";
+                    var line = ControlCentreWindow.StageTime(build, now);
+                    if (line == null || !line.EndsWith("running 9 min", StringComparison.Ordinal)) return "stage line: " + line;
+                    UseFixture(ComingSoonFixture("1.0.76", "completed", "failure", "completed", "failure"), now);
+                    s = await BuildWatch.RefreshAsync(installed);
+                    var done = s.Stages.FirstOrDefault(x => x.Key == "build");
+                    if (done == null) return "no build stage on a finished run";
+                    if (done.Ended == null || !(ControlCentreWindow.StageTime(done, now) ?? "").Contains(", took ")) return "a finished stage did not say how long it took";
+                    return null;
+                });
+
+                await CheckAsync("update coming soon: problem filter chips narrow the list, and a narrow window stacks the stages", async () =>
+                {
+                    UseFixture(ComingSoonFixture("1.0.76", "completed", "failure", "completed", "failure", annotation: true), now);
+                    await BuildWatch.RefreshAsync(installed);
+                    var cc = new ControlCentreWindow { Width = 1180, Height = 820 };
+                    Window narrow = null;
+                    try
+                    {
+                        cc._comingProblemsOpen = true; cc._comingProblemFilter = "warning";
+                        var block = cc.ComingSoonBlock();
+                        if (block == null) return "no block for a failed build";
+                        narrow = new Window { Width = 380, Height = 900, Content = new ScrollViewer { Content = block }, ShowActivated = false, WindowStyle = WindowStyle.None, Left = -4000, Top = 0 };
+                        narrow.Show(); await Wave6Flows.Settle(narrow, 500);
+                        var texts = Descend<TextBlock>(block).Select(t => t.Text).ToList();
+                        if (!texts.Contains("No problems of this kind.")) return "the warning filter did not empty the list";
+                        if (texts.Contains("The every-surface sweep found 2 problems")) return "the error still showed under the warning filter";
+                        var grid = Descend<UniformGrid>(block).FirstOrDefault(g => g.Rows == 0 && g.Children.Count == 6);
+                        if (grid == null) return "stage grid not found";
+                        if (grid.Columns != 1) return "a 380 px window kept " + grid.Columns + " stage columns";
+                        narrow.Width = 1000; await Wave6Flows.Settle(narrow, 400);
+                        if (grid.Columns != 2) return "a wide window had " + grid.Columns + " stage columns";
+                        return null;
+                    }
+                    finally { narrow?.Close(); cc.Close(); }
                 });
 
                 Check("update coming soon: following a build never downloads, installs or changes the updater", () =>

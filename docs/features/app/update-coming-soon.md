@@ -50,6 +50,12 @@ While a newer version is being built but is not published yet, the Updates card 
 - Live: on 2026-12-07 the block read the real record mid-build (version 1.0.77 building, one build queued behind it);
   that run showed two fixes: follow the oldest unfinished run, and name the stage "Building and checking".
 - Design: [boards](../../../design/update-coming-soon/HANDOFF.md) in `design/update-coming-soon/`.
-- Not built yet from the boards: per-stage start times and durations in the stage rows, kind filter chips and log
-  excerpts in the problem log, the console's pause, search and copy, and the 360 px layout.
-- Not tested yet: one build followed all the way from waiting to published, and a narrow window.
+- Each stage row carries the real times of its steps: when it started, and how long it took or has been running.
+  Stages with no started step show no time.
+- The problem list has filter chips (All, Errors, Warnings, Notes) with real counts.
+- Below 520 px the block stacks its stage rows into one column and drops the step bars, so nothing is cut. The
+  window's own minimum width is 720 px (capture `coming-soon-narrow`). Self-test checks cover stage times, the filter
+  and the narrow stacking.
+- Not built yet from the boards: log excerpts in the problem log, and the console's pause, search and copy. Both need
+  log lines, which GitHub only serves to signed-in people.
+- Not tested yet: one build followed all the way from waiting to published.

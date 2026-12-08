@@ -40,5 +40,11 @@
     "caption": "About: Update coming soon reading the real release record (InFlight)",
     "width": 2360,
     "height": 1640
+  },
+  {
+    "file": "coming-soon-narrow.png",
+    "caption": "About: at the narrowest window the stage rows stack, and the problem list is filtered to errors",
+    "width": 1440,
+    "height": 1640
   }
 ]

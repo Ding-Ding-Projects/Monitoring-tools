@@ -19,6 +19,9 @@ namespace MonitoringTools.UI
         private static DateTime _comingLastPoll = DateTime.MinValue;
         private static readonly TimeSpan ComingPollEvery = TimeSpan.FromSeconds(90);
         internal bool _comingDetailOpen, _comingProblemsOpen;
+        internal string _comingProblemFilter = "all";
+        /// <summary>Below this width the block stacks its stage rows and drops the step bars.</summary>
+        internal const double ComingNarrowWidth = 520;
 
         /// <summary>Test hook: a fixed clock for the times shown in the block.</summary>
         internal static Func<DateTimeOffset> ComingNowForTest;
@@ -98,6 +101,11 @@ namespace MonitoringTools.UI
 
         private static T Literal<T>(T e) where T : DependencyObject { Core.Language.SetLiteral(e, true); return e; }
 
+        /// <summary>A stage's real times: when it started and how long it ran or has been running.</summary>
+        internal static string StageTime(Watch.Stage st, DateTimeOffset now) => st.Started is DateTimeOffset a
+            ? st.Ended is DateTimeOffset b ? $"{a.ToLocalTime():HH:mm}, took {Span(b - a)}" : $"{a.ToLocalTime():HH:mm}, running {Span(now - a)}"
+            : null;
+
         private static TextBlock Body(string text, string brush = "B.TextSoft", double size = 13) =>
             new TextBlock { Text = text, FontSize = size, Foreground = Ui.Res(brush), FontFamily = Ui.Font("F.Body"), TextWrapping = TextWrapping.Wrap };
 
@@ -176,12 +184,16 @@ namespace MonitoringTools.UI
                 var dot = new Border { Width = 10, Height = 10, CornerRadius = new CornerRadius(5), Background = StageBrush(stage.State), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
                 if (stage.State == Watch.StepState.Running && s.State == Watch.Overall.InFlight) Pulse(dot);
                 r.Children.Add(dot);
-                var n = Body(stage.Name, "B.Text"); n.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(n, 1); r.Children.Add(n);
+                var nm = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                nm.Children.Add(Body(stage.Name, "B.Text"));
+                if (StageTime(stage, now) is string stt) nm.Children.Add(Body(stt, "B.TextMute", 11.5));
+                Grid.SetColumn(nm, 1); r.Children.Add(nm);
                 var c = DialogParts.Pill(Word(stage.State), Tone(stage.State)); c.Margin = new Thickness(6, 0, 0, 0); Grid.SetColumn(c, 2); r.Children.Add(c);
                 AutomationProperties.SetName(r, stage.Name + ": " + Word(stage.State));
                 stages.Children.Add(r);
             }
             box.Children.Add(stages);
+            box.SizeChanged += (o, e) => stages.Columns = e.NewSize.Width < ComingNarrowWidth ? 1 : 2;
 
             // counts
             box.Children.Add(Body($"Jobs: {s.Count(Watch.StepState.Done)} done, {s.Count(Watch.StepState.Running)} running, {s.Count(Watch.StepState.Waiting)} waiting, {s.Count(Watch.StepState.Failed)} failed, {s.Count(Watch.StepState.Skipped)} skipped", "B.TextMute", 12));
@@ -250,6 +262,8 @@ namespace MonitoringTools.UI
                     if (st.State == Watch.StepState.Running) Pulse(bar);
                     AutomationProperties.SetName(bar, st.Name + " progress");
                     Grid.SetColumn(bar, 2); g.Children.Add(bar);
+                    var barCol = g.ColumnDefinitions[2];
+                    g.SizeChanged += (o, e) => { var narrow = e.NewSize.Width < ComingNarrowWidth - 60; bar.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible; barCol.Width = new GridLength(narrow ? 0 : 96); };
                     var c = DialogParts.Pill(Word(st.State), Tone(st.State)); Grid.SetColumn(c, 3); g.Children.Add(c);
                     AutomationProperties.SetName(g, $"Step {st.Number}, {st.Name}: {Word(st.State)}");
                     sp.Children.Add(g);
@@ -274,7 +288,21 @@ namespace MonitoringTools.UI
             }
             sp.Children.Add(Toggle($"problems ({s.Problems.Count})", _comingProblemsOpen, v => _comingProblemsOpen = v));
             if (!_comingProblemsOpen) return sp;
-            foreach (var p in s.Problems)
+            var chips = new WrapPanel { Margin = new Thickness(0, 8, 0, 2) };
+            AutomationProperties.SetName(chips, "Filter problems");
+            foreach (var (key, label) in new[] { ("all", "All"), ("failure", "Errors"), ("warning", "Warnings"), ("notice", "Notes") })
+            {
+                var n = key == "all" ? s.Problems.Count : s.Problems.Count(x => x.Level == key);
+                var on = _comingProblemFilter == key;
+                var fb = Ui.Button($"{label} ({n})", () => { _comingProblemFilter = key; Navigate("about", animate: false); }, on ? "Btn.Accent" : "Btn.Chip");
+                fb.Margin = new Thickness(0, 0, 6, 4);
+                AutomationProperties.SetName(fb, $"{label}, {n}{(on ? ", selected" : "")}");
+                chips.Children.Add(fb);
+            }
+            sp.Children.Add(chips);
+            var shown = s.Problems.Where(x => _comingProblemFilter == "all" || x.Level == _comingProblemFilter).ToList();
+            if (shown.Count == 0) sp.Children.Add(Body("No problems of this kind.", "B.TextMute", 12));
+            foreach (var p in shown)
             {
                 var g = new Grid { Margin = new Thickness(0, 6, 0, 0) };
                 g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });

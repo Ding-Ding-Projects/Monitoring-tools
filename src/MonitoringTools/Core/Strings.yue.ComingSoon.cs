@@ -42,6 +42,8 @@ namespace MonitoringTools.Core
                 "$ 即時記錄：GitHub 只會俾已登入嘅人睇建置記錄，呢個程式唔會登入，所以呢度一行都唔顯示。去 GitHub 打開呢次建置就睇到。");
             Add("$ Live log: delayed. The newest lines have not arrived yet.", "$ 即時記錄：延遲緊，最新嗰幾行未到。");
             Add("$ Live log: truncated. Only the latest part is shown.", "$ 即時記錄：已截短，只顯示最新嗰部分。");
+            Add("No problems of this kind.", "冇呢類問題。");
+            Add("Filter problems", "篩選問題");
             Add("$ Live log: unavailable right now.", "$ 即時記錄：暫時用唔到。");
         }
 
@@ -69,6 +71,17 @@ namespace MonitoringTools.Core
             Add(@"^Version (\S+) is published\. It installs by itself at a quiet moment when automatic updates are on, or press Check now\.$",
                 "版本 $1 已經發佈。開咗自動更新就會喺靜嘅時候自己安裝，或者撳「立即檢查」。");
             Add(@"^and (\d+) more$", "仲有 $1 項");
+            Fn(@"^(\d\d:\d\d), took (.+)$", m => $"{m.Groups[1].Value} 開始，用咗 {ComingSpan(m.Groups[2].Value)}");
+            Fn(@"^(\d\d:\d\d), running (.+)$", m => $"{m.Groups[1].Value} 開始，行咗 {ComingSpan(m.Groups[2].Value)}");
+            Fn(@"^(\d\d:\d\d:\d\d), (\d.*)$", m => $"{m.Groups[1].Value}，{ComingSpan(m.Groups[2].Value)}");
+            Add(@"^All \((\d+)\)$", "全部（$1）");
+            Add(@"^Errors \((\d+)\)$", "錯誤（$1）");
+            Add(@"^Warnings \((\d+)\)$", "警告（$1）");
+            Add(@"^Notes \((\d+)\)$", "備註（$1）");
+            Fn(@"^All, (\d+)(, selected)?$", m => "全部，" + m.Groups[1].Value + (m.Groups[2].Success ? "，已揀" : ""));
+            Fn(@"^Errors, (\d+)(, selected)?$", m => "錯誤，" + m.Groups[1].Value + (m.Groups[2].Success ? "，已揀" : ""));
+            Fn(@"^Warnings, (\d+)(, selected)?$", m => "警告，" + m.Groups[1].Value + (m.Groups[2].Success ? "，已揀" : ""));
+            Fn(@"^Notes, (\d+)(, selected)?$", m => "備註，" + m.Groups[1].Value + (m.Groups[2].Success ? "，已揀" : ""));
             Add(@"^Runner (\S+)$", "執行機 $1");
             Add(@"^1 more build is queued after this one\.$", "後面仲有 1 次建置排緊隊。");
             Add(@"^(\d+) more builds are queued after this one\.$", "後面仲有 $1 次建置排緊隊。");

@@ -29,7 +29,7 @@ namespace MonitoringTools.Core
 
         public sealed record Step(int Number, string Name, StepState State, DateTimeOffset? Started, DateTimeOffset? Ended);
         public sealed record Job(long Id, string Name, StepState State, string Runner, DateTimeOffset? Started, DateTimeOffset? Ended, IReadOnlyList<Step> Steps, string Url);
-        public sealed record Stage(string Key, string Name, StepState State);
+        public sealed record Stage(string Key, string Name, StepState State, DateTimeOffset? Started = null, DateTimeOffset? Ended = null);
         public sealed record Problem(string Level, string Job, string Step, int? Line, string Message, string Url, DateTimeOffset? At);
 
         public sealed class Snapshot
@@ -171,6 +171,16 @@ namespace MonitoringTools.Core
         }
 
         /// <summary>Groups the run into the six stages people care about. Every stage state comes from a real step state.</summary>
+        /// <summary>Gives a stage the real times of its steps: the first start, and the last end once every step finished.</summary>
+        private static Stage Timed(Stage stage, IReadOnlyList<Step> steps)
+        {
+            var starts = steps.Where(x => x.Started != null).Select(x => x.Started.Value).ToList();
+            if (starts.Count == 0) return stage;
+            var finished = stage.State is StepState.Done or StepState.Failed or StepState.Skipped;
+            var ends = steps.Where(x => x.Ended != null).Select(x => x.Ended.Value).ToList();
+            return stage with { Started = starts.Min(), Ended = finished && ends.Count > 0 ? ends.Max() : null };
+        }
+
         internal static IReadOnlyList<Stage> Stages(string runStatus, IReadOnlyList<Job> jobs, bool published)
         {
             var steps = jobs.SelectMany(j => j.Steps).ToList();
@@ -182,9 +192,9 @@ namespace MonitoringTools.Core
             {
                 new Stage("received", "Source received", StepState.Done),
                 new Stage("queued", "Waiting its turn", anyStarted ? StepState.Done : runStatus is "queued" or "waiting" or "pending" or "requested" ? StepState.Running : StepState.Done),
-                new Stage("build", "Building and checking", Combine(building, anyStarted)),
-                new Stage("package", "Packaging", Combine(packaging, anyStarted)),
-                new Stage("publish", "Publishing", Combine(publishing, anyStarted)),
+                Timed(new Stage("build", "Building and checking", Combine(building, anyStarted)), building),
+                Timed(new Stage("package", "Packaging", Combine(packaging, anyStarted)), packaging),
+                Timed(new Stage("publish", "Publishing", Combine(publishing, anyStarted)), publishing),
                 new Stage("feed", "Update feed moved", published ? StepState.Done : runStatus == "completed" ? StepState.Skipped : StepState.Waiting),
             };
         }
