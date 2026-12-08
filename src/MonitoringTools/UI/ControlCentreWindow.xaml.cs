@@ -1094,6 +1094,8 @@ namespace MonitoringTools.UI
             a.Children.Add(Ui.Mono($"running {(ServiceHost.IsElevated ? "elevated" : "as a standard user")} from {ServiceHost.ServiceExe}", Ui.Res("B.TextMute"), 11));
             root.Children.Add(Card(a));
 
+            root.Children.Add(Card(CommandLineCard()));
+
             var b = new WrapPanel();
             b.Children.Add(Ui.Button("Restart service", () => App.Current.Quit(ServiceHost.ExitRestart), "Btn.Ghost", Icons.Restart));
             b.Children.Add(Ui.Button("Open log folder", () => ActionProvider.Shell(Log.Folder), "Btn.Ghost", Icons.Lines));

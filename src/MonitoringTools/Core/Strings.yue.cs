@@ -473,6 +473,7 @@ namespace MonitoringTools.Core
             AddHealth(t);
             AddCleanMess(t);
             AddComingSoon(t);
+            AddCommandLine(t);
             return t;
         }
 
@@ -553,6 +554,7 @@ namespace MonitoringTools.Core
             AddFn(@"^No (.+) match “(.*)”\.$", m => "冇" + (Language.Yue(m.Groups[1].Value) ?? m.Groups[1].Value) + "符合「" + m.Groups[2].Value + "」。");
             Add(@"^The pattern is not valid, so nothing is filtered: (.+)$", "表達式無效，所以冇篩選任何嘢：$1");
             AddComingSoonPatterns(p);
+            AddCommandLinePatterns(p);
             AddCleanMessPatterns(p);
             AddHealthPatterns(p);   // last: its broad patterns never shadow another page's
             return p;

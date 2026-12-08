@@ -134,7 +134,7 @@ Checked on 2026-12-07 against the maintainer's current requirement list. Rows ma
 | Throwaway Windows test virtual machine manager | missing | Not built. |
 | Visual installer builder | missing | Not built. |
 | quicktype type generator and JSON editor | missing | Not built. |
-| Installing puts the app's command on PATH | missing | Not checked against the installer yet. |
+| Installing puts the app's command on PATH | partial | [Command on PATH](app/command-on-path.md). Install writes a `monitoring-tools.cmd` launcher into one stable `bin` folder and adds it once to the user PATH (read unexpanded, written with its own type, never `setx`); every start repairs it; uninstall removes only its own entry and launcher; a foreign launcher is kept; the Service page card shows the state and a Put it on PATH button. Six self-test checks (`MT_ONLY=pathcmd`) against a scratch registry key. Missing: a real installed run on a host with a new terminal after install, after update and after uninstall. |
 | Rich text boxes use TinyMCE | n/a | The app has no rich text box (every text box is plain text or code); if one is added it must use TinyMCE in WebView2. |
 | Workspaces use dockview | n/a | A WPF app cannot host dockview's JavaScript workspace without a web view for the whole window; the app keeps its own native tab strip and panels. |
 

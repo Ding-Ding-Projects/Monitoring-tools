@@ -68,6 +68,7 @@ namespace MonitoringTools.Core
             }
             Settings.Load();
             ApplyAutostart();
+            if (!IsPortableBuild) CommandOnPath.Ensure();   // never blocks the install: a failure is recorded and retried at the next start
             Log.Info("Installed to " + ServiceExe);
         }
 
@@ -266,6 +267,8 @@ namespace MonitoringTools.Core
                 key?.DeleteValue(Name, false);
             }
             catch { }
+
+            if (!IsPortableBuild) CommandOnPath.Remove();
 
             if (ElevatedTaskExists())
             {

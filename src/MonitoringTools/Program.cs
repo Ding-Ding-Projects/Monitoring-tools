@@ -73,6 +73,7 @@ namespace MonitoringTools
 
                 Settings.Load();
                 ServiceHost.ApplyAutostart();
+                if (!ServiceHost.IsPortableBuild) CommandOnPath.Ensure();   // retry at every start: a no-op once the entry is there
                 return ServiceHost.Supervise();
             }
             catch (Exception ex)
