@@ -1572,6 +1572,36 @@
     "height": 1576
   },
   {
+    "file": "quick-add-push-message.png",
+    "caption": "Quick add: the :push message pointer carries its own box and Save, so nobody has to leave the page",
+    "width": 2088,
+    "height": 1576
+  },
+  {
+    "file": "quick-add-refused.png",
+    "caption": "Quick add: an empty message is refused inline with the reason, and the old value is kept",
+    "width": 2088,
+    "height": 1576
+  },
+  {
+    "file": "quick-add-saved.png",
+    "caption": "Quick add: saved inline with a check, and the message beside it updates to the stored value",
+    "width": 2088,
+    "height": 1576
+  },
+  {
+    "file": "quick-add-editor.png",
+    "caption": "Quick add: when Visual Studio Code is not found, the editor path box, Browse and a drop target sit right under the note",
+    "width": 2088,
+    "height": 1576
+  },
+  {
+    "file": "quick-add-narrow.png",
+    "caption": "Quick add in a narrow window: the box shrinks to fit and Save stays beside it",
+    "width": 1440,
+    "height": 1576
+  },
+  {
     "file": "super-confirm-start.png",
     "caption": "Destructive actions need two keys and a full slide",
     "width": 960,
