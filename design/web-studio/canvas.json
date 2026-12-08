@@ -33,6 +33,10 @@
   {
    "id": "hb-aws",
    "name": "Web studio: deploy to AWS"
+  },
+  {
+   "id": "hb-site",
+   "name": "Web app builder on the project site"
   }
  ],
  "boards": {
@@ -95,6 +99,16 @@
    "page": "hb-aws",
    "expand": "fill",
    "is_interactive": true
+  },
+  "SiteStudio.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "7 · The web studio on the project site, swapping one project file with the app",
+   "page": "hb-site",
+   "expand": "fill",
+   "is_interactive": true
   }
  },
  "order": [
@@ -103,7 +117,8 @@
   "Preview.dc.html",
   "Host.dc.html",
   "Appliance.dc.html",
-  "Aws.dc.html"
+  "Aws.dc.html",
+  "SiteStudio.dc.html"
  ],
  "notes": {
   "sticky-hb-studio": {

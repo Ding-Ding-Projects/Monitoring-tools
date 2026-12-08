@@ -91,3 +91,9 @@ Renders of the boards in the design tool's viewer at 1440 px, in `frames/`:
 ## Review
 
 See `REHEARSAL.md`.
+
+## The project site
+
+| Board | What it shows | Tweaks |
+| --- | --- | --- |
+| 7 · `SiteStudio.dc.html` | The same builder on the project site, running in the browser: palette, canvas at three widths with the selection and insertion line, layers, the inspector with every section; the deploy panel, where downloading the generated project works on the page and Docker, SSH, the appliance image and AWS open in the app and say so; and the one project file swapped with the app both ways. | accent, motion, theme, state (editing, phone, deploy, swap) |
