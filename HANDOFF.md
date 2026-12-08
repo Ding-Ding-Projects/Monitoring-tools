@@ -46,6 +46,17 @@ checked; anything unchecked is labelled.
   assembles a sample image in about a minute and boots it with UEFI and BIOS. First runs: assembly passed; the UEFI boot
   reached GRUB, which could not find the partition by label (fixed in `62e3864`, not yet seen green). Self-tests in
   `UI/SelfTest.WebAppliance.cs`. Board 5 in `design/web-studio/`. Not checked: the build on Windows with Docker Desktop.
+- **Appliance boot proven (`62e3864`, `2472057`).** The `Appliance image` workflow assembles the sample in about 41 s and
+  boots it with UEFI and with BIOS under KVM; the site and the sign-in page answer 28 s after power-on, and the sign-in
+  page reads Tailscale's state over the shared socket, so the Tailscale container is proven to start too.
+- **Web studio: AWS (`f21663a`, `931ebda`).** `Core/WebStudio/SiteAws.cs` (sign-in through `aws sso login`, identity
+  through `sts get-caller-identity`, ECR immutable push by digest, security groups, ALB, target group, listener, log
+  group, execution role, task definition, Fargate service, bounded health, link check, tagged and recorded resources,
+  ordered removal) and `SiteAws.Image.cs` (private temporary S3 storage named first, `import-snapshot` with the app's own
+  `mt-vmimport-<project>` role, `register-image` with `uefi-preferred`, `run-instances` with a security group for the
+  site's port only). `UI/WebStudio/AwsWizardWindow.cs` follows board 6. Self-tests in `UI/SelfTest.WebAws.cs` use a
+  stand-in AWS command line (`SiteAws.Cli`, `SiteAws.DockerCli`). Not run against a real AWS account: none is available
+  to the build; ROADMAP keeps it unticked with that reason.
 - **Not checked:** any of the above on a real desktop by hand; a real Docker deployment from the web studio; a real
   server over SSH; a real profile move and restart.
 
