@@ -83,22 +83,13 @@ namespace MonitoringTools.UI.WebStudio
 
         private FrameworkElement Build()
         {
-            var grid = new Grid { Margin = new Thickness(18) };
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 220 });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(18) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 220 });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(18) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.15, GridUnitType.Star), MinWidth = 240 });
-
             var left = new StackPanel();
             left.Children.Add(Caption("Where to deploy"));
             left.Children.Add(_targetList);
-            Grid.SetColumn(Scroll(left), 0); grid.Children.Add(Wrap(left, 0));
 
             var mid = new StackPanel();
             mid.Children.Add(Caption("What happens, before anything is created"));
             mid.Children.Add(_plan);
-            Grid.SetColumn(mid, 2); grid.Children.Add(Wrap(mid, 2));
 
             var right = new StackPanel();
             right.Children.Add(Caption("Deployment"));
@@ -109,21 +100,8 @@ namespace MonitoringTools.UI.WebStudio
             hTitle.Margin = new Thickness(0, 16, 0, 6);
             right.Children.Add(hTitle);
             right.Children.Add(_history);
-            grid.Children.Add(Wrap(right, 4));
-            return grid;
-        }
-
-        private static FrameworkElement Wrap(FrameworkElement content, int column)
-        {
-            var sv = Scroll(content);
-            Grid.SetColumn(sv, column);
-            return sv;
-        }
-
-        private static ScrollViewer Scroll(FrameworkElement content)
-        {
-            if (content.Parent is ScrollViewer existing) return existing;
-            return new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false };
+            // Three columns while each has room; one scrolling column in a small window or with large text.
+            return new Panes(18, (left, 220, 1), (mid, 220, 1), (right, 240, 1.15)) { Margin = new Thickness(18) };
         }
 
         private void Say(string text) => _result.Content = string.IsNullOrEmpty(text) ? null : Text(text, 12.5, "B.TextSoft");

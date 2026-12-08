@@ -92,15 +92,17 @@ namespace MonitoringTools.UI.WebStudio
         private FrameworkElement Build()
         {
             var g = new Grid();
-            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(220) });
-            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 320 });
-            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(290) });
-            var railBox = new Border { Child = _rail, BorderThickness = new Thickness(0, 0, 1, 0) };
+            var railCol = new ColumnDefinition { Width = new GridLength(220) };
+            g.ColumnDefinitions.Add(railCol);
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            var railBox = new Border { Child = new ScrollViewer { Content = _rail, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false }, BorderThickness = new Thickness(0, 0, 1, 0) };
             railBox.SetResourceReference(Border.BackgroundProperty, "B.Sunken");
             railBox.SetResourceReference(Border.BorderBrushProperty, "B.CardEdge");
             g.Children.Add(railBox);
-            var main = new ScrollViewer { Content = new Border { Child = _main, Padding = new Thickness(26, 24, 26, 24) }, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false };
-            Grid.SetColumn(main, 1); g.Children.Add(main);
+            // the steps rail narrows in a small window, so the step itself keeps the room
+            SizeChanged += (s, e) => railCol.Width = new GridLength(e.NewSize.Width < 940 ? 176 : 220);
+
+            var main = new Border { Child = _main, Padding = new Thickness(26, 24, 26, 24) };
             var side = new Border { BorderThickness = new Thickness(1, 0, 0, 0), Padding = new Thickness(20, 22, 20, 22) };
             side.SetResourceReference(Border.BackgroundProperty, "B.Sunken");
             side.SetResourceReference(Border.BorderBrushProperty, "B.CardEdge");
@@ -111,8 +113,10 @@ namespace MonitoringTools.UI.WebStudio
             sideStack.Children.Add(Text("ALWAYS", 11.5, "B.TextMute", FontWeights.Medium));
             foreach (var t in new[] { "No key or password is typed here, logged or saved.", "Internal unless you choose internet-facing.", "The link is shown only after it answers.", "Only resources it created, tagged and recorded." })
             { var x = Text("•  " + L.T(t), 12.5, "B.TextSoft"); x.Margin = new Thickness(0, 6, 0, 0); L.SetLiteral(x, true); sideStack.Children.Add(x); }
-            side.Child = new ScrollViewer { Content = sideStack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
-            Grid.SetColumn(side, 2); g.Children.Add(side);
+            side.Child = sideStack;
+            // The step and the plan side by side while both have room; the plan goes under the step in a small window.
+            var panes = new Panes(0, (main, 380, 1), (side, 260, 0.42));
+            Grid.SetColumn(panes, 1); g.Children.Add(panes);
             return g;
         }
 
@@ -123,14 +127,18 @@ namespace MonitoringTools.UI.WebStudio
             {
                 var row = new Border { CornerRadius = new CornerRadius(14), Padding = new Thickness(10, 9, 10, 9), Margin = new Thickness(0, 0, 0, 4) };
                 if (i == _step) row.SetResourceReference(Border.BackgroundProperty, "B.SecondaryContainer");
-                var sp = new StackPanel { Orientation = Orientation.Horizontal };
-                var n = new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(13), Margin = new Thickness(0, 0, 10, 0) };
+                // a grid, not a horizontal stack, so a long step name wraps inside the rail instead of running past it
+                var sp = new Grid();
+                sp.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                sp.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                var n = new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(13), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Top };
                 n.SetResourceReference(Border.BackgroundProperty, i < _step ? "B.Mint" : "B.Raised");
                 var nt = new TextBlock { Text = i < _step ? "✓" : (i + 1).ToString(), FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
                 nt.SetResourceReference(TextBlock.ForegroundProperty, i < _step ? "B.MintInk" : "B.Text");
                 n.Child = nt; sp.Children.Add(n);
                 var label = Text(Steps[i], 13.5, i == _step ? "B.Text" : "B.TextSoft", i == _step ? FontWeights.Medium : FontWeights.Normal);
                 label.VerticalAlignment = VerticalAlignment.Center;
+                Grid.SetColumn(label, 1);
                 sp.Children.Add(label);
                 row.Child = sp;
                 AutomationProperties.SetName(row, L.T(Steps[i]) + (i == _step ? ", " + L.T("current step") : i < _step ? ", " + L.T("done") : ""));

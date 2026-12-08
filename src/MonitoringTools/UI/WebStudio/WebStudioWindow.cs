@@ -194,12 +194,26 @@ namespace MonitoringTools.UI.WebStudio
             return g;
         }
 
+        private bool _compactInspector;
+
+        /// <summary>
+        /// Shares the width between the panels and the canvas. In a small window, or with large text or display scaling, the
+        /// side panels narrow and the canvas may shrink further, so the three always fit and nothing is cut at the edge. In a
+        /// short window the inspector's header scrolls with its settings.
+        /// </summary>
         private void FitColumns()
         {
             if (_body == null || ActualWidth <= 0) return;
-            bool narrow = ActualWidth < 1080;
-            _body.ColumnDefinitions[0].Width = new GridLength(narrow ? 220 : 284);
-            _body.ColumnDefinitions[4].Width = new GridLength(narrow ? 270 : 340);
+            double w = ActualWidth;
+            double left = w >= 1180 ? 284 : w >= 960 ? 232 : 196;
+            double insp = w >= 1180 ? 340 : w >= 960 ? 290 : 262;
+            _body.ColumnDefinitions[0].MinWidth = Math.Min(200, left);
+            _body.ColumnDefinitions[0].Width = new GridLength(left);
+            _body.ColumnDefinitions[2].MinWidth = w >= 960 ? 240 : 160;
+            _body.ColumnDefinitions[4].MinWidth = Math.Min(260, insp);
+            _body.ColumnDefinitions[4].Width = new GridLength(insp);
+            bool compact = ActualHeight > 0 && ActualHeight < 760;
+            if (compact != _compactInspector) { _compactInspector = compact; RenderInspector(); }
         }
 
         private static Button IconButton(string icon, string name, Action click, bool flip = false)

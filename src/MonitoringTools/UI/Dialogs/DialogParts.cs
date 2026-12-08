@@ -268,7 +268,7 @@ namespace MonitoringTools.UI.Dialogs
         public static CheckBox SwitchRow(string title, string sub, bool on, out FrameworkElement row)
         {
             var text = new StackPanel();
-            text.Children.Add(new TextBlock { Text = title, FontFamily = Ui.Font("F.Body"), FontSize = 14, Foreground = Ui.Res("B.Text") });
+            text.Children.Add(new TextBlock { Text = title, FontFamily = Ui.Font("F.Body"), FontSize = 14, Foreground = Ui.Res("B.Text"), TextWrapping = TextWrapping.Wrap });
             var subText = new TextBlock { Text = sub, FontFamily = Ui.Font("F.Body"), FontSize = 12, Foreground = Ui.Res("B.TextSoft"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) };
             text.Children.Add(subText);
             var cb = new CheckBox { Style = Ui.Style("Switch"), IsChecked = on, Content = text, HorizontalContentAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 16, 0, 0) };

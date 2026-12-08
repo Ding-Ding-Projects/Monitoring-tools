@@ -138,6 +138,12 @@ namespace MonitoringTools.UI.WebStudio
                     else foreach (var f in kind.Content) body.Children.Add(PropRow(e, f));
                     break;
             }
+            if (_compactInspector)
+            {
+                // In a short window the header scrolls with the settings, so the section chips never squeeze the settings out.
+                dock.Children.Remove(headBorder);
+                return Scroll(new StackPanel { Children = { headBorder, body } });
+            }
             dock.Children.Add(Scroll(body));
             return dock;
         }

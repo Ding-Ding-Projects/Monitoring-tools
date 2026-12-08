@@ -89,10 +89,6 @@ namespace MonitoringTools.UI.WebStudio
 
         private FrameworkElement Build()
         {
-            var grid = new Grid { Margin = new Thickness(22, 18, 22, 18) };
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 300 });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(24) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.08, GridUnitType.Star), MinWidth = 320 });
 
             // the form
             var left = new StackPanel();
@@ -137,18 +133,13 @@ namespace MonitoringTools.UI.WebStudio
             left.Children.Add(savedCap);
             left.Children.Add(_savedList);
 
-            var ls = new ScrollViewer { Content = left, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false };
-            grid.Children.Add(ls);
-
             // the checks
             var right = new StackPanel();
             right.Children.Add(Caption("Connection checks"));
             right.Children.Add(_checks);
             right.Children.Add(_panel);
-            var rs = new ScrollViewer { Content = right, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false };
-            Grid.SetColumn(rs, 2);
-            grid.Children.Add(rs);
-            return grid;
+            // The form and the checks side by side while both have room; the checks go under the form in a small window.
+            return new Panes(24, (left, 300, 1), (right, 320, 1.08)) { Margin = new Thickness(22, 18, 22, 18) };
         }
 
         private void Load(HostMachine h)
