@@ -660,7 +660,7 @@ namespace MonitoringTools.UI
 
         // -------------------------------------------------------------- shortcuts and script editor
 
-        private FrameworkElement ShortcutsPage()
+        internal FrameworkElement ShortcutsPage()
         {
             var s = Settings.Current;
             var root = PageRoot("Shortcuts", "Shortcuts and scripts",
@@ -680,6 +680,13 @@ namespace MonitoringTools.UI
                 d.Show();
             }));
             push.Children.Add(pr);
+            if (string.IsNullOrWhiteSpace(s.CommitTemplate))
+            {
+                // The pointer says the message is not set, so the box to set it sits right here.
+                var quick = QuickAdd.For(QuickKeys.CommitTemplate, showSettingsLink: false);
+                quick.Saved += _ => Navigate("shortcuts", animate: false);
+                push.Children.Add(quick);
+            }
             root.Children.Add(Card(push));
 
             // list
@@ -1057,7 +1064,7 @@ namespace MonitoringTools.UI
             row.Children.Add(Ui.Button("Pick ffmpeg.exe", () =>
             {
                 var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "ffmpeg.exe|ffmpeg.exe", Title = "Find ffmpeg.exe" };
-                if (dlg.ShowDialog(this) == true) { s.FfmpegPath = dlg.FileName; Settings.Save(); Navigate("conversion", animate: false); }
+                if (dlg.ShowDialog(this) == true && QuickKeys.Get(QuickKeys.Ffmpeg).Write(dlg.FileName) == null) Navigate("conversion", animate: false);
             }));
             a.Children.Add(row);
             root.Children.Add(Card(a, ff == null ? "#FF4A3A22" : null));

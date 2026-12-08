@@ -221,6 +221,7 @@ namespace MonitoringTools.UI
             foreach (var prefix in new[] { "FFmpeg reported: ", "The imaging component reported: " })
                 if (text != null && text.StartsWith(prefix)) { detail = text.Substring(prefix.Length); text = prefix.TrimEnd(); break; }
             sp.Children.Add(FT.Banner(BannerKind.Error, title, text, null, detail));
+            if (FfmpegPointer(retry, text, detail, details) is QuickAdd quick) sp.Children.Add(quick);
             var inner = new StackPanel();
             inner.Children.Add(FT.Eyebrow("What was not changed", new Thickness(0, 0, 0, 6)));
             inner.Children.Add(FT.Body(notChanged, 13, Ui.Res("B.Text")));
@@ -233,6 +234,19 @@ namespace MonitoringTools.UI
             row.Children.Add(copy);
             sp.Children.Add(row);
             return sp;
+        }
+
+        /// <summary>True when an error comes from FFmpeg or FFprobe not being found, so the quick add for its path belongs beside it.</summary>
+        internal static bool NeedsFfmpeg(params string[] texts)
+            => texts.Any(t => t != null && (t.Contains("FFmpeg was not found") || t.Contains("FFprobe was not found")));
+
+        /// <summary>The quick add for the FFmpeg path when an error points at a missing FFmpeg, or null. Saving retries the job.</summary>
+        internal static QuickAdd FfmpegPointer(Action retry, params string[] texts)
+        {
+            if (!NeedsFfmpeg(texts)) return null;
+            var quick = QuickAdd.For(QuickKeys.Ffmpeg);
+            if (retry != null) quick.Saved += _ => retry();
+            return quick;
         }
 
         protected static void Reveal(string path)

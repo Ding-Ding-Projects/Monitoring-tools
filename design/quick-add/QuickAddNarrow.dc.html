@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quick add · narrow and motion</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Roboto';src:url('./fonts/roboto-latin-1404ca34.woff2') format('woff2');font-weight:100 900;font-style:normal}
+@font-face{font-family:'Roboto Mono';src:url('./fonts/roboto-mono-latin-b81cd551.woff2') format('woff2');font-weight:100 700;font-style:normal}
+body{margin:0;background:#0A0F0D}
+*{box-sizing:border-box}
+.root{color-scheme:dark;--primary:var(--accent);--on-primary:color-mix(in srgb,var(--accent) 16%,#000);--primary-container:color-mix(in srgb,var(--accent) 30%,#0F1512);--on-primary-container:color-mix(in srgb,var(--accent) 52%,#fff);--secondary-container:#354B41;--on-secondary-container:#CFE9DB;--tertiary-container:#244C5D;--on-tertiary-container:#C2E8FD;--ground:#0A0F0D;--surface:#0F1512;--low:#171D1A;--container:#1B211E;--high:#262B28;--highest:#303633;--on-surface:#DEE4DF;--on-variant:#BFC9C2;--outline:#89938C;--outline-variant:#404943;--amber:#FFB95F;--amber-wash:#3B2A12;--on-amber-wash:#FFDDB8;--danger:#FFB4AB;--danger-wash:#93000A;--on-danger-wash:#FFDAD6;--violet:#CFBCFF;--violet-wash:#2B2640;--shadow:0 18px 40px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35)}
+.root.light{color-scheme:light;--primary:color-mix(in srgb,var(--accent) 46%,#000);--on-primary:#FFFFFF;--primary-container:color-mix(in srgb,var(--accent) 40%,#fff);--on-primary-container:color-mix(in srgb,var(--accent) 20%,#000);--secondary-container:#CFE9DB;--on-secondary-container:#09201A;--tertiary-container:#C2E8FD;--on-tertiary-container:#001F2A;--ground:#E9EFEA;--surface:#F5FBF6;--low:#EFF5F0;--container:#E9EFEA;--high:#FFFFFF;--highest:#DEE4DF;--on-surface:#171D1A;--on-variant:#404943;--outline:#5F6862;--outline-variant:#BFC9C2;--amber:#855300;--amber-wash:#FFDDB8;--on-amber-wash:#2A1700;--danger:#BA1A1A;--danger-wash:#FFDAD6;--on-danger-wash:#410002;--violet:#5B4A8E;--violet-wash:#E8DEFF;--shadow:0 18px 40px rgba(23,29,26,.16),0 2px 6px rgba(23,29,26,.12)}
+.root{background:var(--surface);color:var(--on-surface);font-family:'Roboto','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased;width:max-content;min-width:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.i{flex:none;display:inline-block;vertical-align:middle;fill:currentColor}
+.mono{font-family:'Roboto Mono',Consolas,monospace}
+.board{padding:40px 48px 56px}
+.bh{display:flex;align-items:flex-start;gap:16px;margin-bottom:32px}
+.bh .no{width:40px;height:40px;border-radius:20px;background:var(--secondary-container);color:var(--on-secondary-container);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:16px;flex:none}
+.bh h1{margin:0;font-size:28px;line-height:36px;font-weight:400}
+.bh p{margin:4px 0 0;max-width:900px;color:var(--on-variant);font-size:14px;line-height:21px}
+.bh .sp{flex:1}
+.cell{display:flex;flex-direction:column;gap:14px;min-width:0}
+.cap{display:flex;gap:10px;align-items:flex-start}
+.cap .k{width:24px;height:24px;border-radius:12px;background:var(--secondary-container);color:var(--on-secondary-container);font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.cap b{display:block;font-weight:500;font-size:14px;line-height:20px}
+.cap span{display:block;color:var(--on-variant);font-size:12.5px;line-height:18px;margin-top:2px}
+.kbd{font-family:'Roboto Mono',monospace;font-size:11.5px;line-height:1;padding:3px 6px;border-radius:6px;border:1px solid var(--outline-variant);color:var(--on-variant);background:var(--low);white-space:nowrap}
+.muted{color:var(--on-variant)}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1;min-width:0}
+/* buttons */
+.btn{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;line-height:1;white-space:nowrap;background:var(--secondary-container);color:var(--on-secondary-container);transition:background-color .2s cubic-bezier(.2,0,0,1),box-shadow .2s,transform .35s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.btn:hover{background:color-mix(in srgb,var(--on-secondary-container) 10%,var(--secondary-container))}
+.btn:active{transform:scale(.96)}
+.btn.p{background:var(--primary);color:var(--on-primary);padding:0 22px 0 18px}
+.btn.p:hover{background:color-mix(in srgb,var(--on-primary) 10%,var(--primary));box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.btn.g{background:transparent;color:var(--primary);padding:0 14px}
+.btn.g:hover{background:color-mix(in srgb,var(--primary) 10%,transparent)}
+.btn.d{background:var(--danger-wash);color:var(--on-danger-wash)}
+.btn.o{background:transparent;border:1px solid var(--outline-variant);color:var(--primary)}
+.btn.o:hover{background:color-mix(in srgb,var(--primary) 8%,transparent)}
+.btn.sm{height:32px;padding:0 14px;font-size:13px}
+.btn[disabled]{opacity:.38;pointer-events:none}
+.btn:focus-visible,.chip:focus-visible,.ibtn:focus-visible,.drv:focus-visible,.key:focus-visible,.cb:focus-visible,.swb:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--primary)}
+.btn.focus{box-shadow:0 0 0 2px var(--high),0 0 0 4px var(--primary)}
+.ibtn{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:var(--on-variant);flex:none;transition:background-color .2s}
+.ibtn:hover{background:color-mix(in srgb,var(--on-variant) 12%,transparent)}
+.chip{height:32px;padding:0 12px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;line-height:1;border:1px solid var(--outline-variant);color:var(--on-variant);white-space:nowrap;transition:background-color .22s cubic-bezier(.2,0,0,1),color .22s,border-color .22s}
+.chip:hover{background:color-mix(in srgb,var(--on-variant) 8%,transparent)}
+.chip.on{background:var(--secondary-container);color:var(--on-secondary-container);border-color:transparent}
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:500;line-height:1;background:var(--secondary-container);color:var(--on-secondary-container);white-space:nowrap}
+.pill.ok{background:var(--primary-container);color:var(--on-primary-container)}
+.pill.warn{background:var(--amber-wash);color:var(--amber)}
+.pill.bad{background:var(--danger-wash);color:var(--on-danger-wash)}
+.pill.vio{background:var(--violet-wash);color:var(--violet)}
+.pill.line{background:transparent;border:1px solid var(--outline-variant);color:var(--on-variant)}
+/* cards */
+.card{background:var(--container);border:1px solid var(--outline-variant);border-radius:24px;padding:20px 22px}
+.card .ch{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.card .ch .t{font-size:18px;line-height:24px;font-weight:500}
+.card .ch .s{font-size:12.5px;line-height:18px;color:var(--on-variant);margin-top:2px}
+.bar{height:8px;border-radius:4px;background:var(--highest);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--primary);transition:width .5s cubic-bezier(.2,0,0,1)}
+.banner{border-radius:16px;padding:12px 14px;display:flex;gap:12px;font-size:12.5px;line-height:18px;align-items:flex-start;color:var(--on-surface)}
+.banner.danger{background:var(--danger-wash);color:var(--on-danger-wash)}
+.banner.danger .i{color:var(--danger)}
+.root:not(.light) .banner.danger{background:color-mix(in srgb,var(--danger-wash) 55%,var(--high))}
+.root:not(.light) .banner.danger .i{color:var(--danger)}
+.banner.amber{background:var(--amber-wash);color:var(--on-amber-wash)}
+.banner.amber .i{color:var(--amber)}
+.banner.info{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.banner.ok{background:var(--primary-container);color:var(--on-primary-container)}
+.banner.vio{background:var(--violet-wash);color:var(--on-surface)}
+.banner.vio .i{color:var(--violet)}
+.sw{width:52px;height:32px;border-radius:16px;border:2px solid var(--outline);background:var(--highest);position:relative;flex:none;display:inline-block;transition:background-color .25s cubic-bezier(.2,0,0,1),border-color .25s}
+.sw::after{content:"";position:absolute;top:50%;left:6px;width:16px;height:16px;border-radius:8px;background:var(--outline);transform:translateY(-50%);transition:left .3s cubic-bezier(.34,1.56,.64,1),width .3s,height .3s,background-color .25s}
+.sw.on{background:var(--primary);border-color:var(--primary)}
+.sw.on::after{left:24px;width:22px;height:22px;border-radius:11px;background:var(--on-primary)}
+.swb{border-radius:18px;display:inline-flex}
+/* motion */
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes rise40{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes heat{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:.95;transform:scale(1.08)}}
+@keyframes fillw{from{width:0}}
+@keyframes flow{from{background-position:0 0}to{background-position:40px 0}}
+@keyframes sweep{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes draw{from{stroke-dashoffset:var(--len,800)}to{stroke-dashoffset:0}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes breathe{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c,var(--primary)) 55%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes leaveloop{0%,8%{opacity:0;transform:translateY(16px)}18%,62%{opacity:1;transform:none}70%,100%{opacity:0;transform:translateY(10px) scale(.98)}}
+@keyframes leave{to{opacity:0;transform:translateY(10px) scale(.98)}}
+.rise{animation:rise .48s cubic-bezier(.34,1.36,.64,1) both}
+.rise40{animation:rise40 .38s cubic-bezier(.05,.7,.1,1) both}
+.fill{animation:fillw .9s cubic-bezier(.05,.7,.1,1) both}
+.flowbar{background-image:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--on-primary) 22%,transparent) 0 10px,transparent 10px 20px);background-size:40px 100%;animation:flow .9s linear infinite}
+.draw{stroke-dasharray:var(--len,800);animation:draw 1.4s cubic-bezier(.2,0,0,1) both}
+.shim{background:linear-gradient(90deg,var(--highest) 0,color-mix(in srgb,var(--on-surface) 14%,var(--highest)) 50%,var(--highest) 100%);background-size:400px 100%;animation:shimmer 1.2s linear infinite}
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.root{font-family:'Roboto','Microsoft JhengHei UI','Microsoft JhengHei','Noto Sans HK','Segoe UI',system-ui,sans-serif;--mint:#6FDBB4}
+.root.light{--mint:#00694D}
+.yue{font-family:'Microsoft JhengHei UI','Microsoft JhengHei','Noto Sans HK','Roboto',sans-serif}
+.note{font-size:12.5px;line-height:18px;color:var(--on-variant)}
+.win{border-radius:16px;background:var(--surface);border:1px solid var(--outline-variant);box-shadow:var(--shadow);overflow:hidden;position:relative}
+.win .wt{height:40px;display:flex;align-items:center;gap:10px;padding:0 6px 0 16px;font-size:12.5px;color:var(--on-variant);border-bottom:1px solid var(--outline-variant);background:var(--low)}
+.win .wt .ctl{margin-left:auto;display:flex;gap:2px}
+.win .wt .ctl span{width:40px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:6px}
+.nav{width:216px;flex:none;padding:12px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--outline-variant);background:var(--low)}
+.nav .ni{height:40px;border-radius:20px;display:flex;align-items:center;gap:12px;padding:0 14px;font-size:13.5px;font-weight:500;color:var(--on-variant);white-space:nowrap}
+.nav .ni.on{background:var(--secondary-container);color:var(--on-secondary-container)}
+.pgh{font-size:22px;line-height:28px;margin:0 0 2px;font-weight:400}
+.ucard{background:var(--container);border:1px solid var(--outline-variant);border-radius:24px;padding:20px 22px}
+.ucard+.ucard{margin-top:16px}
+.ucard .ct{font-size:18px;line-height:24px;font-weight:500}
+.ucard .cs{font-size:12.5px;line-height:18px;color:var(--on-variant);margin-top:2px}
+.pointer{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;font-size:13px;line-height:19px;color:var(--amber)}
+.pointer .tx{min-width:0;overflow-wrap:anywhere}
+.sunk{display:inline-block;background:var(--low);border-radius:12px;padding:8px 12px;font-size:12px;line-height:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sech{display:flex;align-items:baseline;gap:12px;margin:36px 0 16px;font-size:20px;line-height:26px}
+.sech span{font-size:13px;color:var(--on-variant)}
+/* the quick add strip */
+.qa{margin-top:12px;border:1px solid var(--outline-variant);border-radius:16px;padding:12px 14px 10px;background:color-mix(in srgb,var(--primary) 4%,var(--low));position:relative;transition:border-color .2s cubic-bezier(.2,0,0,1)}
+.qa .qal{display:flex;align-items:center;gap:8px;font-size:12.5px;line-height:18px;font-weight:500;color:var(--on-variant);margin-bottom:8px}
+.qa .qal .qtag{font-weight:400;font-size:11.5px;padding:1px 8px;border-radius:10px;background:var(--secondary-container);color:var(--on-secondary-container)}
+.qarow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qin{flex:1 1 240px;min-width:0;height:40px;border-radius:12px;border:1px solid var(--outline);background:var(--surface);display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;font-size:13px;color:var(--on-surface);transition:border-color .2s,box-shadow .2s}
+.qin .qic{display:flex;color:var(--on-variant)}
+.qin .qv{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qin .qv.ph{color:color-mix(in srgb,var(--on-variant) 70%,transparent)}
+.qin .qcaret{display:inline-block;width:1.5px;height:18px;background:var(--primary);margin-left:-6px;animation:blink 1.1s steps(1) infinite;flex:none}
+@keyframes blink{50%{opacity:0}}
+.qin .ibtn{width:32px;height:32px;border-radius:16px}
+.qa.typing .qin{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+.qa.invalid .qin{border-color:var(--danger);box-shadow:inset 0 0 0 1px var(--danger)}
+.qa.invalid{border-color:color-mix(in srgb,var(--danger) 45%,var(--outline-variant))}
+.qa.saved{border-color:color-mix(in srgb,var(--mint) 55%,var(--outline-variant))}
+.qa.saved .qin{border-color:color-mix(in srgb,var(--mint) 70%,var(--outline))}
+.qdrop{height:40px;padding:0 12px;border-radius:12px;border:1.5px dashed var(--outline);display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--on-variant);white-space:nowrap}
+.qsave{min-width:88px}
+.qsave[disabled]{opacity:1;background:color-mix(in srgb,var(--on-surface) 10%,transparent);color:color-mix(in srgb,var(--on-surface) 45%,transparent)}
+.qa.saved .qsave[disabled]{background:color-mix(in srgb,var(--mint) 16%,transparent);color:var(--mint)}
+.qmsg{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:12.5px;line-height:18px;color:var(--on-variant);min-height:18px}
+.qmsg .tx{min-width:0;overflow-wrap:anywhere}
+.qmsg.bad{color:var(--danger)}
+.qmsg.ok{color:var(--mint)}
+.qmsg .qok{display:flex;flex:none;border-radius:10px}
+.qmsg.bad .tx,.qmsg.ok .tx{animation:msgin .24s cubic-bezier(.05,.7,.1,1) both}
+@keyframes msgin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.qa.saved{animation:qaflash .9s cubic-bezier(.2,0,0,1) both}
+@keyframes qaflash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--mint) 0%,transparent);background:color-mix(in srgb,var(--mint) 20%,var(--low))}30%{box-shadow:0 0 0 3px color-mix(in srgb,var(--mint) 45%,transparent)}100%{box-shadow:0 0 0 0 transparent;background:color-mix(in srgb,var(--primary) 4%,var(--low))}}
+.qa.saved .qmsg .qok{animation:pop .42s cubic-bezier(.34,1.56,.64,1) both}
+.qa.compact .qin{flex-basis:100%}
+.qa.compact .qal{margin-bottom:6px}
+.focusring{box-shadow:0 0 0 2px var(--container),0 0 0 4px var(--primary)!important}
+/* columns and tables */
+.facts{width:100%;border-collapse:collapse;font-size:12.5px;line-height:18px}
+.facts th{text-align:left;font-weight:500;color:var(--on-variant);padding:7px 10px 7px 0;vertical-align:top;white-space:nowrap;width:96px}
+.facts td{padding:7px 0;vertical-align:top;border-bottom:1px solid color-mix(in srgb,var(--outline-variant) 60%,transparent);overflow-wrap:anywhere}
+.facts tr:last-child td{border-bottom:0}
+.surf{display:flex;gap:32px;align-items:flex-start;width:1344px}
+.surf+.surf{margin-top:40px}
+/* dialog and toast */
+.dlgback{border-radius:20px;background:color-mix(in srgb,#000 35%,var(--ground));padding:28px;display:flex;justify-content:center}
+.dlg{width:640px;border-radius:28px;background:var(--high);box-shadow:var(--shadow);overflow:hidden}
+.dlg .dh{display:flex;align-items:center;gap:12px;padding:20px 24px 4px}
+.dlg .dh h3{margin:0;font-size:22px;line-height:28px;font-weight:400}
+.dlg .db{padding:12px 24px 8px}
+.dlg .df{display:flex;gap:8px;justify-content:flex-end;padding:12px 24px 20px;flex-wrap:wrap}
+.dlg .qa{background:color-mix(in srgb,var(--primary) 4%,var(--container))}
+.prev{height:120px;border-radius:16px;background:#0A0E0C;display:flex;align-items:center;justify-content:center;color:#3A4640;position:relative;overflow:hidden}
+.prev .range{position:absolute;left:16px;right:16px;bottom:14px;height:6px;border-radius:3px;background:#26302B}
+.prev .range i{position:absolute;left:22%;right:30%;top:0;bottom:0;border-radius:3px;background:#3A4640}
+.banner{border-radius:16px;padding:12px 14px;display:flex;gap:12px;font-size:12.5px;line-height:18px;align-items:flex-start;color:var(--on-surface)}
+.banner.danger{background:color-mix(in srgb,var(--danger-wash) 55%,var(--high));color:var(--on-danger-wash)}
+.banner.danger .i{color:var(--danger)}
+.desk{border-radius:20px;background:radial-gradient(120% 90% at 20% 10%,#1E2A25 0,#0C1210 70%);padding:28px;display:flex;justify-content:flex-end;align-items:flex-end;min-height:360px;position:relative}
+.toast{width:400px;border-radius:20px;background:var(--high);box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--outline-variant);position:relative}
+.toast::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--amber)}
+.toast .th{display:flex;align-items:center;gap:10px;padding:14px 12px 4px 18px;font-size:14px;font-weight:500}
+.toast .th .i{color:var(--amber)}
+.toast .tbd{padding:2px 16px 4px 18px;font-size:12.5px;line-height:18px;color:var(--on-variant)}
+.toast .tbd .qa{margin-top:10px;background:color-mix(in srgb,var(--primary) 4%,var(--container))}
+.toast .tf{display:flex;gap:8px;padding:10px 14px 14px 18px;flex-wrap:wrap}
+/* narrow */
+.phone{width:360px;border-radius:28px;background:var(--surface);border:1px solid var(--outline-variant);box-shadow:var(--shadow);overflow:hidden;flex:none}
+.phone .pbar2{height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:12px;color:var(--on-variant);font-variant-numeric:tabular-nums}
+.phone .papp{height:52px;display:flex;align-items:center;gap:10px;padding:0 8px 0 4px;border-bottom:1px solid var(--outline-variant)}
+.phone .pcontent{padding:14px 12px 18px}
+.phone .ucard{padding:16px 14px;border-radius:20px}
+.phone .qa{padding:12px 12px 10px}
+.phone .qin{flex-basis:100%;height:48px}
+.phone .qarow .btn,.phone .qdrop{height:48px;border-radius:24px}
+.phone .qarow .btn.o,.phone .qarow .qsave{flex:1 1 120px}
+.phone .qdrop{flex:1 1 100%;justify-content:center;border-radius:16px;order:3}
+.phone .qall{flex:1 1 100%;order:4}
+.phone .dlgx{border-radius:20px;background:var(--high);padding:16px 14px}
+.phone .dlgx h3{margin:0 0 8px;font-size:20px;line-height:26px;font-weight:400}
+.phone .dlgx .qa{background:color-mix(in srgb,var(--primary) 4%,var(--container))}
+.phonerow .cap>div{min-height:60px}
+/* motion tiles */
+.mt{background:var(--container);border:1px solid var(--outline-variant);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.mt .stage{height:200px;background:var(--low);border-bottom:1px solid var(--outline-variant);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:0 24px}
+.mt .meta{padding:16px 18px 18px}
+.mt .meta h3{margin:0;font-size:16px;line-height:22px;font-weight:500;display:flex;align-items:center;gap:8px}
+.mt .meta .tm{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.mt .meta p{margin:10px 0 0;font-size:12.5px;line-height:18px;color:var(--on-variant)}
+.mt .meta p b{color:var(--on-surface);font-weight:500}
+@keyframes flashloop{0%,30%{box-shadow:0 0 0 0 transparent;background:color-mix(in srgb,var(--primary) 4%,var(--low));border-color:var(--outline-variant)}36%{box-shadow:0 0 0 3px color-mix(in srgb,var(--mint) 45%,transparent);background:color-mix(in srgb,var(--mint) 20%,var(--low));border-color:color-mix(in srgb,var(--mint) 55%,var(--outline-variant))}70%,100%{box-shadow:0 0 0 0 transparent;background:color-mix(in srgb,var(--primary) 4%,var(--low));border-color:color-mix(in srgb,var(--mint) 55%,var(--outline-variant))}}
+@keyframes chkloop{0%,30%{transform:scale(.4);opacity:0}38%{transform:scale(1.18);opacity:1}46%,100%{transform:scale(1);opacity:1}}
+@keyframes okloop{0%,30%{opacity:0;transform:translateY(4px)}38%,100%{opacity:1;transform:none}}
+@keyframes hintloop{0%,30%{opacity:1}31%,100%{opacity:0}}
+@keyframes badloop{0%,30%{opacity:0;transform:translateY(4px)}38%,100%{opacity:1;transform:none}}
+@keyframes bdloop{0%,30%{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}36%,100%{border-color:var(--danger);box-shadow:inset 0 0 0 1px var(--danger)}}
+@keyframes pressloop{0%,20%{transform:scale(1)}24%{transform:scale(.96)}30%,100%{transform:scale(1)}}
+@keyframes lblA{0%,26%{opacity:1}30%,100%{opacity:0}}
+@keyframes lblB{0%,26%{opacity:0}30%,100%{opacity:1}}
+.still .loopend-ok{opacity:1!important}.still .loopend-hide{opacity:0!important}
+@media (prefers-reduced-motion:reduce){.loopend-ok{opacity:1!important}.loopend-hide{opacity:0!important}}
+</style>
+</helmet>
+<div class="root {{themeClass}} {{motionCls}}" style="--accent:{{accent}}">
+<div class="board" id="board">
+<header class="bh"><span class="no" aria-hidden="true">3</span><div><h1>Narrow window and motion</h1><p>The strip at 360 px, nothing removed: the input fills the width, buttons wrap below at 48 px. Then the three motions with their timing and reduced motion end state.</p></div><span class="sp"></span></header>
+
+<div class="phonerow" style="display:flex;gap:32px;align-items:flex-start">
+<div class="cell" style="width:360px;flex:none"><div class="cap"><span class="k">A</span><div><b>Shortcuts, typing, 360 px</b><span>The box takes the full width; Save and All settings wrap below at 48 px.</span></div></div><div class="phone"><div class="pbar2"><span>14:11</span><span style="display:flex;gap:4px"><svg class="i " width="14" height="14" aria-hidden="true"><use href="#i-wifi"/></svg><svg class="i " width="14" height="14" aria-hidden="true"><use href="#i-battery_full"/></svg></span></div><div class="papp"><span class="ibtn"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-menu"/></svg></span><span style="font-size:16px;font-weight:500">Shortcuts</span></div><div class="pcontent"><div class="ucard"><div class="ct">:push message</div><div class="cs">Built in. Stages everything, commits with this message and pushes the current branch.</div><div style="margin-top:12px"><span class="sunk mono" style="color:var(--amber)">not set yet: the first :push will ask</span></div><div class="qa {{a.cls}} {{a.yueCls}} " role="group" aria-label="{{a.label}}">
+<div class="qal">{{a.label}}</div>
+<div class="qarow">
+<div class="qin {{a.mono}} "><span class="qic"><sc-if value="{{a.isTpl}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-edit_note"/></svg></sc-if><sc-if value="{{a.isEd}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-code"/></svg></sc-if><sc-if value="{{a.isFf}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-movie"/></svg></sc-if><sc-if value="{{a.isKey}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-key"/></svg></sc-if></span><span class="qv {{a.valCls}}">{{a.shown}}</span><sc-if value="{{a.typing}}"><span class="qcaret"></span></sc-if><sc-if value="{{a.secret}}"><span class="ibtn" title="{{a.showText}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-visibility"/></svg></span></sc-if></div>
+<sc-if value="{{a.browse}}"><button class="btn o sm" style="height:40px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-folder_open"/></svg>{{a.browseText}}</button></sc-if>
+<sc-if value="{{a.drop}}"><span class="qdrop"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-upload_file"/></svg>{{a.dropText}}</span></sc-if>
+<button class="btn p qsave " disabled="{{a.saveDis}}" onClick="{{a.save}}"><sc-if value="{{a.isOk}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></sc-if>{{a.saveText}}</button>
+<button class="btn g sm qall" style="height:40px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-settings"/></svg>{{a.allText}}</button>
+</div>
+<div class="qmsg {{a.isBad ? 'bad' : ''}} {{a.isOk ? 'ok' : ''}}" role="status" aria-live="polite"><sc-if value="{{a.isOk}}"><span class="qok"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check_circle"/></svg></span></sc-if><sc-if value="{{a.isBad}}"><span class="qok"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-error"/></svg></span></sc-if><span class="tx">{{a.msg}}</span></div>
+</div></div></div></div></div>
+<div class="cell" style="width:360px;flex:none"><div class="cap"><span class="k">B</span><div><b>Tools, invalid, keyboard focus</b><span>Browse and Save share a row; the drop target and All settings get their own; the focus ring is on Save.</span></div></div><div class="phone"><div class="pbar2"><span>14:11</span><span style="display:flex;gap:4px"><svg class="i " width="14" height="14" aria-hidden="true"><use href="#i-wifi"/></svg><svg class="i " width="14" height="14" aria-hidden="true"><use href="#i-battery_full"/></svg></span></div><div class="papp"><span class="ibtn"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-menu"/></svg></span><span style="font-size:16px;font-weight:500">Tools</span></div><div class="pcontent"><div class="ucard"><div class="ct">Editor for scripts</div><div class="pointer"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-warning"/></svg><span class="tx">Visual Studio Code was not found in the usual folders or on PATH. Choose its Code.exe as a custom editor below.</span></div><div class="qa {{b.cls}} {{b.yueCls}} " role="group" aria-label="{{b.label}}">
+<div class="qal">{{b.label}}</div>
+<div class="qarow">
+<div class="qin {{b.mono}} "><span class="qic"><sc-if value="{{b.isTpl}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-edit_note"/></svg></sc-if><sc-if value="{{b.isEd}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-code"/></svg></sc-if><sc-if value="{{b.isFf}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-movie"/></svg></sc-if><sc-if value="{{b.isKey}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-key"/></svg></sc-if></span><span class="qv {{b.valCls}}">{{b.shown}}</span><sc-if value="{{b.typing}}"><span class="qcaret"></span></sc-if><sc-if value="{{b.secret}}"><span class="ibtn" title="{{b.showText}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-visibility"/></svg></span></sc-if></div>
+<sc-if value="{{b.browse}}"><button class="btn o sm" style="height:40px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-folder_open"/></svg>{{b.browseText}}</button></sc-if>
+<sc-if value="{{b.drop}}"><span class="qdrop"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-upload_file"/></svg>{{b.dropText}}</span></sc-if>
+<button class="btn p qsave focusring" disabled="{{b.saveDis}}" onClick="{{b.save}}"><sc-if value="{{b.isOk}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></sc-if>{{b.saveText}}</button>
+<button class="btn g sm qall" style="height:40px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-settings"/></svg>{{b.allText}}</button>
+</div>
+<div class="qmsg {{b.isBad ? 'bad' : ''}} {{b.isOk ? 'ok' : ''}}" role="status" aria-live="polite"><sc-if value="{{b.isOk}}"><span class="qok"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check_circle"/></svg></span></sc-if><sc-if value="{{b.isBad}}"><span class="qok"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-error"/></svg></span></sc-if><span class="tx">{{b.msg}}</span></div>
+</div></div></div></div></div>
+<div class="cell" style="width:360px;flex:none"><div class="cap"><span class="k">C</span><div><b>Trim video, saved, Cantonese</b><span>Same strip in Cantonese; Try again is filled once saved.</span></div></div><div class="phone"><div class="pbar2"><span>14:11</span><span style="display:flex;gap:4px"><svg class="i " width="14" height="14" aria-hidden="true"><use href="#i-wifi"/></svg><svg class="i " width="14" height="14" aria-hidden="true"><use href="#i-battery_full"/></svg></span></div><div class="papp"><span class="ibtn"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-menu"/></svg></span><span style="font-size:16px;font-weight:500">剪片</span></div><div class="pcontent"><div class="dlgx yue"><h3>剪片</h3><div class="banner danger"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-error"/></svg><span>搵唔到 FFmpeg。</span></div><div class="qa {{y.cls}} {{y.yueCls}} " role="group" aria-label="{{y.label}}">
+<div class="qal">{{y.label}}</div>
+<div class="qarow">
+<div class="qin {{y.mono}} "><span class="qic"><sc-if value="{{y.isTpl}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-edit_note"/></svg></sc-if><sc-if value="{{y.isEd}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-code"/></svg></sc-if><sc-if value="{{y.isFf}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-movie"/></svg></sc-if><sc-if value="{{y.isKey}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-key"/></svg></sc-if></span><span class="qv {{y.valCls}}">{{y.shown}}</span><sc-if value="{{y.typing}}"><span class="qcaret"></span></sc-if><sc-if value="{{y.secret}}"><span class="ibtn" title="{{y.showText}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-visibility"/></svg></span></sc-if></div>
+<sc-if value="{{y.browse}}"><button class="btn o sm" style="height:40px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-folder_open"/></svg>{{y.browseText}}</button></sc-if>
+<sc-if value="{{y.drop}}"><span class="qdrop"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-upload_file"/></svg>{{y.dropText}}</span></sc-if>
+<button class="btn p qsave " disabled="{{y.saveDis}}" onClick="{{y.save}}"><sc-if value="{{y.isOk}}"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></sc-if>{{y.saveText}}</button>
+<button class="btn g sm qall" style="height:40px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-settings"/></svg>{{y.allText}}</button>
+</div>
+<div class="qmsg {{y.isBad ? 'bad' : ''}} {{y.isOk ? 'ok' : ''}}" role="status" aria-live="polite"><sc-if value="{{y.isOk}}"><span class="qok"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check_circle"/></svg></span></sc-if><sc-if value="{{y.isBad}}"><span class="qok"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-error"/></svg></span></sc-if><span class="tx">{{y.msg}}</span></div>
+</div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn p" style="flex:1 1 100%;height:48px;border-radius:24px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-play_arrow"/></svg>再試</button><button class="btn o" style="flex:1 1 100%;height:48px;border-radius:24px"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-download"/></svg>下載 FFmpeg</button></div></div></div></div></div>
+</div>
+<div class="sech">Motion <span>each plays once per change in the app; tiles loop here so the timing can be watched</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;width:1344px">
+<div class="mt"><div class="stage"><div class="qa" style="width:340px;margin:0;border-color:color-mix(in srgb,var(--mint) 55%,var(--outline-variant));animation:flashloop 3.4s infinite"><div class="qarow"><div class="qin mono"><span class="qic"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-movie"/></svg></span><span class="qv">C:\Tools\ffmpeg\bin\ffmpeg.exe</span></div></div><div class="qmsg ok" style="position:relative;height:18px"><span style="position:absolute;inset:0;display:flex;gap:8px;color:var(--on-variant);animation:hintloop 3.4s infinite;opacity:0"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-info"/></svg><span>Paste, browse or drop.</span></span><span class="loopend-ok" style="position:absolute;inset:0;display:flex;gap:8px;opacity:0;animation:okloop 3.4s cubic-bezier(.05,.7,.1,1) infinite"><span class="qok" style="display:flex;animation:chkloop 3.4s cubic-bezier(.34,1.56,.64,1) infinite"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check_circle"/></svg></span><span>Saved.</span></span></div></div></div><div class="meta"><h3>Saved confirms in place<span class="pill line">Normal</span></h3><div class="tm"><span class="pill line mono">420 ms check spring 0.56</span><span class="pill line mono">900 ms mint flash</span><span class="pill line mono">240 ms text rise</span></div><p>On Save, the strip border flashes mint once and settles, the check springs in and "Saved" rises into the status line. Focus stays where it was; nothing opens.</p><p><b>Reduced motion:</b> The strip turns mint and the check and "Saved" appear at once; no flash, no spring.</p></div></div>
+<div class="mt"><div class="stage"><div class="qa" style="width:340px;margin:0"><div class="qarow"><div class="qin mono" style="animation:bdloop 3.4s infinite;border-color:var(--danger);box-shadow:inset 0 0 0 1px var(--danger)"><span class="qic"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-movie"/></svg></span><span class="qv">C:\Tools\ffmpeg\bin\ffprobe.exe</span></div></div><div class="qmsg bad"><span class="loopend-ok" style="display:flex;gap:8px;animation:badloop 3.4s cubic-bezier(.05,.7,.1,1) infinite"><span class="qok" style="display:flex"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-error"/></svg></span><span class="tx">That file is ffprobe.exe, not ffmpeg.exe.</span></span></div></div></div><div class="meta"><h3>Invalid shows the reason<span class="pill line">Normal</span></h3><div class="tm"><span class="pill line mono">160 ms outline to red</span><span class="pill line mono">240 ms reason rise 4 px</span></div><p>The outline turns red and the reason rises into the status line. No shake: the words say what is wrong.</p><p><b>Reduced motion:</b> The outline and reason change in place.</p></div></div>
+<div class="mt"><div class="stage"><button class="btn p qsave" style="position:relative;width:140px;animation:pressloop 3.4s infinite"><span class="loopend-hide" style="position:absolute;display:inline-flex;align-items:center;gap:8px;animation:lblA 3.4s infinite">Save</span><span class="loopend-ok" style="position:absolute;display:inline-flex;align-items:center;gap:8px;opacity:0;animation:lblB 3.4s infinite"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Saved</span>&nbsp;</button></div><div class="meta"><h3>Save press<span class="pill line">Normal</span></h3><div class="tm"><span class="pill line mono">100 ms press 0.96</span><span class="pill line mono">label swaps to Saved</span></div><p>Save dips on press. If the check takes longer than 150 ms a spinner replaces the label; usually it swaps straight to a check and "Saved".</p><p><b>Reduced motion:</b> No dip; the label swaps.</p></div></div>
+</div>
+<div class="banner info" style="margin-top:28px;width:1344px;background:var(--tertiary-container);color:var(--on-tertiary-container)"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-info"/></svg><span>Every motion obeys the motion Tweak, the app's Reduce motion setting and the Windows animation setting. With any of them off, each element rests on its end state: a mint strip with the check and "Saved", or a red outline with the reason.</span></div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-edit_note" viewBox="0 0 24 24" fill="currentColor"><path d="M14 11c0 .55-.45 1-1 1H4c-.55 0-1-.45-1-1s.45-1 1-1h9c.55 0 1 .45 1 1zM3 7c0 .55.45 1 1 1h9c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1zm7 8c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1s.45 1 1 1h5c.55 0 1-.45 1-1zm8.01-2.13.71-.71a.996.996 0 0 1 1.41 0l.71.71c.39.39.39 1.02 0 1.41l-.71.71-2.12-2.12zm-.71.71-5.16 5.16c-.09.09-.14.21-.14.35v1.41c0 .28.22.5.5.5h1.41c.13 0 .26-.05.35-.15l5.16-5.16-2.12-2.11z"/></symbol><symbol id="i-code" viewBox="0 0 24 24" fill="currentColor"><path d="M8.7 15.9 4.8 12l3.9-3.9a.984.984 0 0 0 0-1.4.984.984 0 0 0-1.4 0l-4.59 4.59a.996.996 0 0 0 0 1.41l4.59 4.6c.39.39 1.01.39 1.4 0a.984.984 0 0 0 0-1.4zm6.6 0 3.9-3.9-3.9-3.9a.984.984 0 0 1 0-1.4.984.984 0 0 1 1.4 0l4.59 4.59c.39.39.39 1.02 0 1.41l-4.59 4.6a.984.984 0 0 1-1.4 0 .984.984 0 0 1 0-1.4z"/></symbol><symbol id="i-movie" viewBox="0 0 24 24" fill="currentColor"><path d="m18 4 1.82 3.64c.08.16-.04.36-.22.36h-1.98c-.38 0-.73-.21-.89-.55L15 4h-2l1.82 3.64c.08.16-.04.36-.22.36h-1.98c-.38 0-.73-.21-.89-.55L10 4H8l1.82 3.64c.08.16-.04.36-.22.36H7.62c-.38 0-.73-.21-.9-.55L5 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-.55-.45-1-1-1h-3z"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="currentColor"><path d="M20.59 10h-7.94a6.004 6.004 0 0 0-6.88-3.88c-2.29.46-4.15 2.3-4.63 4.58A6.002 6.002 0 0 0 7 18a5.99 5.99 0 0 0 5.65-4H13l1.29 1.29c.39.39 1.02.39 1.41 0L17 14l1.29 1.29c.39.39 1.03.39 1.42 0l2.59-2.61a.999.999 0 0 0-.01-1.42l-.99-.97c-.2-.19-.45-.29-.71-.29zM7 15c-1.65 0-3-1.35-3-3s1.35-3 3-3 3 1.35 3 3-1.35 3-3 3z"/></symbol><symbol id="i-visibility" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4C7 4 2.73 7.11 1 11.5 2.73 15.89 7 19 12 19s9.27-3.11 11-7.5C21.27 7.11 17 4 12 4zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></symbol><symbol id="i-folder_open" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-8l-1.41-1.41C10.21 4.21 9.7 4 9.17 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-1 12H5c-.55 0-1-.45-1-1V9c0-.55.45-1 1-1h14c.55 0 1 .45 1 1v8c0 .55-.45 1-1 1z"/></symbol><symbol id="i-upload_file" viewBox="0 0 24 24" fill="currentColor"><path d="m19.41 7.41-4.83-4.83c-.37-.37-.88-.58-1.41-.58H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8.83c0-.53-.21-1.04-.59-1.42zM14.8 15H13v3c0 .55-.45 1-1 1s-1-.45-1-1v-3H9.21c-.45 0-.67-.54-.35-.85l2.8-2.79c.2-.19.51-.19.71 0l2.79 2.79c.3.31.08.85-.36.85zM14 9c-.55 0-1-.45-1-1V3.5L18.5 9H14z"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17 5.53 12.7a.996.996 0 1 0-1.41 1.41l4.18 4.18c.39.39 1.02.39 1.41 0L20.29 7.71a.996.996 0 1 0-1.41-1.41L9 16.17z"/></symbol><symbol id="i-settings" viewBox="0 0 24 24" fill="currentColor"><path d="M19.5 12c0-.23-.01-.45-.03-.68l1.86-1.41c.4-.3.51-.86.26-1.3l-1.87-3.23a.987.987 0 0 0-1.25-.42l-2.15.91c-.37-.26-.76-.49-1.17-.68l-.29-2.31c-.06-.5-.49-.88-.99-.88h-3.73c-.51 0-.94.38-1 .88l-.29 2.31c-.41.19-.8.42-1.17.68l-2.15-.91c-.46-.2-1-.02-1.25.42L2.41 8.62c-.25.44-.14.99.26 1.3l1.86 1.41a7.343 7.343 0 0 0 0 1.35l-1.86 1.41c-.4.3-.51.86-.26 1.3l1.87 3.23c.25.44.79.62 1.25.42l2.15-.91c.37.26.76.49 1.17.68l.29 2.31c.06.5.49.88.99.88h3.73c.5 0 .93-.38.99-.88l.29-2.31c.41-.19.8-.42 1.17-.68l2.15.91c.46.2 1 .02 1.25-.42l1.87-3.23c.25-.44.14-.99-.26-1.3l-1.86-1.41c.03-.23.04-.45.04-.68zm-7.46 3.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z"/></symbol><symbol id="i-check_circle" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM9.29 16.29 5.7 12.7a.996.996 0 1 1 1.41-1.41L10 14.17l6.88-6.88a.996.996 0 1 1 1.41 1.41l-7.59 7.59a.996.996 0 0 1-1.41 0z"/></symbol><symbol id="i-error" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 11c-.55 0-1-.45-1-1V8c0-.55.45-1 1-1s1 .45 1 1v4c0 .55-.45 1-1 1zm1 4h-2v-2h2v2z"/></symbol><symbol id="i-warning" viewBox="0 0 24 24" fill="currentColor"><path d="M4.47 21h15.06c1.54 0 2.5-1.67 1.73-3L13.73 4.99c-.77-1.33-2.69-1.33-3.46 0L2.74 18c-.77 1.33.19 3 1.73 3zM12 14c-.55 0-1-.45-1-1v-2c0-.55.45-1 1-1s1 .45 1 1v2c0 .55-.45 1-1 1zm1 4h-2v-2h2v2z"/></symbol><symbol id="i-play_arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M8 6.82v10.36c0 .79.87 1.27 1.54.84l8.14-5.18a1 1 0 0 0 0-1.69L9.54 5.98A.998.998 0 0 0 8 6.82z"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="currentColor"><path d="M16.59 9H15V4c0-.55-.45-1-1-1h-4c-.55 0-1 .45-1 1v5H7.41c-.89 0-1.34 1.08-.71 1.71l4.59 4.59c.39.39 1.02.39 1.41 0l4.59-4.59c.63-.63.19-1.71-.7-1.71zM5 19c0 .55.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1H6c-.55 0-1 .45-1 1z"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 15c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1s1 .45 1 1v4c0 .55-.45 1-1 1zm1-8h-2V7h2v2z"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24" fill="currentColor"><path d="M2.06 10.06c.51.51 1.32.56 1.87.1 4.67-3.84 11.45-3.84 16.13-.01.56.46 1.38.42 1.89-.09.59-.59.55-1.57-.1-2.1-5.71-4.67-13.97-4.67-19.69 0-.65.52-.7 1.5-.1 2.1zm7.76 7.76 1.47 1.47c.39.39 1.02.39 1.41 0l1.47-1.47c.47-.47.37-1.28-.23-1.59a4.28 4.28 0 0 0-3.91 0c-.57.31-.68 1.12-.21 1.59zm-3.73-3.73c.49.49 1.26.54 1.83.13a7.064 7.064 0 0 1 8.16 0c.57.4 1.34.36 1.83-.13l.01-.01c.6-.6.56-1.62-.13-2.11-3.44-2.49-8.13-2.49-11.58 0-.69.5-.73 1.51-.12 2.12z"/></symbol><symbol id="i-battery_full" viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V3c0-.55-.45-1-1-1h-2c-.55 0-1 .45-1 1v1H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.34 22h7.32c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></symbol><symbol id="i-menu" viewBox="0 0 24 24" fill="currentColor"><path d="M4 18h16c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1s.45 1 1 1zm0-5h16c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1s.45 1 1 1zM3 7c0 .55.45 1 1 1h16c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1z"/></symbol></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6FDBB4","options":["#6FDBB4","#8AB4FF","#FFB870","#CFBCFF"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"state":{"editor":"enum","options":["empty","typing","invalid","saved"],"default":"typing","section":"State"},"$preview":{"width":1440,"height":1000}}'>
+function qaModel(kind, st, lang) {
+  const yue = lang === "yue";
+  const T = (en, zh) => (yue ? zh : en);
+  const K = {
+    tpl: {
+      label: T("Commit message for :push", ":push 嘅提交訊息"), icon: "edit_note", mono: true, browse: false,
+      value: "Update {repo} on {date} at {time}", bad: "", ph: T("Type a message, for example Update {repo} on {date}", "打個訊息，例如 Update {repo} on {date}"),
+      hint: T("Use {repo}, {date}, {time} or {branch}. Saved to the same setting as Edit.", "可以用 {repo}、{date}、{time} 或 {branch}。同「編輯」寫入同一個設定。"),
+      badMsg: T("Type a message first. Nothing was saved.", "請先打訊息。乜都冇儲存。"),
+      okMsg: T("Saved. The next :push uses it, and Edit shows the same message.", "已儲存。下次 :push 會用佢，「編輯」都會見到同一個訊息。"),
+      home: T("Shortcuts > :push message > Edit", "捷徑 > :push 訊息 > 編輯"),
+    },
+    editor: {
+      label: T("Custom editor program", "自訂編輯器程式"), icon: "code", mono: true, browse: true, drop: "Code.exe",
+      value: "D:\\Portable\\VSCode\\Code.exe", bad: "D:\\Portable\\VSCode\\Code", ph: T("Full path of Code.exe", "Code.exe 嘅完整路徑"),
+      hint: T("Paste the path, browse to it, or drop Code.exe on the box.", "貼上路徑、瀏覽，或者將 Code.exe 拖落個格度。"),
+      badMsg: T("No program at D:\\Portable\\VSCode\\Code. The previous value was kept.", "D:\\Portable\\VSCode\\Code 冇程式。保留咗之前嘅設定。"),
+      okMsg: T("Saved. Custom program is now the preferred editor.", "已儲存。而家首選編輯器係自訂程式。"),
+      home: T("Tools > Preferred editor > Custom program", "工具 > 首選編輯器 > 自訂程式"),
+    },
+    ffmpeg: {
+      label: T("FFmpeg program", "FFmpeg 程式"), icon: "movie", mono: true, browse: true, drop: "ffmpeg.exe",
+      value: "C:\\Tools\\ffmpeg\\bin\\ffmpeg.exe", bad: "C:\\Tools\\ffmpeg\\bin\\ffprobe.exe", ph: T("Full path of ffmpeg.exe", "ffmpeg.exe 嘅完整路徑"),
+      hint: T("Paste the path, browse to it, or drop ffmpeg.exe on the box.", "貼上路徑、瀏覽，或者將 ffmpeg.exe 拖落個格度。"),
+      badMsg: T("That file is ffprobe.exe, not ffmpeg.exe. The previous value was kept.", "嗰個係 ffprobe.exe，唔係 ffmpeg.exe。保留咗之前嘅設定。"),
+      okMsg: T("Saved. Conversion uses this FFmpeg from now on.", "已儲存。轉換由而家起用呢個 FFmpeg。"),
+      home: T("Conversion > FFmpeg", "轉換 > FFmpeg"),
+    },
+    secret: {
+      label: T("Access key (example of a secret value)", "存取金鑰（秘密值例子）"), icon: "key", mono: true, browse: false, secret: true,
+      value: "\u2022".repeat(24), bad: "\u2022".repeat(6), ph: T("Paste the key", "貼上金鑰"),
+      hint: T("Masked as you paste. Show reveals it on this screen only.", "一貼上就會遮住。「顯示」只喺呢個畫面顯示。"),
+      badMsg: T("That is too short to be a key. Nothing was saved.", "太短，唔似金鑰。乜都冇儲存。"),
+      okMsg: T("Saved. It stays masked here and in Settings.", "已儲存。喺呢度同設定入面都會保持遮住。"),
+      home: T("Settings page that owns the key", "擁有呢個金鑰嘅設定頁"),
+    },
+  };
+  const k = K[kind] || K.ffmpeg;
+  const typing = st === "typing" || st === "typingbad";
+  const shownVal = st === "empty" ? k.ph : (st === "invalid" || st === "typingbad") ? (k.bad || "") : k.value;
+  const cls = st === "typingbad" ? "typing" : st;
+  return {
+    kind, st, cls, label: k.label, mono: k.mono ? "mono" : "", shown: st === "invalid" && !k.bad ? k.ph : shownVal,
+    valCls: st === "empty" || (st === "invalid" && !k.bad) ? "ph" : "", typing,
+    isTpl: kind === "tpl", isEd: kind === "editor", isFf: kind === "ffmpeg", isKey: kind === "secret",
+    browse: !!k.browse, drop: !!k.drop, dropName: k.drop || "", secret: !!k.secret,
+    saveDis: st === "empty" || st === "saved",
+    msg: st === "invalid" ? k.badMsg : st === "saved" ? k.okMsg : k.hint,
+    isBad: st === "invalid", isOk: st === "saved", isHint: st !== "invalid" && st !== "saved",
+    saveText: st === "saved" ? T("Saved", "已儲存") : T("Save", "儲存"),
+    browseText: T("Browse", "瀏覽"), allText: T("All settings", "全部設定"), dropText: T("Drop " + (k.drop || ""), "拖放 " + (k.drop || "")),
+    showText: T("Show", "顯示"), home: k.home, yueCls: yue ? "yue" : "",
+  };
+}
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = {}; }
+  base() { const p = this.props; return { accent: p.accent || "#6FDBB4", motionCls: p.motion === false ? "still" : "", themeClass: "" }; }
+  still() { return this.props.motion === false || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  strip(key, kind, st, lang) {
+    const m = qaModel(kind, st, lang);
+    m.save = () => { const cur = this.state[key] || st; if (cur === "typing") this.setState({ [key]: "saved" }); else if (cur === "typingbad") this.setState({ [key]: "invalid" }); };
+    return m;
+  }
+  renderVals() {
+    const st = this.props.state || "typing";
+    const a0 = st === "invalid" ? "typingbad" : st;
+    return Object.assign(this.base(), { a: this.strip("a", "tpl", this.state.a || a0, "en"), b: this.strip("b", "editor", this.state.b || "invalid", "en"), y: this.strip("y", "ffmpeg", this.state.y || "saved", "yue") });
+  }
+}
+</script>
+</body>
+</html>

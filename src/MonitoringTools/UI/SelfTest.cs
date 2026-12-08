@@ -55,6 +55,7 @@ namespace MonitoringTools.UI
             if (Environment.GetEnvironmentVariable("MT_ONLY") == "comingsoon") { await ComingSoonChecksAsync(dir); Finish(dir); return; }
             if (Environment.GetEnvironmentVariable("MT_ONLY") == "pathcmd") { CommandOnPathChecks(dir); Finish(dir); return; }
             if (Environment.GetEnvironmentVariable("MT_ONLY") == "installstage") { await InstallStageChecksAsync(dir); Finish(dir); return; }
+            if (Environment.GetEnvironmentVariable("MT_ONLY") == "quickadd") { await QuickAddChecksAsync(dir); Finish(dir); return; }
             if (Environment.GetEnvironmentVariable("MT_ONLY") == "compose") { await ComposeChecksAsync(dir); Finish(dir); return; }
             if (Environment.GetEnvironmentVariable("MT_WAVE6_ONLY") == "1") { await RunWave6Async(); Finish(dir); return; }   // quick loop while developing these checks
             if (Environment.GetEnvironmentVariable("MT_ONLY") == "quickpack") { await QuickPackingChecksAsync(dir); Finish(dir); return; }
@@ -899,6 +900,7 @@ namespace MonitoringTools.UI
             await ComingSoonChecksAsync(dir);
             CommandOnPathChecks(dir);
             await InstallStageChecksAsync(dir);
+            await QuickAddChecksAsync(dir);
             ClipCodeChecks(dir);
             await RemoteToastChecksAsync(dir);
             InstallParserChecks();

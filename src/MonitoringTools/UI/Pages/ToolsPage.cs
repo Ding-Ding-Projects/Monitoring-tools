@@ -412,7 +412,10 @@ namespace MonitoringTools.UI
 
         // -------------------------------------------------------------- external editor
 
-        private FrameworkElement ToolsEditorCard()
+        /// <summary>Makes the editor card act as if VS Code were not installed, for the quick add check.</summary>
+        internal static bool VsCodeMissingForTest;
+
+        internal FrameworkElement ToolsEditorCard()
         {
             var s = Settings.Current;
             var sp = new StackPanel();
@@ -431,9 +434,12 @@ namespace MonitoringTools.UI
             }
             var result = ToolsNote("");
 
-            if (detected.First(e => e.Id == "vscode").Path == null && detected.First(e => e.Id == "vscode-insiders").Path == null)
+            if (VsCodeMissingForTest || (detected.First(e => e.Id == "vscode").Path == null && detected.First(e => e.Id == "vscode-insiders").Path == null))
             {
-                sp.Children.Add(ToolsNote("Visual Studio Code was not found in the usual folders or on PATH. A portable copy is not detected automatically: choose its Code.exe as a custom editor below.", "B.Amber"));
+                sp.Children.Add(ToolsNote("Visual Studio Code was not found in the usual folders or on PATH. A portable copy is not detected automatically: choose its Code.exe as a custom editor right here.", "B.Amber"));
+                var quickEditor = QuickAdd.For(QuickKeys.CustomEditor, showSettingsLink: false);
+                quickEditor.Saved += _ => { s.PreferredEditor = "custom"; Settings.Save(); };
+                sp.Children.Add(quickEditor);
                 sp.Children.Add(Ui.Button("Download Visual Studio Code", () => ActionProvider.Shell(ExternalEditor.VsCodeDownloadUrl), "Btn.Ghost", Icons.Globe));
             }
 
@@ -454,9 +460,9 @@ namespace MonitoringTools.UI
             customRow.Children.Add(PathDropHelper.For(customBox, PathKind.File, ".exe", ".cmd", ".bat"));
             customRow.Children.Add(Ui.Button("Save custom program", () =>
             {
-                s.CustomEditorPath = customBox.Text.Trim().Trim('"'); Settings.Save();
-                result.Text = File.Exists(s.CustomEditorPath) ? "Saved. Choose \"Custom program\" above to use it." : "Saved, but that file does not exist, so it will be ignored until it does.";
-                result.Foreground = Ui.Res(File.Exists(s.CustomEditorPath) ? "B.TextMute" : "B.Amber");
+                var why = QuickKeys.Get(QuickKeys.CustomEditor).Write(customBox.Text);
+                result.Text = why ?? "Saved. Choose \"Custom program\" above to use it.";
+                result.Foreground = Ui.Res(why == null ? "B.TextMute" : "B.Danger");
             }));
             sp.Children.Add(customRow);
 

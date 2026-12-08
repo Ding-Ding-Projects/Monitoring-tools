@@ -1,0 +1,122 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-08T12:00:00Z"
+  },
+  "title": "Quick Add Design",
+  "launch": {
+    "view": "canvas",
+    "page": "qa-states"
+  },
+  "pages": [
+    {
+      "id": "qa-states",
+      "name": "Strip and states"
+    },
+    {
+      "id": "qa-surfaces",
+      "name": "The four pointers"
+    },
+    {
+      "id": "qa-narrow",
+      "name": "Narrow and motion"
+    }
+  ],
+  "boards": {
+    "QuickAddStates.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1654,
+      "title": "1 · One strip, every state",
+      "page": "qa-states",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "QuickAddSurfaces.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 2254,
+      "title": "2 · The four places that point to Settings",
+      "page": "qa-surfaces",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "QuickAddNarrow.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1525,
+      "title": "3 · Narrow window and motion",
+      "page": "qa-narrow",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "QuickAddStates.dc.html",
+    "QuickAddSurfaces.dc.html",
+    "QuickAddNarrow.dc.html"
+  ],
+  "notes": {
+    "t-states": {
+      "x": 0,
+      "y": -300,
+      "text": "Quick add: wherever the app says to add, set or paste something in Settings, the input and Save sit right beside the words",
+      "kind": "title1",
+      "maxW": 1880,
+      "page": "qa-states"
+    },
+    "t-surfaces": {
+      "x": 0,
+      "y": -300,
+      "text": "The four pointers in the app today, each with its quick add",
+      "kind": "title1",
+      "maxW": 1880,
+      "page": "qa-surfaces"
+    },
+    "t-narrow": {
+      "x": 0,
+      "y": -300,
+      "text": "Narrow and motion: the strip at 360 px, and every animation with its reduced motion end state",
+      "kind": "title1",
+      "maxW": 1880,
+      "page": "qa-narrow"
+    },
+    "sticky-states": {
+      "x": 1480,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "qa-states",
+      "text": "The quick add strip: label, input, Browse and a drop target for paths, Save, All settings, and one polite status line. Then the four states (empty, typing, invalid, saved), the strip with a template, a program path and a secret, and the four states in Hong Kong Cantonese.\nTry: the chips at the top, then Save; a good path confirms with a mint check and the border flash, a wrong file shows the red reason. Tweaks > state sets the starting state.\nUnbuilt: no quick add exists in the app yet. Paths, values and the secret are examples; Cantonese strings need a native review."
+    },
+    "sticky-surfaces": {
+      "x": 1480,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "qa-surfaces",
+      "text": "The four real pointers: the :push message card on Shortcuts, the editor card on Tools, the Trim video error view and the FFmpeg missing toast, each with its quick add and a table of what it writes, checks and links to.\nTry: Save in any of the four; in the dialog, Try again turns filled after Save. Tweaks > state starts all four empty, typing, invalid or saved.\nUnbuilt: the pointers exist today as text and buttons; every strip, the Try again change and the toast inline box are proposals."
+    },
+    "sticky-narrow": {
+      "x": 1480,
+      "y": 0,
+      "w": 360,
+      "maxW": 360,
+      "page": "qa-narrow",
+      "text": "The strip at 360 px: input full width, buttons wrap below at 48 px, nothing removed. Shortcuts typing, Tools invalid with the focus ring on Save, Trim video saved in Cantonese. Below, three motion tiles with timing.\nTry: Tweaks > state changes phone A; turn motion off to see every tile rest on its end state.\nUnbuilt: none of the motion is in the app; timings are proposals."
+    },
+    "sticky-reduced": {
+      "x": 1480,
+      "y": 760,
+      "w": 360,
+      "maxW": 360,
+      "page": "qa-narrow",
+      "text": "Reduced motion: the motion Tweak, the app's Reduce motion setting and the Windows animation setting each still every animation. Saved then shows a mint strip with the check and \"Saved\" at once; invalid shows the red outline and reason in place; Save does not dip. The words carry the state either way."
+    }
+  },
+  "designSystems": []
+}

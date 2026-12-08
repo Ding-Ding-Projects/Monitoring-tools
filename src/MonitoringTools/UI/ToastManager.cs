@@ -515,6 +515,14 @@ namespace MonitoringTools.UI
             return w;
         }
 
+        /// <summary>The FFmpeg path quick add the missing-FFmpeg toast carries; saving runs the job again.</summary>
+        internal static QuickAdd FfmpegQuickAdd(Action retry)
+        {
+            var quick = QuickAdd.For(QuickKeys.Ffmpeg);
+            quick.Saved += _ => retry();
+            return quick;
+        }
+
         private void FfmpegMissing(ToastWindow w, ConversionJob job)
         {
             w.SetAccent(Amber, Ui.C("C.AmberWash"));
@@ -528,6 +536,7 @@ namespace MonitoringTools.UI
             where.Margin = new Thickness(0, 8, 0, 0);
             where.MaxHeight = 120;
             body.Children.Add(where);
+            body.Children.Add(FfmpegQuickAdd(() => Converter.Start(job.Source, job.Format.Id)));
             w.SetBody(body);
             w.SetActions(new List<ToastAction>
             {
@@ -540,7 +549,7 @@ namespace MonitoringTools.UI
                 new ToastAction { Label = "Pick ffmpeg.exe", HandsOff = true, Run = () =>
                     {
                         var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "ffmpeg.exe|ffmpeg.exe", Title = "Find ffmpeg.exe" };
-                        if (dlg.ShowDialog() == true) { Settings.Current.FfmpegPath = dlg.FileName; Settings.Save(); Converter.Start(job.Source, job.Format.Id); }
+                        if (dlg.ShowDialog() == true && QuickKeys.Get(QuickKeys.Ffmpeg).Write(dlg.FileName) == null) Converter.Start(job.Source, job.Format.Id);
                     } },
             });
             w.ExpandNow();

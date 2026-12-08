@@ -59,9 +59,8 @@ namespace MonitoringTools.UI
 
         private void OnSave(object s, RoutedEventArgs e)
         {
-            Settings.Current.CommitTemplate = Input.Text.Trim();
-            Settings.Save();
-            ScriptHistory.Save(ScriptHistory.CommitTemplateKey, Settings.Current.CommitTemplate);
+            // The same write the quick add beside the :push pointer uses, so the two never drift apart.
+            if (QuickKeys.Get(QuickKeys.CommitTemplate).Write(Input.Text) != null) return;
             Close();
             if (_continueAfter) Saved?.Invoke();
         }
