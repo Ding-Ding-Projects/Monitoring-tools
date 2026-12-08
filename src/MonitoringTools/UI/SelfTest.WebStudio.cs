@@ -15,6 +15,7 @@ namespace MonitoringTools.UI
         /// </summary>
         private static async Task WebStudioChecksAsync(string dir)
         {
+            await FoldersChecksAsync(dir);
             var sample = SiteStore.Sample("selftest-site");
 
             Check("web studio: the sample builds pages, a stylesheet, a Dockerfile with a health check and a Compose file", () =>

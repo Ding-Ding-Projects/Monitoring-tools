@@ -8,6 +8,31 @@ namespace MonitoringTools.Core
         private static void AddWebStudio(Dictionary<string, string> t)
         {
             void Add(string en, string yue) => t.TryAdd(en, yue);
+            // profile and save folders (Service)
+            Add("Profile and save folders", "設定檔同儲存資料夾");
+            Add("Where the app keeps its settings, history and scripts, and where it saves what it makes. The profile folder is kept in Git, so every change can be seen and restored.",
+                "程式將設定、紀錄同腳本放喺邊，整出嚟嘅檔案存去邊。設定檔資料夾用 Git 保存，每次改動都睇得返、還原得返。");
+            Add("Profile folder", "設定檔資料夾"); Add("Next start", "下次開"); Add("New folder", "新資料夾"); Add("Save folder", "儲存資料夾");
+            Add("A new profile folder is ready. It is used from the next start; the current folder stays where it is.", "新嘅設定檔資料夾準備好，下次開程式就用；而家嗰個資料夾原封不動。");
+            Add("In use: the default folder.", "用緊：預設資料夾。"); Add("In use: the folder you chose.", "用緊：你揀嘅資料夾。");
+            Add("Choose a profile folder…", "揀設定檔資料夾…"); Add("Choose a new profile folder", "揀一個新嘅設定檔資料夾");
+            Add("Use the profile already there", "用嗰度本身嘅設定檔"); Add("Copy my profile there", "將我嘅設定檔複製過去");
+            Add("Start fresh there", "喺嗰度重新開始"); Add("Start a fresh profile there?", "喺嗰度開個新設定檔？"); Add("Start fresh", "重新開始");
+            Add("The next start uses default settings in the new folder. Your current profile stays where it is and can be chosen again.", "下次開程式會喺新資料夾用預設設定。而家嘅設定檔留喺原位，之後可以再揀返。");
+            Add("Copying and checking every file…", "逐個檔案複製同檢查緊…"); Add("Starting a fresh profile…", "開緊新設定檔…");
+            Add("Copied and checked {0} of {1} files.", "複製同檢查咗 {1} 個檔案入面嘅 {0} 個。");
+            Add("Use the default folder again", "用返預設資料夾"); Add("Open the profile folder", "打開設定檔資料夾"); Add("Restart now", "即刻重新開");
+            Add("Kept in Git: {0} saved versions. Caches, logs and downloads stay out.", "用 Git 保存咗 {0} 個版本。快取、記錄檔同下載唔會放入去。");
+            Add("Not kept in Git yet. The first version is saved at the next settings change.", "未用 Git 保存。下次改設定就會存第一個版本。");
+            Add("Save a version now", "即刻存一個版本");
+            Add("Choose a save folder…", "揀儲存資料夾…"); Add("Choose where the app saves files", "揀程式將檔案存去邊");
+            Add("Use the default save folder", "用返預設儲存資料夾"); Add("Open the save folder", "打開儲存資料夾");
+            Add("Choose a folder first.", "請先揀一個資料夾。"); Add("That is already the profile folder.", "嗰個已經係設定檔資料夾。");
+            Add("The new folder cannot be inside the current profile folder.", "新資料夾唔可以喺而家嘅設定檔資料夾入面。");
+            Add("The new folder cannot contain the current profile folder.", "新資料夾唔可以包住而家嘅設定檔資料夾。");
+            Add("Choose a folder, not the top of a drive.", "請揀一個資料夾，唔好揀成個磁碟最頂。");
+            Add("Windows and program folders cannot hold a profile.", "Windows 同程式資料夾唔可以放設定檔。");
+            Add("That folder already holds other files. Choose an empty folder, or one that already holds a Monitoring Tools profile.", "嗰個資料夾已經有其他檔案。請揀一個空資料夾，或者本身已經有 Monitoring Tools 設定檔嘅資料夾。");
             // page template
             Add("Also in {0}", "{0}仲有");
             // entry points

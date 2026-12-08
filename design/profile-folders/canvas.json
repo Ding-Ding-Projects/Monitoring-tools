@@ -1,0 +1,52 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-08T12:10:00Z"
+  },
+  "title": "Profile and Save Folders Design",
+  "launch": {
+    "view": "canvas",
+    "page": "pf"
+  },
+  "pages": [
+    {
+      "id": "pf",
+      "name": "Profile and save folders"
+    }
+  ],
+  "boards": {
+    "Folders.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 980,
+      "title": "1 · Profile and save folders",
+      "page": "pf",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Folders.dc.html"
+  ],
+  "notes": {
+    "t-pf": {
+      "x": 0,
+      "y": -300,
+      "text": "Profile and save folders: choose where the app keeps its profile and saves files",
+      "kind": "title1",
+      "maxW": 1840,
+      "page": "pf"
+    },
+    "sticky-pf": {
+      "x": 1480,
+      "y": 0,
+      "w": 360,
+      "text": "The Service page card for the profile and save folders: a real folder picker, checks before anything changes, a copy checked file by file, the old folder left in place, Restart now, and the profile kept in Git. Try the stage Tweak. Built in the app; pushing the profile to a remote is not built.",
+      "page": "pf",
+      "fill": "teal"
+    }
+  },
+  "designSystems": []
+}

@@ -1107,6 +1107,7 @@ namespace MonitoringTools.UI
             root.Children.Add(Card(a));
 
             root.Children.Add(Card(CommandLineCard()));
+            root.Children.Add(Card(FoldersCard()));
 
             var b = new WrapPanel();
             b.Children.Add(Ui.Button("Restart service", () => App.Current.Quit(ServiceHost.ExitRestart), "Btn.Ghost", Icons.Restart));

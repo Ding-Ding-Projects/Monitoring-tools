@@ -100,7 +100,8 @@ namespace MonitoringTools.Core
         {
             get
             {
-                var dir = DataDirOverride ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MonitoringTools");
+                // the profile folder the person chose in Settings (Service), or the default; see ProfileFolder
+                var dir = DataDirOverride ?? ProfileFolder.Resolve();
                 Directory.CreateDirectory(dir);
                 return dir;
             }
