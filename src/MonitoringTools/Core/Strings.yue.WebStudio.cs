@@ -78,8 +78,28 @@ namespace MonitoringTools.Core
             Add("Eraser", "擦膠"); Add("Select", "選取"); Add("Line", "直線"); Add("Arrow", "箭嘴"); Add("Rectangle", "長方形"); Add("Ellipse", "橢圓"); Add("Text", "文字");
             Add("Colour palette", "色板"); Add("Size sliders", "大小滑桿");
             Add("Undo", "復原"); Add("Redo", "重做"); Add("Save a PNG", "儲存 PNG"); Add("Minimise", "最小化"); Add("Hold to keep a stroke to eight directions", "按住就將筆劃鎖喺八個方向");
-            Add("Projects are kept in the app's data folder. Preview runs on this computer only. Deploying needs Docker, here or on your own server over SSH; appliance images and AWS are listed in the studio with what is still to come.",
-                "專案放喺程式嘅資料夾。預覽淨係喺呢部電腦行。部署要 Docker，喺呢度或者經 SSH 喺你自己嘅伺服器都得；開機映像同 AWS 喺工作室列咗出嚟，註明仲未有嘅部分。");
+            Add("Projects are kept in the app's data folder. Preview runs on this computer only. Deploying needs Docker: here, on your own server over SSH, as a boot-tested appliance image, or on AWS with the AWS command line.",
+                "專案放喺程式嘅資料夾。預覽淨係喺呢部電腦行。部署要 Docker：喺呢度、經 SSH 喺你自己嘅伺服器、做成試過開機嘅映像，或者用 AWS 指令列擺上 AWS 都得。");
+            Add("Build a web app or site by dragging elements onto a page, set every element's content, layout, style and behaviour, preview it in your browser and deploy it in one click.",
+                "將元件拖落頁面就砌到網站或者網頁程式，逐個元件設定內容、版面、樣式同動作，喺瀏覽器預覽，一㩒就部署。");
+            Add("Build a site by drag and drop and deploy it in one click", "拖放砌網站，一㩒部署");
+            // quicktype Studio
+            Add("quicktype Studio", "quicktype Studio"); Add("Open quicktype Studio", "開 quicktype Studio");
+            Add("quicktype Studio turns JSON, JSON Schema and GraphQL into typed models with serializers in 27 languages, live as you type, and edits JSON in tree, code, split and table views.",
+                "quicktype Studio 將 JSON、JSON Schema 同 GraphQL 即打即變成 27 種語言嘅型別同序列化程式碼，仲可以用樹狀、程式碼、分割同表格檢視改 JSON。");
+            Add("27 languages", "27 種語言"); Add("JSON editor", "JSON 編輯器"); Add("Nothing is sent", "乜都唔會傳出去");
+            Add("The reference quicktype Studio, built from a pinned version and hosted in its own window. It is served from inside the app and every other request is refused, so pasted data never leaves this computer. Drop a JSON file on the JSON editor to open it.",
+                "參考版 quicktype Studio，用固定版本建立，喺自己個視窗度行。檔案由程式入面提供，其他請求一律拒絕，所以貼入去嘅資料永遠唔會離開呢部電腦。將 JSON 檔拖落 JSON 編輯器就打得開。");
+            Add("This build has no studio inside. Builds made on a computer without the studio step leave it out; release builds always include it.",
+                "呢個版本冇包 studio。喺冇 studio 步驟嘅電腦整嘅版本會漏咗佢；正式發佈版一定有。");
+            Add("Types from JSON, JSON Schema and GraphQL in 27 languages, and a JSON editor", "由 JSON、JSON Schema 同 GraphQL 整 27 種語言嘅型別，加一個 JSON 編輯器");
+            Add("Offline · nothing leaves this computer", "離線 · 乜都唔會離開呢部電腦");
+            Add("This build has no studio inside", "呢個版本冇包 studio");
+            Add("Builds made on a computer without the studio step leave it out. Release builds always include it.", "喺冇 studio 步驟嘅電腦整嘅版本會漏咗佢。正式發佈版一定有。");
+            Add("WebView2 is not installed", "未裝 WebView2");
+            Add("The studio runs in Microsoft's WebView2, which comes with Windows 11 and most Windows 10 updates. Install the WebView2 Runtime from Microsoft, then open it again.",
+                "Studio 靠 Microsoft 嘅 WebView2 行，Windows 11 同大部分 Windows 10 更新都有附。由 Microsoft 裝 WebView2 Runtime，再開過就得。");
+            Add("Get WebView2", "攞 WebView2"); Add("The studio could not be prepared", "Studio 準備唔到"); Add("The studio could not start", "Studio 開唔到");
             // appliance image
             Add("Image files to write", "要寫嘅映像檔"); Add("Raw disk image (.img)", "原始磁碟映像（.img）");
             Add("Write it to a USB stick or a disk. Boots on UEFI and BIOS.", "寫入 USB 手指或者磁碟。UEFI 同 BIOS 都開到機。");

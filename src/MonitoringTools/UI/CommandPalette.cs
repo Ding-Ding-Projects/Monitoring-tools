@@ -157,6 +157,8 @@ namespace MonitoringTools.UI
             Toggle("One thing at a time", "modes", () => s.AdhdOneThing, v => { s.AdhdOneThing = v; Modes.NotifyChanged(); }, "ADHD mode · one popup on screen at once");
             Toggle("Momentum", "modes", () => s.AdhdMomentum, v => { s.AdhdMomentum = v; Modes.NotifyChanged(); }, "ADHD mode · reopen on the page you left");
 
+            Act("quicktype Studio", Icons.Code, () => QuicktypeWindow.Open(), "Types from JSON, JSON Schema and GraphQL in 27 languages, and a JSON editor", "Tools");
+            Act("Web studio", Icons.Globe, () => WebStudio.WebStudioWindow.Open(), "Build a site by drag and drop and deploy it in one click", "Tools");
             Act("Quick conversions", Icons.Lines, () => Dialogs.ConversionsDialog.Open(""), "Every unit at once, each one copyable (Ctrl+Shift+Alt+U)", "Clipboard");
             Act("Clipboard history", Icons.Clipboard, () => HistoryPopup.Toggle(), "Every copy with a preview (" + Settings.Current.HotkeyHistory + ")", "Clipboard");
             Act("Clipboard settings", Icons.Clipboard, () => Dialogs.ClipboardSettingsDialog.Open(), "Kinds, lookups, the secret guard and shortcuts", "Clipboard");

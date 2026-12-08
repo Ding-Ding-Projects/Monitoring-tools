@@ -20,3 +20,7 @@ One board, `Studio.dc.html` (page `qt-studio`), for the Tools card and the windo
 | Frame | Board and state |
 | --- | --- |
 | `frames/studio-open-dark.png` | The Tools card and the studio open |
+
+## Built differently from the board
+
+- **Open a JSON file** on the Tools card is left out. Dropping a `.json` file on the studio's JSON editor opens it, without giving the page a way to read files on this computer.

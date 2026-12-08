@@ -2,7 +2,8 @@
 // docs/features/**/*.md (every article, rendered at build time) and docs/screenshots (the real captures).
 //   node scripts/build-site.mjs [--out site/dist]
 // Environment: SITE_BASE_URL overrides the public base URL used for canonical and social-card URLs;
-//              SITE_SCREENSHOTS points at a fresher screenshot folder (with index.json) than docs/screenshots.
+//              SITE_SCREENSHOTS points at a fresher screenshot folder (with index.json) than docs/screenshots;
+//              SITE_QUICKTYPE points at quicktype Studio's built browser edition, served at quicktype/app/.
 // The build is deterministic (no timestamps, sorted inputs) and fails loudly on a missing font, an empty
 // category, a broken internal link, or a feature category missing from the hand-written list below.
 import fs from 'node:fs';
@@ -754,6 +755,26 @@ function build404() {
   writeOut(page, html);
 }
 
+// quicktype Studio: the same browser edition the app embeds, served under quicktype/app/ when the build has it
+function buildQuicktype() {
+  const page = 'quicktype/index.html';
+  const from = process.env.SITE_QUICKTYPE && fs.existsSync(path.join(process.env.SITE_QUICKTYPE, 'index.html')) ? path.resolve(process.env.SITE_QUICKTYPE) : null;
+  const version = from && fs.existsSync(path.join(from, 'STUDIO_VERSION.txt')) ? read(path.join(from, 'STUDIO_VERSION.txt')).trim() : '';
+  if (from) copyDir(from, path.join(outDir, 'quicktype', 'app'));
+  const open = from
+    ? `<p><a class="btn filled" href="app/index.html">Open quicktype Studio</a> <a class="btn tonal" href="${relUrl(page, byKey.get('tools/quicktype-studio').page)}">How it works in the app</a></p>`
+    : `<p class="hint">This copy of the site was built without the studio. The published site always includes it.</p><p><a class="btn tonal" href="${relUrl(page, byKey.get('tools/quicktype-studio').page)}">How it works in the app</a></p>`;
+  const body = `<section class="wrap page" data-feature="quicktype">
+  ${crumbs(page, [['Home', 'index.html'], ['quicktype Studio', page]])}
+  <div class="section-head"><div><p class="tag">Runs in this browser · nothing is uploaded${version ? ' · ' + esc(version) : ''}</p><h1>Types from JSON, <span class="accent">in 27 languages.</span></h1>
+  <p class="lead">quicktype Studio turns JSON, JSON Schema and GraphQL into typed models with serializers, live as you type, and edits JSON in tree, code, split and table views. This is the same build the app opens from its Tools page: one static page that never sends what you paste anywhere.</p></div></div>
+  <div class="panel">${open}
+    <p class="hint">TypeScript as an input needs the TypeScript compiler, which a page cannot run, so that one source kind is turned off here and in the app. Every other input and all 27 output languages work.</p>
+  </div>
+</section>`;
+  writeOut(page, pageHtml({ page, title: 'quicktype Studio', description: 'Generate typed models with serializers from JSON, JSON Schema and GraphQL in 27 languages, and edit JSON, all in your browser.', active: '', body, area: 'tools' }));
+}
+
 // search index: pages, sections, tasks and screenshots
 function buildSearchIndex() {
   const items = [];
@@ -770,6 +791,7 @@ function buildSearchIndex() {
   for (const t of TASKS) add(t.title, 'Task', byKey.get(t.to).page, byKey.get(t.to).excerpt);
   for (const s of shots) add(s.caption, 'Screenshot', `screenshots/index.html#${s.file.replace(/\.png$/, '')}`, s.file);
   add('Download Monitoring Tools for Windows', 'Action', 'index.html#download', 'installer download latest release');
+  add('quicktype Studio', 'Page', 'quicktype/index.html', 'types from json json schema graphql typescript models serializers 27 languages json editor');
   add('How it works: copying a file path', 'Diagram', 'diagram/index.html', 'interactive workflow diagram clipboard watcher toast ffmpeg conversion');
   add('Base64, and back, in your browser', 'Action', 'base64/index.html', 'base64 encode decode file text download sha-256 round trip data url');
   for (const [id, t] of [['set-lang', 'Language'], ['set-fun-en', 'English humour'], ['set-fun-yue', 'Cantonese humour'], ['set-theme', 'Theme'], ['set-accent', 'Accent colour'], ['set-text', 'Text size'], ['set-motion', 'Reduce motion'], ['set-dock', 'Tab strip position'], ['set-dimsum', 'Dim sum surprise'], ['set-elements', 'Edited elements'], ['g-presets', 'Presets, export and import'], ['g-safety', 'Toy locks and the authenticator'], ['g-notes', 'Notification centre']]) add(t, 'Setting', `settings/index.html#${id}`, 'site setting ' + t.toLowerCase());
@@ -810,6 +832,7 @@ const SITE_FEATURES = [
   ['authenticator', 'settings/index.html', 'data-feature="authenticator"'],
   ['resizable panels', 'docs/clipboard/toasts.html', 'data-feature="resizable-panels"'],
   ['Base64 in the browser', 'base64/index.html', 'data-feature="base64"'],
+  ['quicktype Studio in the browser', 'quicktype/index.html', 'data-feature="quicktype"'],
   ['dim sum switch that stays on', 'settings/index.html', 'data-feature="dimsum-switch"'],
 ];
 
@@ -831,6 +854,7 @@ buildShots();
 buildDiagram();
 buildSettings();
 buildBase64();
+buildQuicktype();
 build404();
 const nIndex = buildSearchIndex();
 
@@ -838,7 +862,9 @@ const nIndex = buildSearchIndex();
 {
   const problems = [];
   const pages = [];
-  (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (p.endsWith('.html')) pages.push(p); } })(outDir);
+  // quicktype/app is the studio's own build, checked by its own workflow step, not a page of this site
+  const skip = path.join(outDir, 'quicktype', 'app');
+  (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (p === skip) continue; if (e.isDirectory()) walk(p); else if (p.endsWith('.html')) pages.push(p); } })(outDir);
   const idsOf = new Map();
   const ids = (p) => { if (!idsOf.has(p)) idsOf.set(p, new Set([...read(p).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))); return idsOf.get(p); };
   for (const p of pages) {

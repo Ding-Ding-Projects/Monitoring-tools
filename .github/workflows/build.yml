@@ -22,7 +22,61 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # quicktype Studio's browser edition, built from a pinned commit of the reference app and
+  # embedded in the Windows build. Cached by that commit, so it rebuilds only when the pin moves.
+  quicktype:
+    runs-on: ubuntu-latest
+    env:
+      QUICKTYPE_REPO: Ding-Ding-Projects/quicktype
+      QUICKTYPE_COMMIT: 7c9fb264047670ad74806dc897b3fe993c25b742
+    steps:
+      - name: Restore the built studio
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: quicktype-studio
+          key: quicktype-studio-${{ env.QUICKTYPE_COMMIT }}-1
+
+      - uses: actions/checkout@v4
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          repository: ${{ env.QUICKTYPE_REPO }}
+          ref: ${{ env.QUICKTYPE_COMMIT }}
+          path: quicktype
+
+      - uses: actions/setup-node@v4
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          node-version-file: quicktype/.nvmrc
+
+      - name: Build the browser edition
+        if: steps.cache.outputs.cache-hit != 'true'
+        working-directory: quicktype
+        run: |
+          npm ci
+          npm run build --workspace quicktype-core --workspace quicktype-graphql-input --workspace quicktype-typescript-input
+          npm ci --prefix studio
+          cd studio
+          STUDIO_EDITION=browser STUDIO_OUT="$GITHUB_WORKSPACE/quicktype-studio" node node_modules/vite/bin/vite.js build
+          version=$(node -p "require('./package.json').version")
+          printf '%s · %s' "$version" "${QUICKTYPE_COMMIT:0:7}" > "$GITHUB_WORKSPACE/quicktype-studio/STUDIO_VERSION.txt"
+
+      - name: Check the studio is complete and self-contained
+        run: |
+          test -f quicktype-studio/index.html
+          grep -q 'name="studio-edition" content="browser"' quicktype-studio/index.html
+          if grep -rlE 'https?://(fonts\.googleapis|cdn\.|unpkg)' quicktype-studio; then echo "The studio loads something from the web"; exit 1; fi
+          du -sh quicktype-studio
+          find quicktype-studio -type f | wc -l
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quicktype-studio
+          path: quicktype-studio
+          retention-days: 7
+
   windows:
+    needs: quicktype
     runs-on: windows-latest
     outputs:
       version: ${{ steps.ver.outputs.version }}
@@ -60,6 +114,12 @@ jobs:
           path: .deps/cache
           key: deps-${{ hashFiles('deps/manifest.json') }}
 
+      - name: Fetch quicktype Studio
+        uses: actions/download-artifact@v4
+        with:
+          name: quicktype-studio
+          path: .deps/quicktype-studio
+
       - name: Check the clipboard detectors and extensions
         shell: pwsh
         run: dotnet run --project tests/SmartTests -c Release
@@ -77,6 +137,13 @@ jobs:
           $exe = Get-Item out/MonitoringTools.exe
           Write-Host ("MonitoringTools.exe is {0:N1} MB" -f ($exe.Length / 1MB))
           Get-ChildItem .deps/ffmpeg | Format-Table Name, Length
+          $qt = @(Get-ChildItem -Recurse -File .deps/quicktype-studio -ErrorAction SilentlyContinue)
+          Write-Host ("quicktype Studio: {0} files, {1:N1} MB" -f $qt.Count, (($qt | Measure-Object Length -Sum).Sum / 1MB))
+          if (-not (Test-Path .deps/quicktype-studio/index.html)) { throw "quicktype Studio was not fetched" }
+          # A new package changes the lock file during restore; show the entry so it can be committed.
+          git diff --exit-code -- src/MonitoringTools/packages.lock.json
+          if ($LASTEXITCODE -ne 0) { Write-Host "::warning::packages.lock.json changed during restore; commit the entry shown above." }
+          $global:LASTEXITCODE = 0
 
       - name: Render screenshots
         id: shots
@@ -177,7 +244,7 @@ jobs:
       # breakpoint overrides reach the CSS and clearing them removes them; unsafe markup never reaches the site; undo and
       # redo; a save and load round trip; the preview serves pages on 127.0.0.1 only; every palette element builds. Then the
       # profile folder choice: bad folders refused, a copy checked file by file, the old folder untouched, the pointer kept.
-      - name: Check the web studio, its hosting machines and the profile folders
+      - name: Check the web studio, its hosting machines, quicktype Studio and the profile folders
         id: webstudio
         shell: pwsh
         run: |
@@ -188,7 +255,7 @@ jobs:
           $r = Get-Content webstudio/selftest.json -Raw | ConvertFrom-Json
           foreach ($c in $r.results) { Write-Host ("{0}  {1}: {2}" -f $(if ($c.Pass) { 'pass' } else { 'FAIL' }), $c.Name, $c.Detail) }
           Write-Host "Passed: $($r.passed). Failed: $($r.failed)."
-          if ($r.failed -gt 0 -or $r.passed -lt 32) { throw "Web studio checks failed: $($r.failed) of $($r.passed + $r.failed); see selftest.json in the webstudio artifact." }
+          if ($r.failed -gt 0 -or $r.passed -lt 36) { throw "Web studio checks failed: $($r.failed) of $($r.passed + $r.failed); see selftest.json in the webstudio artifact." }
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -501,7 +568,7 @@ jobs:
           if (-not $pushed) { throw "Push to main failed after retries" }
 
   pages:
-    needs: windows
+    needs: [quicktype, windows]
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     # A manual run on main redeploys the site alone; it never cuts a release.
     # Pages must be switched on once in the repository settings (Source: GitHub Actions).
@@ -519,6 +586,12 @@ jobs:
           name: screenshots
           path: site-screenshots
 
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: quicktype-studio
+          path: site-quicktype
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -531,6 +604,7 @@ jobs:
           node scripts/build-site.mjs
         env:
           SITE_SCREENSHOTS: ${{ github.workspace }}/site-screenshots
+          SITE_QUICKTYPE: ${{ github.workspace }}/site-quicktype
 
       - uses: actions/configure-pages@v5
 

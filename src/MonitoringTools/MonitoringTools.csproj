@@ -54,6 +54,11 @@
     <EmbeddedResource Include="..\..\README.md" LogicalName="docs/README.md" />
   </ItemGroup>
 
+  <!-- quicktype Studio's browser edition, built from a pinned commit by the build workflow (absent in builds without that step). -->
+  <ItemGroup>
+    <EmbeddedResource Include="$(DepsDir)quicktype-studio\**\*" LogicalName="quicktype/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <!-- The appliance kit the web studio writes next to each appliance build and runs with Docker. -->
   <ItemGroup>
     <EmbeddedResource Include="..\..\appliance\**\*" LogicalName="appliance/%(RecursiveDir)%(Filename)%(Extension)" />
@@ -72,5 +77,6 @@
   <ItemGroup>
     <PackageReference Include="YamlDotNet" Version="16.3.0" />
     <PackageReference Include="ZXing.Net" Version="0.16.10" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
   </ItemGroup>
 </Project>
