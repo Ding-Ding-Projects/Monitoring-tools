@@ -67,7 +67,7 @@ namespace MonitoringTools.UI.WebStudio
         {
             Title = "Web studio";
             Width = Math.Min(1400, Ui.WorkArea.Width - 40); Height = Math.Min(900, Ui.WorkArea.Height - 40);
-            MinWidth = 720; MinHeight = 520;
+            MinWidth = Math.Min(720, Ui.WorkArea.Width - 40); MinHeight = Math.Min(520, Ui.WorkArea.Height - 40);
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             Background = Ui.Res("B.Window");
             AutomationProperties.SetName(this, "Web studio");
