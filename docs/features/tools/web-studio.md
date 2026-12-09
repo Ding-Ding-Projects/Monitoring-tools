@@ -135,6 +135,9 @@ boots it with UEFI and with BIOS on every change.
 
 ## Deploy to AWS
 
+See the [HTTP interfaces guide](appliance-http.md) for checking the generated site's health and the appliance's
+sign-in state with the supplied Postman collection.
+
 Choose **AWS container service** in Deploy and press **Start the AWS wizard**. It needs Docker and the AWS command line
 (`winget install Amazon.AWSCLI`).
 

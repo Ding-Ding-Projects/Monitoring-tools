@@ -16,6 +16,9 @@ checked; anything unchecked is labelled.
   deployed-site verification remain pending.
 - The test machine screenshot action checks that its requested output file exists and is nonempty before reporting
   success. It uses the selected output path directly. A real hypervisor screenshot remains to be verified.
+- The Postman collection covers all seven appliance sign-in routes and generated-site health. The site and offline
+  documentation build include the downloadable collection and a guide. The local site build resolved all 148 pages;
+  eight sign-in handler tests passed using a Linux test binary on WSL.
 
 ### Sweep fixes, web studio, page template and profile folders (2026-12-08)
 

@@ -38,7 +38,7 @@ export function plainText(md) {
     .trim();
 }
 
-// ctx.resolveLink(url) -> { href, external } ; ctx.resolveImage(url) -> src
+// ctx.resolveLink(url) -> { href, external, download } ; ctx.resolveImage(url) -> src
 export function inline(src, ctx) {
   const codes = [];
   let s = src.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
@@ -49,7 +49,8 @@ export function inline(src, ctx) {
     const r = ctx.resolveLink(url.replace(/&amp;/g, '&'));
     const extra = r.external ? ' rel="noopener noreferrer"' : '';
     const cls = r.source ? ' class="source-link"' : '';
-    return `<a href="${esc(r.href)}"${extra}${cls}>${text}</a>`;
+    const download = r.download ? ' download' : '';
+    return `<a href="${esc(r.href)}"${extra}${cls}${download}>${text}</a>`;
   });
   s = s.replace(/&lt;(https?:\/\/[^\s&]+)&gt;/g, '<a href="$1" rel="noopener noreferrer">$1</a>');
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');

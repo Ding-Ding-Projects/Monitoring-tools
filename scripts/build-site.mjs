@@ -24,6 +24,8 @@ if (argPdf > 0 && (!process.argv[argPdf + 1] || process.argv[argPdf + 1].startsW
 const pdfFile = argPdf > 0 ? path.resolve(root, process.argv[argPdf + 1]) : null;
 const releasedPdf = process.env.SITE_GUIDE_PDF;
 const PDF_ASSET = 'MonitoringTools-Guide.pdf';
+const API_COLLECTION_SOURCE = 'docs/api/MonitoringTools.postman_collection.json';
+const API_COLLECTION_DOWNLOAD = 'downloads/MonitoringTools.postman_collection.json';
 const srcDir = path.join(root, 'site', 'src');
 const docsDir = path.join(root, 'docs', 'features');
 const REPO = 'Ding-Ding-Projects/Monitoring-tools';
@@ -230,6 +232,7 @@ function makeCtx(doc) {
       const target = posix.normalize(posix.join(dirOfSrc, p));
       const linked = docs.get(target) ?? (doc.category.slug === WIKI ? docs.get(`${target}.md`) : undefined);
       if (linked) return { href: relUrl(doc.page, linked.page) + (hash ? '#' + hash : '') };
+      if (target === API_COLLECTION_SOURCE) return { href: relUrl(doc.page, API_COLLECTION_DOWNLOAD), download: true };
       if (target.startsWith('docs/screenshots/')) return { href: relUrl(doc.page, 'screenshots/' + posix.basename(target)) };
       if (target.endsWith('.md') && target.startsWith('docs/')) { brokenLinks.push(`${doc.repo}: link to unknown article ${url}`); return { href: '#' }; }
       const kind = p.endsWith('/') || !posix.extname(target) ? 'tree' : 'blob';
@@ -908,6 +911,7 @@ fs.mkdirSync(outDir, { recursive: true });
 copyDir(path.join(srcDir, 'fonts'), path.join(outDir, 'fonts'));
 for (const f of ['style.css', 'app.js', 'favicon.svg', 'social-preview.png']) fs.copyFileSync(path.join(srcDir, f), path.join(outDir, f));
 writeOut('tokens.css', tokensCss());
+writeOut(API_COLLECTION_DOWNLOAD, read(path.join(root, API_COLLECTION_SOURCE)));
 if (releasedPdf) {
   const data = fs.readFileSync(releasedPdf);
   if (data.length < 1024 || data.toString('ascii', 0, 5) !== '%PDF-') fail('the released documentation guide is not a PDF');

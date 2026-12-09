@@ -1,0 +1,84 @@
+{
+  "info": {
+    "name": "Monitoring Tools HTTP interfaces",
+    "description": "Monitoring Tools appliance interfaces. Set loginBaseUrl to your appliance sign-in service. Run the read-only requests first and run a session action only when you intend its effect.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "loginBaseUrl",
+      "value": "http://127.0.0.1:8099",
+      "type": "string",
+      "description": "Use the deployed Tailscale sign-in service origin, with its port and no trailing slash."
+    },
+    {
+      "key": "appBaseUrl",
+      "value": "http://127.0.0.1:8080",
+      "type": "string",
+      "description": "Use the origin of the generated site, including its port if it has one."
+    }
+  ],
+  "item": [
+    {
+      "name": "Appliance sign-in service",
+      "item": [
+        {
+          "name": "Open the sign-in page",
+          "request": { "method": "GET", "url": "{{loginBaseUrl}}/" }
+        },
+        {
+          "name": "Read the sign-in page script",
+          "request": { "method": "GET", "url": "{{loginBaseUrl}}/app.js" }
+        },
+        {
+          "name": "Check service health",
+          "request": { "method": "GET", "url": "{{loginBaseUrl}}/health" }
+        },
+        {
+          "name": "Read sign-in state",
+          "request": { "method": "GET", "url": "{{loginBaseUrl}}/api/state" }
+        },
+        {
+          "name": "Session actions",
+          "item": [
+            {
+              "name": "Start sign-in",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "X-Sign-In-Page", "value": "1" }],
+                "url": "{{loginBaseUrl}}/api/start",
+                "description": "Starts browser-based sign-in. Read the state request for the sign-in link."
+              }
+            },
+            {
+              "name": "Cancel sign-in",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "X-Sign-In-Page", "value": "1" }],
+                "url": "{{loginBaseUrl}}/api/cancel"
+              }
+            },
+            {
+              "name": "Sign out of the tailnet",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "X-Sign-In-Page", "value": "1" }],
+                "url": "{{loginBaseUrl}}/api/signout",
+                "description": "Disconnects the appliance from the tailnet. The owner signs in again to restore connectivity."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Generated site",
+      "item": [
+        {
+          "name": "Check generated site health",
+          "request": { "method": "GET", "url": "{{appBaseUrl}}/health" }
+        }
+      ]
+    }
+  ]
+}
