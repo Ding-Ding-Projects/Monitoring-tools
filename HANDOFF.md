@@ -25,6 +25,9 @@ checked; anything unchecked is labelled.
 - The current-host native run produced 279 PNGs before `TestMachinesWindow.NewMachineView()` applied a `TextBox`
   style to a `PasswordBox`. The run exited without its final index. Repair the style assignment before retrying
   the full native viewport and language sweep.
+- Native evidence from the current host and hosted build was retained as two separate partial sets of 279 and 286
+  PNGs, respectively. The [public evidence gallery](https://ding-ding-projects.github.io/monitoring-tools-evidence/)
+  publishes reviewed originals and is linked from the source README.
 
 ### Sweep fixes, web studio, page template and profile folders (2026-12-08)
 
