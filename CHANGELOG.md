@@ -4,10 +4,12 @@ Generated from Git history by `node scripts/changelog.mjs`; do not edit by hand.
 that landed since the previous release tag, newest first. Dim sum code names appear in the release notes of
 releases published after that feature was added.
 
-## Unreleased
+## 1.0.83 (2026-12-08)
 
-Commits after v1.0.82, up to `3abe027`.
+[Release page](https://github.com/Ding-Ding-Projects/Monitoring-tools/releases/tag/v1.0.83)
 
+- Auto commit 2026-12-09 04:10:49.717Z ([`eb3046d`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/eb3046dfee8ed0757582bcbfee87cd2802e00bc4))
+- Record v1.0.82 figures and changelog ([`52aef25`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/52aef25f82d303b7db669d48a7bac7e55b0e77b5))
 - Record v1.0.81 figures and changelog ([`3abe027`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/3abe0276ba0cec8783d9b3e2f1b34f3167b1684a))
 - Keep the design board generators and the browser studio checks in the repository [skip ci] ([`5edfa0e`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/5edfa0ebb38587e2fd576f87928ea6d7aeecfdde))
 
