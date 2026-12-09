@@ -4,6 +4,17 @@ Generated from Git history by `node scripts/changelog.mjs`; do not edit by hand.
 that landed since the previous release tag, newest first. Dim sum code names appear in the release notes of
 releases published after that feature was added.
 
+## 1.0.84 (2026-12-09)
+
+[Release page](https://github.com/Ding-Ding-Projects/Monitoring-tools/releases/tag/v1.0.84)
+
+- Link the reviewed screenshot gallery and refresh handoff ([`b82ac57`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/b82ac573f90178603d57519c7608349118c36fea))
+- Add guided documentation tours and preserve verification ([`5589fd5`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/5589fd5f5658c9a062d23c5988ce4a56983b59de))
+- Document the appliance and generated-site HTTP interfaces ([`b544afd`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/b544afd6449566ab3dfe5f397710ab50fb92acd7))
+- Verify build inputs before PowerShell modules are loaded ([`f5f0812`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/f5f0812c1e9d382af015f24ddbb8f868c5d5f178))
+- Build wiki pages and a phone-size documentation guide ([`35913ba`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/35913ba77ab4e569b7c9119400d48191bf2219e5))
+- Record v1.0.83 figures and changelog ([`c2cd687`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/c2cd687c3312b73a431ca374e9eec03e124d591b))
+
 ## 1.0.83 (2026-12-08)
 
 [Release page](https://github.com/Ding-Ding-Projects/Monitoring-tools/releases/tag/v1.0.83)
