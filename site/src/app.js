@@ -67,6 +67,7 @@
   /* ---------- language modes and the two humour sliders ---------- */
   var T = {
     'skip': '跳去內容', 'nav.home': '主頁', 'nav.docs': '說明', 'nav.wiki': '維基', 'nav.guide': '下載 PDF 指南', 'nav.diagram': '點樣運作', 'nav.shots': '相簿', 'nav.status': '進度', 'nav.settings': '設定',
+    'nav.tour': '開始導覽', 'tour.history': '互動導覽',
     'lang.both': '雙語', 'search.label': '搜尋網站', 'search.builder': '正則', 'hero.live': 'Windows 10 同 11 用', 'hero.a': '部電腦，', 'hero.b': '靜靜雞睇實。',
     'hero.lead': '一個托盤小程式：話你知啱啱複製咗乜、點解斷咗網，仲可以將複製嘅路徑加個 :mp4 變成轉好嘅檔案。', 'hero.download': '下載安裝程式', 'hero.docs': '睇說明',
     'hero.boundary': '呢個網站只係介紹同下載個程式，佢唔係個程式本身，亦唔會喺你部電腦度行任何嘢。', 'stats.areas': '範疇', 'stats.articles': '篇文章', 'stats.net': '要唔要上網', 'stats.never': '唔使',
@@ -90,6 +91,7 @@
     $all('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false'); });
     var fs = $('#fun-sample');
     if (fs) { var en = JOKES.en[prefs.funEn], yu = JOKES.yue[prefs.funYue]; fs.innerHTML = lang === 'yue' ? '<span lang="yue">' + esc(yu) + '</span>' : lang === 'both' ? esc(en) + '<span class="both" lang="yue">' + esc(yu) + '</span>' : esc(en); }
+    if (window.SITE.pageGuide) window.SITE.pageGuide.refresh();
   }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-lang]'); if (b) setPref('lang', b.getAttribute('data-lang')); });
 
@@ -927,4 +929,8 @@
   initPalette(); initTabs(); initContextMenu(); initLocks(); initAuthenticator(); initMotion(); initPanels(); initDiagram(); initDimSum(); initSettingsReports();
   initBase64(); initFolds();
   sizer($('#builder'), 'builder', 320, 200); sizer($('#sheet .sheet'), 'sheet', 300, 160);
+  if (window.SITE.installPageTour) {
+    window.SITE.pageGuide = window.SITE.installPageTour({ page: here, root: root, node: el, read: load, write: save, translate: tr });
+    window.SITE.actions.push({ get t() { return tr('Take a tour', '開始導覽'); }, run: window.SITE.pageGuide.start });
+  }
 })();

@@ -67,7 +67,7 @@ finished (a dropped item would be struck through or moved to the last section wi
 
 - [ ] Web studio, second wave: 55 more elements (ready sections, widgets, smart-feature widgets such as pattern search, language, theme and motion switches, the command palette, a guided tour, toasts and live status), a right-click menu with every edit and submenus, reusable blocks, find and replace, page templates and page descriptions, in the app and on the project site (catalogue and assets drafted in `site/wip/studio-wave2/`; design board 8 in `design/web-studio/`)
 - [ ] Web studio projects as Git repositories: save points as commits, named versions, compare any two versions side by side in live previews with a change list, restore as a new commit, and a project manager with live previews; the same history and manager in the browser studio
-- [ ] Take a tour: an anchored coach card on the real control, a tour per page, resume, and Help, Settings and palette entries, in the app and on every project site page (designed in `design/guided-tour/`; the browser web studio has its own tour already)
+- [ ] Take a tour: the project site has the page coach card, keyboard navigation, saved progress in Settings, and a palette entry. Nine focused checks passed on the local build. The native control-centre tour, complete layout coverage, and live verification remain open. The design is in `design/guided-tour/`.
 
 ## Still to build from the shared app requirements
 

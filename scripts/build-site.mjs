@@ -414,6 +414,7 @@ function footer(page) {
       <li><a href="${r}docs/${STATUS_SLUG}/required-features.html" data-t="nav.status">Status</a></li>
       <li><a href="${r}screenshots/index.html" data-t="nav.shots">Gallery</a></li>
       <li><a href="${r}settings/index.html" data-t="nav.settings">Settings</a></li>
+      <li><button class="chip" type="button" data-open-page-tour data-t="nav.tour">Take a tour</button></li>
       <li><a href="${r}studio/index.html">Web studio</a></li>
       <li><a href="${r}base64/index.html">Base64</a></li>
       <li><a href="${REPO_URL}" rel="noopener noreferrer">Source on GitHub</a></li>
@@ -436,6 +437,7 @@ function footer(page) {
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot viewer" hidden><button class="icon-btn" id="lightbox-close" type="button" aria-label="Close the screenshot">${icon('M6 6l12 12M18 6L6 18', 22)}</button><img alt=""><p id="lightbox-cap"></p></div>
 <script>window.SITE_DISHES=${JSON.stringify(DISHES)};window.SITE_AREAS=${JSON.stringify(Object.fromEntries([...categories.map((c) => [c.slug, c.label]), ['home', 'Home'], ['docs', 'Docs'], ['shots', 'Gallery'], ['settings', 'Settings'], ['diagram', 'How it works']]))};</script>
 <script src="${r}search-index.js"></script>
+<script src="${r}page-tour.js"></script>
 <script src="${r}app.js"></script>`;
 }
 
@@ -662,6 +664,11 @@ function buildSettings() {
   <div class="set-search"><label class="sr-only" for="set-q">Search settings</label><input id="set-q" type="search" placeholder="Search settings" autocomplete="off"><button type="button" class="chip-btn mono" id="set-rx" aria-pressed="false" title="Regular expression">.*</button><span class="mono hint" id="set-count" role="status"></span></div></div>
   <div class="settings-grid">
     <div class="set-col">
+      <section class="panel set-group" aria-labelledby="g-tours">
+        <h2 class="tag" id="g-tours" data-t="tour.history">Guided tours</h2>
+        <div class="set-row" id="set-tours"><ul class="page-guide-progress" data-tour-history></ul></div>
+        <button class="chip" type="button" data-open-page-tour data-t="nav.tour">Take a tour</button>
+      </section>
       <section class="panel set-group" aria-labelledby="g-lang"><h2 class="tag" id="g-lang">Language and voice</h2>
         ${row('Language', 'Default English. Bilingual shows the Cantonese line under the English one. Articles stay in English.', `<div class="seg" role="group" aria-label="Language" data-feature="lang"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="yue" aria-pressed="false" lang="yue">廣東話</button><button type="button" data-lang="both" aria-pressed="false">Bilingual</button></div>`, 'set-lang')}
         ${row('English humour', '0 is plain. Default 2.', '<input type="range" min="0" max="5" step="1" id="fun-en" aria-label="English humour level"><output class="mono" for="fun-en" id="fun-en-v"></output>', 'set-fun-en')}
@@ -712,6 +719,7 @@ function buildDocsHome() {
   <h1>Documentation</h1>
   <p class="lead">Every feature has an article: what it does, how to set it up, how it fails, and how to check it worked. Start from a task, or browse a category.</p>
   ${releasedPdf ? `<p><a class="chip link" href="${relUrl(page, PDF_ASSET)}" download data-t="nav.guide">Download the PDF guide</a></p>` : ''}
+  <button class="chip" type="button" data-open-page-tour data-t="nav.tour">Take a tour</button>
   <h2>Start from a task</h2>
   <ul class="card-grid">${TASKS.map((t) => { const a = byKey.get(t.to); return `<li><a class="card task-card" href="${relUrl(page, a.page)}"><span class="eyebrow">${esc(a.category.label)}</span><h3>${esc(t.title)}</h3><p>${esc(a.excerpt)}</p></a></li>`; }).join('')}</ul>
   <h2>Browse by category</h2>
@@ -884,6 +892,8 @@ function tokensCss() {
 // present passes on a site with none, so each row names where the feature must appear and the build fails if it does
 // not. Features that cannot apply to a static site are listed in docs/features/app/project-site.md with the reason.
 const SITE_FEATURES = [
+  ['guided tour entry on every page', 'all', 'data-open-page-tour'],
+  ['saved guided-tour progress in Settings', 'settings/index.html', 'data-tour-history'],
   ['search bar with the anchored regex builder', 'all', 'data-feature="search-regex"'],
   ['three language modes', 'all', 'data-feature="lang"'],
   ['browser-style tab strip', 'all', 'data-feature="tabs"'],
@@ -909,7 +919,7 @@ const SITE_FEATURES = [
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
 copyDir(path.join(srcDir, 'fonts'), path.join(outDir, 'fonts'));
-for (const f of ['style.css', 'app.js', 'favicon.svg', 'social-preview.png']) fs.copyFileSync(path.join(srcDir, f), path.join(outDir, f));
+for (const f of ['style.css', 'app.js', 'page-tour.js', 'favicon.svg', 'social-preview.png']) fs.copyFileSync(path.join(srcDir, f), path.join(outDir, f));
 writeOut('tokens.css', tokensCss());
 writeOut(API_COLLECTION_DOWNLOAD, read(path.join(root, API_COLLECTION_SOURCE)));
 if (releasedPdf) {

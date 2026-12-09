@@ -23,6 +23,9 @@ published to GitHub Pages on every push to `main`.
 
 ## Moving around
 
+- **Take a tour.** Open the page's tour from its footer, Documentation, Settings, or the command palette. Each step
+  highlights a real control and explains how to use it. Back and Next move through the tour, Skip advances, and
+  Escape closes it. Settings lists the saved progress so you can resume a tour later in the same browser.
 - **Search.** The search bar on every page searches every article, section, setting and capture. `.*` switches to
   regular expressions and **Builder** opens the regex builder anchored to it, with tokens, flags, a test sample and
   a piece-by-piece explanation. Patterns run in your browser's JavaScript engine with a time limit; the app's own

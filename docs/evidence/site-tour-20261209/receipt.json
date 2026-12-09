@@ -1,0 +1,51 @@
+{
+  "checks": [
+    "start",
+    "next",
+    "keyboard-back",
+    "skip",
+    "escape",
+    "focus-return",
+    "resume",
+    "accessible-dialog",
+    "finish"
+  ],
+  "captures": [
+    {
+      "filename": "1440-dark-en.png",
+      "w": 1440,
+      "h": 1000,
+      "scale": 1,
+      "theme": "dark",
+      "lang": "en",
+      "sha256": "048585b2bd77bc598bd5076005511f3ca977405cfe5ff6c4a9cfaad8b89ba338"
+    },
+    {
+      "filename": "390-light-both.png",
+      "w": 390,
+      "h": 844,
+      "scale": 1.5,
+      "theme": "light",
+      "lang": "both",
+      "sha256": "db8d34e5e755ff274f51a2aea3244f7940c709aafd87a49696b9a176f3d26b7e"
+    },
+    {
+      "filename": "390-dark-yue.png",
+      "w": 390,
+      "h": 844,
+      "scale": 2,
+      "theme": "dark",
+      "lang": "yue",
+      "sha256": "c250d1268a172d73f6b5b4892095dc14a70237c57a8647ff606128b7d4ecbf42"
+    }
+  ],
+  "baseCommit": "b544afd6449566ab3dfe5f397710ab50fb92acd7",
+  "builtAssetHashes": {
+    "page-tour.js": "b83abd32eaabed5066ac811736c5c5cf117fd22c06d3c5d437078902a47d0930",
+    "app.js": "7ecd3ac5f9ba2db56305babe8c0cfbb1394fd38df915102d5f39f1b2fcce2486",
+    "style.css": "18a898d31ae70fdc73f29ca50398354e7a3a7ed39fc8a0f5a03fc433761a80b4",
+    "docs/index.html": "8156ace44fbaf15ec399cfdd53b35ed42facabbf64a72c77a16e5d2fd46ddc3a",
+    "settings/index.html": "86978d9fd2e942ae9212c0bf1f1d076575efaef89bd229128fb6d2fa2fa61c85"
+  },
+  "sourceKind": "generated documentation, isolated Edge guest profile, off-screen Windows desktop"
+}

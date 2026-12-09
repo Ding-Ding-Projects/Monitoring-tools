@@ -7,6 +7,12 @@ A small Windows background service with a tray icon and a modern, animated UI. I
 ![Clipboard toast](docs/screenshots/toast-link.png)
 ![Control centre](docs/screenshots/control-overview.png)
 
+![Documentation tour highlighting the search controls](docs/evidence/site-tour-20261209/1440-dark-en.png)
+
+[Bilingual narrow view](docs/evidence/site-tour-20261209/390-light-both.png) ·
+[Cantonese narrow view](docs/evidence/site-tour-20261209/390-dark-yue.png) ·
+[Tour verification](docs/evidence/site-tour-20261209/README.md)
+
 **One-click packing:** copied paths, files and folders now offer **Pack to ZIP** and **Pack to VHDX**.
 The job starts directly in its own progress dialog. Compose startup now streams its stages,
 checks service health and offers previewed recovery actions.

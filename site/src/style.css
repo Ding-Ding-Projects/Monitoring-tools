@@ -10,6 +10,18 @@ body{margin:0;background:var(--ink);color:var(--on);font:400 1rem/1.6 Roboto,sys
 img{max-width:100%;height:auto}
 a{color:var(--a)}a:hover{color:var(--accent-2)}
 :focus-visible{outline:2px solid var(--a);outline-offset:3px;border-radius:8px}
+.page-guide-ring{position:fixed;z-index:96;border-radius:14px;box-shadow:0 0 0 3px var(--a),0 0 0 9999px rgba(3,6,5,.45);pointer-events:none;transition:all .22s var(--ease)}
+.page-guide{position:fixed;z-index:97;width:min(360px,calc(100% - 16px));max-height:calc(100% - 16px);overflow:auto;padding:16px 18px;border:1px solid var(--line);border-radius:22px;background:var(--s1);color:var(--on);box-shadow:0 18px 44px #0007}
+.page-guide-header,.page-guide-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.page-guide-header{justify-content:space-between}
+.page-guide-controls{justify-content:flex-end;margin-top:12px}
+.page-guide h2{font-size:1.25rem;letter-spacing:0;line-height:1.2;margin:0 0 8px}
+.page-guide p{margin:0 0 8px}
+.page-guide .page-guide-count{margin:0;color:var(--a);font-size:.8rem;font-weight:700}
+.page-guide button{min-height:48px;min-width:48px}
+.page-guide .page-guide-next{background:var(--a);color:var(--on-accent);font-weight:700}
+.page-guide-progress{list-style:none;padding:0;margin:0}
+.page-guide-progress li{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding-block:6px}
 code,kbd,pre,.mono{font-family:"Roboto Mono",ui-monospace,monospace}
 h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0 0 .5em}
 h1{font-size:clamp(2.6rem,6vw,5.4rem);font-weight:700;letter-spacing:-.045em;line-height:.95}

@@ -19,6 +19,12 @@ checked; anything unchecked is labelled.
 - The Postman collection covers all seven appliance sign-in routes and generated-site health. The site and offline
   documentation build include the downloadable collection and a guide. The local site build resolved all 148 pages;
   eight sign-in handler tests passed using a Linux test binary on WSL.
+- The site tour passed nine focused checks on the built documentation in an isolated Edge window on a hidden desktop.
+  Three reviewed images are recorded in `docs/evidence/site-tour-20261209/`. The native control-centre tour, full
+  viewport and display-scale matrix, and verification of the deployed site remain open.
+- The current-host native run produced 279 PNGs before `TestMachinesWindow.NewMachineView()` applied a `TextBox`
+  style to a `PasswordBox`. The run exited without its final index. Repair the style assignment before retrying
+  the full native viewport and language sweep.
 
 ### Sweep fixes, web studio, page template and profile folders (2026-12-08)
 
