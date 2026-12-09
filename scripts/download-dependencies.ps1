@@ -15,6 +15,7 @@ param([switch]$Silent, [switch]$SkipSdk)
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+. (Join-Path $PSScriptRoot 'file-digest.ps1')
 if ($env:SILENT -eq '1') { $Silent = $true }
 
 $root = Split-Path -Parent $PSScriptRoot
@@ -66,7 +67,7 @@ foreach ($dep in $manifest.dependencies) {
             Move-Item -Force "$archive.part" $archive
         }
 
-        $digest = (Get-FileHash -Algorithm SHA256 $archive).Hash.ToLowerInvariant()
+        $digest = Get-Sha256Digest $archive
         if (-not $dep.sha256) {
             Write-Host "PIN $($dep.name) asset=$($asset.name) sha256=$digest"
             throw "No sha256 is recorded for $($dep.name) in deps/manifest.json. Record the value printed above, then run again."

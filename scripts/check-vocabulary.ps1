@@ -16,6 +16,7 @@
 [CmdletBinding()]
 param([switch]$Renew)
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'file-digest.ps1')
 
 # Where the maintainer's instructions live is machine state, never repository content:
 # the UH_HOME environment variable, or the path stored in ~/.agents/uh-home.txt.
@@ -35,7 +36,7 @@ if (-not $dictionary) {
     exit 0
 }
 
-$digest = (Get-FileHash -Algorithm SHA256 $dictionary).Hash.ToLowerInvariant()
+$digest = Get-Sha256Digest $dictionary
 $lockDir = Join-Path $home_ '.agents/vocabulary-locks'
 $lock = Join-Path $lockDir 'monitoring-tools.lock'
 if ((Test-Path $lock) -and ((Get-Content $lock -Raw).Trim() -eq $digest)) {
