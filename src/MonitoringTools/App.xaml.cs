@@ -101,6 +101,7 @@ namespace MonitoringTools
             Net.Start();
             PublicIp.Start();
             Health.Alert += OnHealthAlert;
+            Health.Recovered += OnHealthRecovered;
             Health.Sampled += ShowDeferredHealth;   // a held warning opens once game mode or the snooze ends
             Health.Start();
             StartCleanMess();                // "Did you clean the mess yet?" at most once every three hours
@@ -364,6 +365,12 @@ namespace MonitoringTools
                 alert.Kind == Core.Health.HealthKind.LowDisk ? alert.Drive.Display : alert.Value.ToString("0.#"));
             if (ShouldSuppress) { _healthDeferred[alert.Key] = alert; return; }   // game mode or a snooze: shown when it ends
             ShowHealthAlert(alert);
+        }
+
+        private void OnHealthRecovered(string key)
+        {
+            _healthDeferred.Remove(key);
+            if (_healthDialogs.TryGetValue(key, out var dialog)) dialog.Close();
         }
 
         private void ShowDeferredHealth()

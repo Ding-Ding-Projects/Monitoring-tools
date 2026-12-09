@@ -29,6 +29,8 @@ namespace MonitoringTools.Core.Health
         public event Action Sampled;
         /// <summary>Raised on the UI thread when a warning should open.</summary>
         public event Action<HealthAlert> Alert;
+        /// <summary>Raised on the UI thread when an alert's reading returns to normal.</summary>
+        public event Action<string> Recovered;
 
         public void Start()
         {
@@ -61,6 +63,7 @@ namespace MonitoringTools.Core.Health
                 if (_tick++ % 12 == 0) RefreshDrivesNow();
 
                 var alerts = new List<HealthAlert>();
+                var recoveries = new List<string>();
                 var set = Settings.Current;
                 if (set.HealthWatchEnabled)
                 {
@@ -71,8 +74,14 @@ namespace MonitoringTools.Core.Health
                     {
                         if (!on || value == null) return;
                         bool open;
+                        bool recovered;
                         DateTime since;
-                        lock (_rules) { open = _rules.Feed(key, value.Value, limit, now, hold, Snooze(key)); since = _rules.OverSince(key, now); }
+                        lock (_rules)
+                        {
+                            open = _rules.Feed(key, value.Value, limit, now, hold, Snooze(key), out recovered);
+                            since = _rules.OverSince(key, now);
+                        }
+                        if (recovered) recoveries.Add(key);
                         if (open) alerts.Add(new HealthAlert { Kind = kind, Key = key, Value = value.Value, Limit = limit, Sample = s, Since = since });
                     }
                     Check(set.CpuHotEnabled, KeyCpuHot, HealthKind.CpuHot, s.CpuTempC, set.CpuHotC, TimeSpan.FromSeconds(Math.Min(30, sustain.TotalSeconds)));
@@ -85,9 +94,11 @@ namespace MonitoringTools.Core.Health
                             if (set.LowDiskIgnored != null && set.LowDiskIgnored.Contains(d.Root, StringComparer.OrdinalIgnoreCase)) continue;
                             string key = KeyDiskPrefix + d.Root;
                             bool low = HealthRules.IsLow(d.FreeBytes, d.TotalBytes, set.LowDiskPercent, set.LowDiskGb);
-                            // fed as 1 (low) or 0 (fine) against a limit of 1, so the same latch and snooze rules apply
+                            // A healthy drive clears the latch as soon as either free-space limit is met.
                             bool open;
-                            lock (_rules) open = _rules.Feed(key, low ? 1 : -10, 1, now, TimeSpan.Zero, Snooze(key));
+                            bool recovered;
+                            lock (_rules) open = _rules.Feed(key, low ? 1 : 1 - HealthRules.Hysteresis, 1, now, TimeSpan.Zero, Snooze(key), out recovered);
+                            if (recovered) recoveries.Add(key);
                             if (open) alerts.Add(new HealthAlert { Kind = HealthKind.LowDisk, Key = key, Value = d.FreePercent, Limit = set.LowDiskPercent, Drive = d, Sample = s, Since = now });
                         }
                     }
@@ -95,6 +106,7 @@ namespace MonitoringTools.Core.Health
                 var app = System.Windows.Application.Current;
                 app?.Dispatcher.BeginInvoke(new Action(() =>
                 {
+                    foreach (var key in recoveries) Recovered?.Invoke(key);
                     Sampled?.Invoke();
                     foreach (var a in alerts) Alert?.Invoke(a);
                 }));

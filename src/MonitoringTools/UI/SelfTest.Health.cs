@@ -31,9 +31,13 @@ namespace MonitoringTools.UI
                 var hold = TimeSpan.Zero;
                 if (!r.Feed("ram", 95, 90, t0, hold, null)) return "did not open";
                 if (r.Feed("ram", 96, 90, t0.AddSeconds(5), hold, null)) return "opened twice for the same episode";
-                r.Feed("ram", 88, 90, t0.AddSeconds(10), hold, null);   // under the limit but inside the margin
+                r.Feed("ram", 88, 90, t0.AddSeconds(10), hold, null, out bool recovered);
+                if (recovered) return "reported recovery inside the margin";
                 if (r.Feed("ram", 95, 90, t0.AddSeconds(15), hold, null)) return "flapped back open without dropping by the margin";
-                r.Feed("ram", 80, 90, t0.AddSeconds(20), hold, null);   // clearly down
+                r.Feed("ram", 85, 90, t0.AddSeconds(20), hold, null, out recovered);
+                if (!recovered) return "did not report recovery at the margin";
+                r.Feed("ram", 80, 90, t0.AddSeconds(21), hold, null, out recovered);
+                if (recovered) return "reported recovery twice";
                 if (r.Feed("ram", 95, 90, t0.AddSeconds(25), hold, t0.AddHours(1))) return "opened while snoozed";
                 if (!r.Feed("ram", 95, 90, t0.AddHours(1).AddSeconds(1), hold, t0.AddHours(1))) return "did not open after the snooze ended";
                 return null;

@@ -34,11 +34,15 @@ namespace MonitoringTools.Core.Health
 
         /// <summary>Feeds one reading. Returns true when the warning for <paramref name="key"/> should open now.</summary>
         public bool Feed(string key, double value, double limit, DateTime now, TimeSpan sustain, DateTime? snoozedUntil)
+            => Feed(key, value, limit, now, sustain, snoozedUntil, out _);
+
+        internal bool Feed(string key, double value, double limit, DateTime now, TimeSpan sustain, DateTime? snoozedUntil, out bool recovered)
         {
+            recovered = false;
             if (value < limit)
             {
                 _overSince.Remove(key);
-                if (value <= limit - Hysteresis) _latched.Remove(key);
+                if (value <= limit - Hysteresis) recovered = _latched.Remove(key);
                 return false;
             }
             if (!_overSince.TryGetValue(key, out var since)) { since = now; _overSince[key] = now; }
