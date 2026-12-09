@@ -19,13 +19,27 @@ namespace MonitoringTools.UI
         private string _forgeFolder;
         private ForgeKind _forgeKind = ForgeKind.GitHub;
 
-        // The tools page: drawing and annotation, Base64 beside a file, publishing a folder to GitHub, and the external editor.
+        // The tools page serves three sub-pages of the grouped rail: Files and media > Draw, Files and media > Base64, and Automation > Code and GitHub
+        // (publish, clone and the external editor).
         private FrameworkElement ToolsPage()
         {
-            var root = PageRoot("Tools", "Draw, publish and edit",
-                "Annotate pictures, write Base64 beside a file, publish a folder to GitHub and choose which editor opens your files. Each control says what it does and what it starts as.");
-            root.Children.Add(ToolsDrawCard());
-            root.Children.Add(ToolsBase64Card());
+            switch (_subKey)
+            {
+                case "files.draw":
+                {
+                    var draw = PageRoot("Files and media", "Draw", "Annotate pictures on a native drawing board, or start with a blank one. Each control says what it does and what it starts as.");
+                    draw.Children.Add(ToolsDrawCard());
+                    return draw;
+                }
+                case "files.base64":
+                {
+                    var b64 = PageRoot("Files and media", "Base64", "Write Base64 beside a file, and bring the original back from it. Every result is checked before it counts and can be undone.");
+                    b64.Children.Add(ToolsBase64Card());
+                    return b64;
+                }
+            }
+            var root = PageRoot("Tools", "Publish and edit",
+                "Publish a folder to GitHub, clone repositories and choose which editor opens your files. Each control says what it does and what it starts as.");
             root.Children.Add(ToolsPublishCard());
             root.Children.Add(ToolsCloneCard());
             root.Children.Add(ToolsEditorCard());

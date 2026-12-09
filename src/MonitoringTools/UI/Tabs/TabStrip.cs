@@ -821,6 +821,29 @@ namespace MonitoringTools.UI.Tabs
             bool over = IsVertical ? sv.ExtentHeight > sv.ViewportHeight + 0.5 : sv.ExtentWidth > sv.ViewportWidth + 0.5;
             _moreBtn.Visibility = over ? Visibility.Visible : Visibility.Collapsed;
             if (over) AutomationProperties.SetName(_moreBtn, F("More tabs, {0} hidden", HiddenTabs().Count));
+            ApplyEdgeFade(sv, over);
+        }
+
+        // Fades the edge of the strip where more tabs sit out of view, so a cut-off tab reads as
+        // "there is more this way" instead of a broken label.
+        private void ApplyEdgeFade(ScrollViewer sv, bool over)
+        {
+            bool v = IsVertical;
+            double len = v ? sv.ActualHeight : sv.ActualWidth;
+            if (!over || len < 80) { sv.OpacityMask = null; return; }
+            double offset = v ? sv.VerticalOffset : sv.HorizontalOffset;
+            double extent = v ? sv.ExtentHeight : sv.ExtentWidth;
+            double view = v ? sv.ViewportHeight : sv.ViewportWidth;
+            bool before = offset > 0.5, after = offset + view < extent - 0.5;
+            if (!before && !after) { sv.OpacityMask = null; return; }
+            double f = Math.Min(0.25, 36 / len);
+            var brush = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = v ? new Point(0, 1) : new Point(1, 0) };
+            brush.GradientStops.Add(new GradientStop(before ? Colors.Transparent : Colors.Black, 0));
+            brush.GradientStops.Add(new GradientStop(Colors.Black, before ? f : 0));
+            brush.GradientStops.Add(new GradientStop(Colors.Black, after ? 1 - f : 1));
+            brush.GradientStops.Add(new GradientStop(after ? Colors.Transparent : Colors.Black, 1));
+            brush.Freeze();
+            sv.OpacityMask = brush;
         }
 
         private void OpenMoreMenu()

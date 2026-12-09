@@ -170,6 +170,7 @@ namespace MonitoringTools.UI
         private static void B64Fill(StackPanel list, TextBlock status)
         {
             list.Children.Clear();
+            if (Base64Done.Count == 0) list.Children.Add(new TextBlock { Text = "Nothing converted yet. Drop a file above and its result shows here, with Show and Undo.", Style = Ui.Style("T.Body"), Foreground = Ui.Res("B.TextMute"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 4), Tag = "state-empty" });
             foreach (var (r, entry) in Base64Done)
             {
                 var row = new Border { CornerRadius = new CornerRadius(14), Padding = new Thickness(14, 10, 8, 10), Margin = new Thickness(0, 0, 0, 6) };

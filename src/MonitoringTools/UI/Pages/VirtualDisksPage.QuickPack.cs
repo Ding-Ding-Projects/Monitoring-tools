@@ -85,12 +85,12 @@ namespace MonitoringTools.UI
                     p.Error = "D: is 3.2 GB short of the room the disk needs to grow. The new disk was detached and removed; your files were not touched.";
                     break;
             }
-            _pack = p;
+            _pack = p; ChooseSection("files.vdisks", "pack");
             Navigate("vdisks", animate: false);
         }
 
         /// <summary>For the self-test and the captures: clears the Quick pack card back to its drop zone.</summary>
-        internal void VdTestPackClear() { _pack = null; Navigate("vdisks", animate: false); }
+        internal void VdTestPackClear() { _pack = null; ChooseSection("files.vdisks", "pack"); Navigate("vdisks", animate: false); }
 
         private FrameworkElement VdQuickPackCard()
         {
@@ -168,7 +168,7 @@ namespace MonitoringTools.UI
             items = items.Where(i => File.Exists(i) || Directory.Exists(i.TrimEnd('\\'))).ToArray();
             if (items.Length == 0) { VdSay("Nothing to pack: the items are no longer there.", "B.Amber"); VdRefresh(); return; }
             var p = new PackRun { Items = items };
-            _pack = p;
+            _pack = p; ChooseSection("files.vdisks", "pack");
             VdRefresh();
             Task.Run(() =>
             {
@@ -398,8 +398,8 @@ namespace MonitoringTools.UI
                 }
                 var acts = new WrapPanel();
                 acts.Children.Add(Ui.Button("Show in folder", () => ActionProvider.Reveal(file), "Btn.Accent", Icons.Folder));
-                acts.Children.Add(Ui.Button("Open in the disk library", () => { _vdSelected = file; _pack = null; VdRefresh(); }, "Btn.Ghost"));
-                acts.Children.Add(Ui.Button("Attach now", async () => { _vdSelected = file; await VdRun(new DiskJob { Op = "attach", File = file }, info); }, "Btn.Ghost", Icons.Play));
+                acts.Children.Add(Ui.Button("Open in the disk library", () => { _vdSelected = file; _pack = null; ChooseSection("files.vdisks", "library"); VdRefresh(); }, "Btn.Ghost"));
+                acts.Children.Add(Ui.Button("Attach now", async () => { _vdSelected = file; ChooseSection("files.vdisks", "library"); await VdRun(new DiskJob { Op = "attach", File = file }, info); }, "Btn.Ghost", Icons.Play));
                 if (p.Phase == "partial") acts.Children.Add(Ui.Button("Pack again", () => StartPack(p.Items), "Btn.Ghost", Icons.Restart));
                 sp.Children.Add(acts);
             }

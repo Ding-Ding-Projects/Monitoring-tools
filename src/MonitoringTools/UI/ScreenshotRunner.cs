@@ -88,6 +88,16 @@ namespace MonitoringTools.UI
                     App.Current.Shutdown(0);
                     return;
                 }
+                if (Environment.GetEnvironmentVariable("MT_SHOTS_ONLY") == "pagesa")
+                {
+                    var pcc = new ControlCentreWindow { Width = 1180, Height = 820 };
+                    pcc.Show(); await Task.Delay(1200);
+                    await PagesAScenes(pcc);
+                    pcc.Close();
+                    File.WriteAllText(Path.Combine(_dir, "index.json"), JsonSerializer.Serialize(Index, new JsonSerializerOptions { WriteIndented = true }));
+                    App.Current.Shutdown(0);
+                    return;
+                }
                 if (Environment.GetEnvironmentVariable("MT_SHOTS_ONLY") == "redesign")
                 {
                     var rcc = new ControlCentreWindow { Width = 1180, Height = 820 };

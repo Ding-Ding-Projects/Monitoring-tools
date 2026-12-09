@@ -39,7 +39,7 @@ namespace MonitoringTools.UI
 
         private FrameworkElement VirtualDisksPage()
         {
-            var root = PageRoot("Virtual disks", "Virtual disks",
+            var root = PageRoot("Files and media", "Virtual disks",
                 "VHD, VHDX and VHD Set files, and ISO images. Every action says which way it ran and can copy the same steps as a script. Nothing here needs Hyper-V.");
             if (!OperatingSystem.IsWindows() || !VirtDisk.Available)
             {
@@ -48,20 +48,42 @@ namespace MonitoringTools.UI
                 root.Children.Add(Card(sp));
                 return root;
             }
-            root.Children.Add(VdRoutesRow());
-            root.Children.Add(VdQuickPackCard());
-            root.Children.Add(VdLibraryCard());
-            if (_vdSelected != null) root.Children.Add(VdDetailCard(_vdSelected));
-            root.Children.Add(VdCreateCard());
+            var section = AddSectionTabs(root, "files.vdisks", ("library", "Library"), ("pack", "Quick pack"), ("new", "New disk"), ("setup", "Setup"));
+            switch (section)
+            {
+                case "pack": root.Children.Add(VdQuickPackCard()); break;
+                case "new": root.Children.Add(VdCreateCard()); break;
+                case "setup": root.Children.Add(VdSetupCard()); break;
+                default:
+                    root.Children.Add(VdLibraryCard());
+                    if (_vdSelected != null) root.Children.Add(VdDetailCard(_vdSelected));
+                    break;
+            }
             return root;
         }
 
         private void VdRefresh() { if (_current == "vdisks") Navigate("vdisks", animate: false); }
 
+        /// <summary>The Setup section: which ways this computer can work with virtual disks, with a way to check again and to copy the check as a script.</summary>
+        private FrameworkElement VdSetupCard()
+        {
+            var sp = new StackPanel();
+            sp.Children.Add(CardTitle("Ways this computer can work with virtual disks", "Nothing here needs Hyper-V. Every action uses the Windows virtual disk service, and says which route it used."));
+            sp.Children.Add(VdRoutesRow());
+            var row = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
+            row.Children.Add(Ui.Button("Check again", () => { _vdRoutes = null; _vdProbing = null; VdRefresh(); }, "Btn.Ghost", Icons.Restart));
+            row.Children.Add(Ui.Button("Copy the check as a script", () => MonitoringTools.Clip.ClipboardWatcher.SetText(VdRoutesScript), "Btn.Ghost", Icons.Clipboard));
+            sp.Children.Add(row);
+            return SearchScope.SetItem(Card(sp), "virtual disks routes setup storage commands diskpart hyper-v check script");
+        }
+
+        /// <summary>The PowerShell line the routes check runs, so the same check can be run by hand.</summary>
+        private const string VdRoutesScript = "Get-Command Get-DiskImage, New-VHD -ErrorAction SilentlyContinue | ForEach-Object Name";
+
         /// <summary>For the self-test and the captures: shows the page with one disk chosen and one action panel open (or none).</summary>
         internal void VdTestShow(string selected, string action)
         {
-            _vdSelected = selected; _vdAction = action;
+            _vdSelected = selected; _vdAction = action; ChooseSection("files.vdisks", "library");
             Navigate("vdisks", animate: false);
         }
 
@@ -72,7 +94,7 @@ namespace MonitoringTools.UI
         internal static bool VdTestVolumesRead(string path) { lock (VdVolumes) return VdVolumes.ContainsKey(path); }
 
         /// <summary>For the captures: starts the New virtual disk card from these settings.</summary>
-        internal void VdTestNew(DiskJob job) { _vdNew = job; Navigate("vdisks", animate: false); }
+        internal void VdTestNew(DiskJob job) { _vdNew = job; ChooseSection("files.vdisks", "new"); Navigate("vdisks", animate: false); }
 
         private void VdSay(string text, string brush) { _vdResult = text; _vdResultBrush = brush; }
 
@@ -109,7 +131,7 @@ namespace MonitoringTools.UI
             try
             {
                 var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe")) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
-                foreach (var a in new[] { "-NoProfile", "-NonInteractive", "-Command", "Get-Command Get-DiskImage, New-VHD -ErrorAction SilentlyContinue | ForEach-Object Name" }) psi.ArgumentList.Add(a);
+                foreach (var a in new[] { "-NoProfile", "-NonInteractive", "-Command", VdRoutesScript }) psi.ArgumentList.Add(a);
                 using var p = Process.Start(psi);
                 var o = p.StandardOutput.ReadToEnd();
                 p.WaitForExit(20000);

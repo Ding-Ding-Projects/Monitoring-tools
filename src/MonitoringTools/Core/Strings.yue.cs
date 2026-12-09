@@ -475,6 +475,7 @@ namespace MonitoringTools.Core
             AddComingSoon(t);
             AddCommandLine(t);
             AddRedesign(t);
+            AddPagesA(t);
             return t;
         }
 

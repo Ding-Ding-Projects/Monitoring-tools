@@ -84,6 +84,7 @@ namespace MonitoringTools.UI
                 e.Handled = true;
                 VdAdd(disks);
                 VdSay(disks.Length == 1 ? "Added " + System.IO.Path.GetFileName(disks[0]) + " to the disk library." : $"Added {disks.Length} virtual disks to the disk library.", "B.Mint");
+                ChooseSection("files.vdisks", "library");
                 Navigate("vdisks");
             };
             App.History.Updated += () => { if ((_current == "history" || _current == "overview") && !SearchField.AnyActive) Navigate(_current, animate: false); };
@@ -186,7 +187,7 @@ namespace MonitoringTools.UI
                 var label = _sections[idx].Label;
                 _pageSearch = new SearchField("page:" + id, "Search " + label.ToLowerInvariant());
                 _pageSearch.SearchEverywhere = st => CommandPalette.OpenWith(st, this);
-                sp.Children.Insert(1, FoldableSearch(id, _pageSearch));
+                sp.Children.Insert(SearchInsertIndex(sp), FoldableSearch(id, _pageSearch));
                 SearchScope.Attach(sp, _pageSearch, id switch { "history" => "copies", "activity" => "entries", "shortcuts" => "shortcuts", _ => "settings and sections" });
             }
             else { _pageSearch = null; _unfoldSearch = null; }
@@ -463,11 +464,18 @@ namespace MonitoringTools.UI
 
         private FrameworkElement HistoryPage()
         {
-            if (ClipRepo.InUse) return RepoHistoryPage();
-            var root = PageRoot("Clipboard", "History", $"The last {Settings.Current.HistorySize} copies, kept in memory only. Quitting the app forgets them.");
+            bool repo = ClipRepo.InUse;
+            var root = PageRoot("Clipboard", "History", repo
+                ? "Every copy, kept in a Git repository on this computer. Each copy, edit, pin and removal is a commit, and there is no limit."
+                : $"The last {Settings.Current.HistorySize} copies, kept in memory only. Quitting the app forgets them. Turn on the repository under Repository to keep every copy.");
+            var section = repo
+                ? AddSectionTabs(root, "clipboard.history", ("copies", "All copies"), ("repo", "Repository"))
+                : AddSectionTabs(root, "clipboard.history", ("memory", "In memory"), ("repo", "Repository"));
+            if (section == "repo") { HistoryRepositorySection(root, repo); return root; }
+            if (repo) { HistoryCopiesSection(root); return root; }
             if (App.History.Items.Count == 0)
             {
-                var emptyNote = new StackPanel(); var emptyHead = Ui.Text(Core.Language.Headline("history.empty")); emptyHead.FontWeight = FontWeights.SemiBold; emptyHead.Margin = new Thickness(0, 0, 0, 4); emptyNote.Children.Add(emptyHead); emptyNote.Children.Add(Ui.Text("Nothing yet. Copy something and it shows up here.")); root.Children.Add(Card(emptyNote));
+                root.Children.Add(EmptyCard(Icons.Clipboard, Core.Language.Headline("history.empty"), "Nothing yet. Copy something and it shows up here.", "Check the toast settings", () => NavigateSub("clipboard.toasts")));
                 return root;
             }
             var list = new StackPanel();
@@ -591,10 +599,20 @@ namespace MonitoringTools.UI
 
         // -------------------------------------------------------------- clipboard settings
 
-        private FrameworkElement ClipboardPage()
+        private FrameworkElement ClipboardPage() => _subKey == "clipboard.sounds" ? ClipboardSoundsPage() : ClipboardToastsPage();
+
+        private FrameworkElement ClipboardToastsPage()
         {
             var s = Settings.Current;
-            var root = PageRoot("Clipboard", "Toasts", "What shows up in the corner when the clipboard changes.");
+            var root = PageRoot("Clipboard", "Toasts and behaviour", "What shows up in the corner when the clipboard changes, and when a copied install command runs by itself.");
+            var section = AddSectionTabs(root, "clipboard.toasts", ("toasts", "Toasts"), ("install", "Install commands"));
+            if (section == "install")
+            {
+                root.Children.Add(Card(InstallCommandsCard()));
+                return root;
+            }
+            if (!s.ClipboardEnabled)
+                root.Children.Add(StateBanner(Icons.Clipboard, "Clipboard toasts are off", "No card shows in the corner when you copy. The other switches below keep their values.", false, "Turn on toasts", () => { s.ClipboardEnabled = true; Settings.Save(); Navigate("clipboard", animate: false); }));
             var a = new StackPanel();
             a.Children.Add(Switch("Clipboard toasts", "Shows a small card in the corner for every copy. On by default.", s.ClipboardEnabled, v => s.ClipboardEnabled = v));
             a.Children.Add(Switch("Install results take over the screen", "Every installation that finishes or fails fills the screen: a short celebration that leaves by itself, or an alarm that stays until you dismiss it. Off, or in low stimulation or while a game runs, an ordinary notification is shown instead. On by default.", s.InstallTakeover, v => s.InstallTakeover = v));
@@ -603,25 +621,84 @@ namespace MonitoringTools.UI
             a.Children.Add(Switch("Skip password managers", "Copies the source app marks as private (password managers do this) never pop up or reach history. On by default.", s.IgnoreSensitiveSources, v => s.IgnoreSensitiveSources = v));
             a.Children.Add(Switch("Quick commands", "Runs :mp4, :push and your own shortcuts as soon as they land on the clipboard. On by default.", s.QuickCommandsEnabled, v => s.QuickCommandsEnabled = v));
             a.Children.Add(Number("Toast duration", "How long a toast stays on screen before it fades. Default: 3 s.", s.ToastSeconds, 1, 600, 0.5, v => s.ToastSeconds = v, "s", 1));
-            a.Children.Add(Switch("Keep every copy in a Git repository", "Commits each copy, edit, pin and removal to a local Git repository, with no limit. The History page then searches all of them. Copies marked as secrets stay out unless you allow them there. On by default.", s.ClipRepoEnabled, v => { s.ClipRepoEnabled = v; ClipRepo.Reload(); }));
-            a.Children.Add(Number("History size", "How many recent copies stay in memory for the toasts and the Overview. The Git repository keeps every copy whatever this says. Default: 50.", s.HistorySize, 5, 1000, 5, v => { s.HistorySize = (int)v; App.History.Trim(); }, "items"));
             root.Children.Add(Card(a));
-            root.Children.Add(Card(InstallCommandsCard()));
+            return root;
+        }
+
+        /// <summary>The media folder as it is set, without creating it, and whether the drive that holds it is there.</summary>
+        internal static (string Path, bool DriveMissing) MediaFolderState()
+        {
+            var s = Settings.Current;
+            var dir = string.IsNullOrWhiteSpace(s.MediaSaveFolder) ? System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Monitoring Tools") : s.MediaSaveFolder;
+            string rootDir = null;
+            try { rootDir = System.IO.Path.GetPathRoot(dir); } catch { }
+            bool missing = !string.IsNullOrEmpty(rootDir) && !System.IO.Directory.Exists(rootDir);
+            return (dir, missing);
+        }
+
+        /// <summary>How many saved pictures, sounds and text files the media folder holds. Null when it cannot be read.</summary>
+        internal static (int Images, int Audio, int Text)? MediaCounts(string dir)
+        {
+            try
+            {
+                if (!System.IO.Directory.Exists(dir)) return (0, 0, 0);
+                int img = 0, aud = 0, txt = 0;
+                foreach (var f in System.IO.Directory.EnumerateFiles(dir))
+                {
+                    var ext = System.IO.Path.GetExtension(f).ToLowerInvariant();
+                    if (MonitoringTools.Clip.ClipItem.ImageExt.Contains(ext)) img++;
+                    else if (MonitoringTools.Clip.ClipItem.AudioExt.Contains(ext)) aud++;
+                    else if (ext == ".txt" || ext == ".md") txt++;
+                }
+                return (img, aud, txt);
+            }
+            catch { return null; }
+        }
+
+        private FrameworkElement ClipboardSoundsPage()
+        {
+            var s = Settings.Current;
+            var root = PageRoot("Clipboard", "Sounds and media", "Short cues when an action finishes, and the folder where saved clipboard pictures, sounds and text go.");
+            root.MaxWidth = 1000;
+            var (mediaDir, driveMissing) = MediaFolderState();
+            if (driveMissing)
+                root.Children.Add(StateBanner(Icons.Folder, "The media folder is not available", "The drive that holds " + mediaDir + " is not connected. Nothing was moved or changed. Connect the drive, or choose a folder on another drive and press Save.", true));
+            if (!s.SoundsEnabled)
+                root.Children.Add(StateBanner(Icons.Audio, "Sound effects are off", "No cue plays when an action finishes, fails, or the connection changes. The volume below keeps its value.", false, "Turn on sound effects", () => { s.SoundsEnabled = true; Settings.Save(); Sounds.Play(Cue.Success); Navigate("clipboard", animate: false); }));
 
             var snd = new StackPanel();
             snd.Children.Add(CardTitle("Sound effects", "Short cues when an action finishes, fails, or the connection drops and returns. Quiet during Windows quiet time, presentations and games."));
             snd.Children.Add(Switch("Sound effects", "Plays a short cue when an action finishes or fails, or when the connection drops and returns. Quiet during Windows quiet time, presentations and games. On by default.", s.SoundsEnabled, v => { s.SoundsEnabled = v; if (v) Sounds.Play(Cue.Success); }));
             snd.Children.Add(Number("Volume", "How loud the cues are. This does not change the Windows volume. Default: 60 %.", Math.Round(s.SoundVolume * 100), 0, 100, 5, v => { s.SoundVolume = v / 100.0; Sounds.Play(Cue.Success); }, "%"));
+            var hear = new WrapPanel { Margin = new Thickness(0, 6, 0, 0), Tag = "hear-a-cue" };
+            AutomationProperties.SetName(hear, "Hear a cue");
+            foreach (var (label, cue) in new[] { ("Done", Cue.Complete), ("Failed", Cue.Warning), ("Offline", Cue.Warning), ("Back online", Cue.Restored) })
+            {
+                var c = cue;
+                var b = Ui.Button(label, () => Sounds.Play(c), "Btn.Chip", Icons.Audio);
+                b.Margin = new Thickness(0, 0, 8, 8);
+                b.IsEnabled = s.SoundsEnabled;
+                AutomationProperties.SetName(b, "Hear the " + label.ToLowerInvariant() + " cue");
+                b.ToolTip = s.SoundsEnabled ? "Plays the sound used when something is " + label.ToLowerInvariant() + "." : "Turn on sound effects to hear it.";
+                hear.Children.Add(b);
+            }
+            snd.Children.Add(hear);
             root.Children.Add(Card(snd));
 
             var m = new StackPanel();
             m.Children.Add(CardTitle("Media folder", "Saved clipboard images, audio and text go here."));
             var row = new WrapPanel();
-            var box = Input(s.ResolvedMediaFolder, 460);
+            var box = Input(mediaDir, 460);
             row.Children.Add(box);
-            row.Children.Add(Ui.Button("Save", () => { s.MediaSaveFolder = box.Text.Trim(); Settings.Save(); }, "Btn.Accent"));
-            row.Children.Add(Ui.Button("Open", () => ActionProvider.Shell(s.ResolvedMediaFolder)));
+            row.Children.Add(Ui.Button("Save", () => { s.MediaSaveFolder = box.Text.Trim(); Settings.Save(); Navigate("clipboard", animate: false); }, "Btn.Accent"));
+            var open = Ui.Button("Open", () => ActionProvider.Shell(s.ResolvedMediaFolder));
+            open.IsEnabled = !driveMissing;
+            row.Children.Add(open);
             m.Children.Add(row);
+            var counts = driveMissing ? null : MediaCounts(mediaDir);
+            m.Children.Add(Ui.Text(counts is { } c3
+                ? $"{c3.Images} {(c3.Images == 1 ? "picture" : "pictures")}, {c3.Audio} {(c3.Audio == 1 ? "sound" : "sounds")} and {c3.Text} text {(c3.Text == 1 ? "file" : "files")} saved here."
+                : "The saved files cannot be counted right now."));
             root.Children.Add(Card(m));
             return root;
         }
@@ -876,8 +953,13 @@ namespace MonitoringTools.UI
         private FrameworkElement NetworkPage()
         {
             var s = Settings.Current;
-            var root = PageRoot("Network", "Network and DNS", "The offline dialog stays on top until the line comes back or you dismiss it.");
-            root.Children.Add(PublicIpCard());
+            if (_subKey == "network.dns") return DnsPage();
+            var root = PageRoot("Network and system", "Internet", "The offline dialog stays on top until the line comes back or you dismiss it.");
+            var section = AddSectionTabs(root, "network.internet", ("connection", "Connection"), ("ip", "Public IP"));
+            if (section == "ip") { root.Children.Add(PublicIpCard()); return root; }
+            var net = App.Net?.Current;
+            if (net != null && !net.Online)
+                root.Children.Add(StateBanner(Icons.WifiOff, net.Headline ?? "No internet connection", (net.Explanation ?? "The last check did not reach the internet.") + " Your settings were not changed.", true, "Test now", () => App.Net.ProbeNow()));
             var a = new StackPanel();
             a.Children.Add(Switch("Network alerts", "Shows a dialog when the internet drops and keeps it up until the line returns or you dismiss it. On by default.", s.NetworkEnabled, v => s.NetworkEnabled = v));
             a.Children.Add(Number("Check every", "How often the connection is tested. A shorter time notices a drop sooner and makes slightly more small requests. Default: 3 s.", s.ProbeIntervalSeconds, 1, 3600, 1, v => s.ProbeIntervalSeconds = (int)v, "s"));
@@ -892,8 +974,13 @@ namespace MonitoringTools.UI
             }, "Btn.Ghost", Icons.Bolt));
             a.Children.Add(tools);
             root.Children.Add(Card(a));
+            return root;
+        }
 
-            // DNS profiles
+        private FrameworkElement DnsPage()
+        {
+            var s = Settings.Current;
+            var root = PageRoot("Network and system", "DNS", "Choose which DNS servers this computer uses. Switching needs administrator rights: one prompt, or none when the service runs elevated.");
             var d = new StackPanel();
             var active = DnsSwitcher.ActiveProfileName();
             d.Children.Add(CardTitle("DNS profiles", $"Now using {active ?? "unknown"} ({DnsSwitcher.CurrentServers()}). Switching needs admin rights: one prompt, or none when the service runs elevated."));
@@ -1010,11 +1097,13 @@ namespace MonitoringTools.UI
         private FrameworkElement ConversionPage()
         {
             var s = Settings.Current;
-            var root = PageRoot("Conversion", "Quick conversion", "Copy a file path, add :format on the end, and the converted file appears next to it with the same name.");
+            var root = PageRoot("Files and media", "Convert", "Copy a file path, add :format on the end, and the converted file appears next to it with the same name.");
+            var section = AddSectionTabs(root, "files.convert", ("try", "Try a command"), ("formats", "Formats"));
+            if (section == "formats") { root.Children.Add(FormatListCard()); return root; }
             root.Children.Add(Playground());
             var ff = Converter.FindFfmpeg();
             var a = new StackPanel();
-            a.Children.Add(CardTitle("FFmpeg", ff == null ? "Not found. Video and audio conversion needs it." : ff));
+            a.Children.Add(CardTitle(ff == null ? "FFmpeg was not found" : "FFmpeg", ff == null ? "Video and audio conversion needs it. Nothing was converted or changed. Install it with winget, or point to an ffmpeg.exe you already have." : ff));
             var row = new WrapPanel();
             if (ff == null)
                 row.Children.Add(Ui.Button("Install with winget", () => App.Toasts.ShowTask("Installing FFmpeg", "winget · Gyan.FFmpeg", async () =>
@@ -1035,9 +1124,7 @@ namespace MonitoringTools.UI
                 if (dlg.ShowDialog(this) == true && QuickKeys.Get(QuickKeys.Ffmpeg).Write(dlg.FileName) == null) Navigate("conversion", animate: false);
             }));
             a.Children.Add(row);
-            root.Children.Add(Card(a, ff == null ? "#FF4A3A22" : null));
-
-            root.Children.Add(FormatListCard());
+            root.Children.Add(Card(a, ff == null ? "#FF4A2525" : null));
             return root;
         }
 

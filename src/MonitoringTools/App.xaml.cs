@@ -388,8 +388,8 @@ namespace MonitoringTools
         public void OpenHealth(string driveRoot)
         {
             OpenControlCentre(null);
-            if (driveRoot != null) _centre.HealthSelectDrive(driveRoot);
-            _centre.Navigate("health");
+            if (driveRoot != null) { _centre.HealthSelectDrive(driveRoot); _centre.NavigateSub("network.drives"); }
+            else _centre.Navigate("health");
         }
 
         public void ShowSetup() => new SetupWizardWindow().Show();
@@ -417,7 +417,7 @@ namespace MonitoringTools
         public void OpenVirtualDisks(string[] disks = null, string[] pack = null)
         {
             OpenControlCentre(null);
-            if (disks != null && disks.Length > 0) _centre.VdAdd(disks);
+            if (disks != null && disks.Length > 0) { _centre.VdAdd(disks); _centre.ChooseSection("files.vdisks", "library"); }
             _centre.Navigate("vdisks");
             if (pack != null && pack.Length > 0) _centre.VdStartPack(pack);
         }

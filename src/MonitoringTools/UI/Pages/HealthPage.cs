@@ -34,27 +34,45 @@ namespace MonitoringTools.UI
         // The Storage and health page: live readings, the four warnings and their limits, every drive, clean-up and the largest folders.
         private FrameworkElement HealthPage()
         {
-            var root = PageRoot("Storage and health", "Keep the computer cool and the drives roomy",
-                "Live processor, memory and temperature readings, the warnings that pop up when one stays too high or a drive runs low, and a manager that shows each drive and clears what it safely can.");
+            bool drivesPage = _subKey == "network.drives";
+            var root = drivesPage
+                ? PageRoot("Network and system", "Drives", "Every drive with its free space, what can be cleaned up safely and which folders take the most room.")
+                : PageRoot("Network and system", "Health", "Live processor, memory and temperature readings, and the warnings that pop up when one stays too high or a drive runs low.");
+            _healthLivePaint = null;
             var watch = App.Health;
             if (watch != null && watch.Drives.Count == 0) watch.RefreshDrivesNow();
             var drives = DrivesForCapture ?? watch?.Drives ?? StorageCleanup.Drives();
             if (_healthDrive == null || !drives.Any(d => string.Equals(d.Root, _healthDrive, StringComparison.OrdinalIgnoreCase)))
                 _healthDrive = drives.FirstOrDefault()?.Root;
 
-            root.Children.Add(HealthLiveCard());
-            root.Children.Add(HealthWarningsCard());
-            root.Children.Add(HealthDrivesCard(drives));
             var drive = drives.FirstOrDefault(d => string.Equals(d.Root, _healthDrive, StringComparison.OrdinalIgnoreCase));
-            if (drive != null)
+            if (drivesPage)
             {
-                root.Children.Add(HealthCleanCard(drive));
-                root.Children.Add(HealthFoldersCard(drive));
+                var section = AddSectionTabs(root, "network.drives", ("drives", "Drives"), ("clean", "Clean up"), ("folders", "Largest folders"));
+                if (section == "drives") root.Children.Add(HealthDrivesCard(drives));
+                else if (drive == null)
+                    root.Children.Add(EmptyCard(Icons.Archive, "No drive to work on", "Windows reported no ready drives, so there is nothing to clean up or scan.", "Check again", () => { App.Health?.RefreshDrivesNow(); Navigate("health", animate: false); }));
+                else
+                {
+                    root.Children.Add(HealthDrivePicker(drives));
+                    root.Children.Add(section == "clean" ? HealthCleanCard(drive) : HealthFoldersCard(drive));
+                }
             }
-            root.Children.Add(HealthWindowsToolsCard());
+            else
+            {
+                var section = AddSectionTabs(root, "network.health", ("live", "Live readings"), ("warnings", "Warnings"));
+                if (section == "warnings") root.Children.Add(HealthWarningsCard());
+                else
+                {
+                    if (watch == null)
+                        root.Children.Add(StateBanner(Icons.Pulse, "Readings are not running", "The readings start when the background app runs. Nothing was changed. Your warning limits are kept.", true));
+                    root.Children.Add(HealthLiveCard());
+                    root.Children.Add(HealthWindowsToolsCard());
+                }
+            }
 
             // the live card repaints in place on each reading, while this page is open
-            if (watch != null)
+            if (watch != null && _healthLivePaint != null)
             {
                 void OnSample()
                 {
@@ -249,6 +267,25 @@ namespace MonitoringTools.UI
         }
 
         // -------------------------------------------------------------- drives
+
+        /// <summary>Chips that choose which drive Clean up and Largest folders work on.</summary>
+        private FrameworkElement HealthDrivePicker(List<DriveReport> drives)
+        {
+            var wrap = new WrapPanel { Margin = new Thickness(0, 0, 0, Appearance.Gap(14)), Tag = "drive-picker" };
+            System.Windows.Automation.AutomationProperties.SetName(wrap, "Choose the drive");
+            foreach (var d in drives)
+            {
+                var drive = d;
+                bool on = string.Equals(d.Root, _healthDrive, StringComparison.OrdinalIgnoreCase);
+                var b = Ui.Button(d.Root.TrimEnd('\\'), () => { _healthDrive = drive.Root; _healthStatus = null; Navigate("health", animate: false); }, "Btn.Chip", DialogParts.DiskIcon);
+                b.Background = Ui.Res(on ? "B.SecondaryContainer" : "B.Raised");
+                b.Foreground = Ui.Res(on ? "B.OnSecondaryContainer" : "B.TextSoft");
+                b.Margin = new Thickness(0, 0, 8, 8);
+                System.Windows.Automation.AutomationProperties.SetName(b, "Work on drive " + d.Root.TrimEnd('\\'));
+                wrap.Children.Add(b);
+            }
+            return wrap;
+        }
 
         private FrameworkElement HealthDrivesCard(List<DriveReport> drives)
         {

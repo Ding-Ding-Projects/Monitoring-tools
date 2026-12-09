@@ -41,7 +41,8 @@ namespace MonitoringTools.UI
 
         private static readonly string[] RepoRanges = { "Today", "7 days", "30 days", "All time" };
 
-        private FrameworkElement RepoHistoryPage()
+        /// <summary>The All copies section: search and filters over the whole repository, and one row per copy.</summary>
+        private void HistoryCopiesSection(StackPanel root)
         {
             if (!_repoHooked)
             {
@@ -49,11 +50,39 @@ namespace MonitoringTools.UI
                 ClipRepo.Changed += () => Dispatcher.BeginInvoke(new Action(PaintRepoStatus));
             }
             var all = ClipRepo.All();
-            var root = PageRoot("Clipboard", "History", "Every copy, kept in a Git repository on this computer. Each copy, edit, pin and removal is a commit, and there is no limit.");
-            root.Children.Add(RepoStatusCard(all.Count));
+            if (ClipRepo.LastError != null)
+                root.Children.Add(StateBanner(Icons.Shield, "The history repository could not be written", ClipRepo.LastError + " Copies already in the repository are not changed.", true, "Open the Repository section", () => NavigateSection("clipboard.history", "repo")));
+            if (all.Count == 0)
+            {
+                root.Children.Add(EmptyCard(Icons.Clipboard, "Nothing copied yet", "Every copy you make is kept here with no limit. Copy something and it shows up in this list.", "Check the toast settings", () => NavigateSub("clipboard.toasts")));
+                return;
+            }
             root.Children.Add(RepoManagerCard(all));
-            root.Children.Add(RepoTimelineCard());
-            return root;
+        }
+
+        /// <summary>The Repository section: where the history lives and its controls, the two settings that decide it, and the latest commits.</summary>
+        private void HistoryRepositorySection(StackPanel root, bool repoOn)
+        {
+            if (!_repoHooked)
+            {
+                _repoHooked = true;
+                ClipRepo.Changed += () => Dispatcher.BeginInvoke(new Action(PaintRepoStatus));
+            }
+            if (repoOn && ClipRepo.LastError != null)
+                root.Children.Add(StateBanner(Icons.Shield, "The history repository could not be written", ClipRepo.LastError + " Copies already in the repository are not changed.", true));
+            if (repoOn) root.Children.Add(RepoStatusCard(ClipRepo.All().Count));
+            root.Children.Add(HistoryRepoSettingsCard());
+            if (repoOn) root.Children.Add(RepoTimelineCard());
+        }
+
+        /// <summary>Keep every copy in a Git repository, and how many recent copies stay in memory.</summary>
+        private FrameworkElement HistoryRepoSettingsCard()
+        {
+            var s = Settings.Current;
+            var a = new StackPanel();
+            a.Children.Add(Switch("Keep every copy in a Git repository", "Commits each copy, edit, pin and removal to a local Git repository, with no limit. The History page then searches all of them. Copies marked as secrets stay out unless you allow them there. On by default.", s.ClipRepoEnabled, v => { s.ClipRepoEnabled = v; ClipRepo.Reload(); }));
+            a.Children.Add(Number("History size", "How many recent copies stay in memory for the toasts and the Overview. The Git repository keeps every copy whatever this says. Default: 50.", s.HistorySize, 5, 1000, 5, v => { s.HistorySize = (int)v; App.History.Trim(); }, "items"));
+            return SearchScope.SetItem(Card(a), "keep every copy git repository history size memory");
         }
 
         // ---- status: where it lives, how much is in it, and the controls for the repository itself
