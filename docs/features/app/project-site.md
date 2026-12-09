@@ -10,6 +10,10 @@ published to GitHub Pages on every push to `main`.
   count from that release, every feature area, the tasks you can start from and a labelled quick-command
   demonstration.
 - **Docs.** Every article in full, grouped by area, with suggested next reading at the end of each one.
+- **Wiki.** The full prepared wiki is available inside the site and the portable documentation app. The wiki home
+  links to the quick-packing and Compose guides, and those guides work offline, including their screenshots.
+- **PDF guide.** Download `MonitoringTools-Guide.pdf` from Documentation or the release. It uses the same articles
+  and wiki as the site, uses phone-size pages, and has a linked table of contents and return links.
 - **How it works.** An interactive diagram of what happens when you copy a file path with `:mp4`: it plays by
   itself, pauses, replays, lets you pick any step and shows what changes when you hover the toast or ignore it.
 - **Gallery.** Every capture of the real app made by the release build, with filters.

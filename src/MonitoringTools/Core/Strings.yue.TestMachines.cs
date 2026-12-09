@@ -34,6 +34,7 @@ namespace MonitoringTools.Core
             Add("Stop", "停"); Add("Start", "開"); Add("Reset", "還原"); Add("Connect", "連線"); Add("Shared folder", "共用資料夾");
             Add("Changed while it is off; bridged falls back to NAT when no address arrives.", "關機時先改得；橋接攞唔到地址就退返 NAT。");
             Add("Working…", "做緊…"); Add("Done.", "完成。"); Add("Screenshot saved: ", "截圖存咗：");
+            Add("The screenshot tool did not write a file at the requested path.", "截圖工具冇喺指定路徑寫入檔案。");
             Add("Remove {0} and everything in it?", "移除 {0} 同入面所有嘢？");
             Add("The virtual machine, its disks, its clean point and its saved guest password are deleted. A build runner registered on it is removed from its repository first. The folder shared with this computer is kept.",
                 "虛擬機、佢嘅磁碟、乾淨還原點同儲存咗嘅訪客密碼都會刪除。登記喺佢度嘅建置執行器會先由儲存庫移除。同呢部電腦共用嘅資料夾會保留。");

@@ -42,6 +42,9 @@ finished (a dropped item would be struck through or moved to the last section wi
 
 ## In progress
 
+- [ ] Documentation delivery: build the wiki into the public site and the offline documentation app, and publish a
+  phone-size PDF with links to every entry. The local site build and PDF structure have been checked. Live deployment,
+  portable app navigation, and release-asset verification remain open. The standalone wiki still awaits its first page.
 - [ ] Storage and health: processor too hot, processor overloaded, memory overloaded and low disk space warnings as dialogs, and a manager with live readings, limits, every drive, per-drive clean-up and the largest folders (built and checked locally on 2026-12-07: 6 self-tests passed, hidden-desktop captures inspected; not yet in a release)
 - [ ] Clean-up reminder ("Did you clean the mess yet?") and a drop helper beside every folder and file path box (built and checked locally on 2026-12-07: 7 self-tests passed, a removed helper turned the box checks red, hidden-desktop captures inspected; not yet in a release)
 - [x] Publish the design boards in `design/clean-and-drop` to the hosted design canvas (published 2026-12-07 as a private, owner-only canvas: one page per feature, eight boards)

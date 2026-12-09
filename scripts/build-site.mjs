@@ -4,6 +4,7 @@
 // Environment: SITE_BASE_URL overrides the public base URL used for canonical and social-card URLs;
 //              SITE_SCREENSHOTS points at a fresher screenshot folder (with index.json) than docs/screenshots;
 //              SITE_QUICKTYPE points at quicktype Studio's built browser edition, served at quicktype/app/.
+//              SITE_GUIDE_PDF points at this release's generated guide to include in the deployed site.
 // The build is deterministic (no timestamps, sorted inputs) and fails loudly on a missing font, an empty
 // category, a broken internal link, or a feature category missing from the hand-written list below.
 import fs from 'node:fs';
@@ -11,10 +12,18 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { render, esc, plainText, slugify } from './site/markdown.mjs';
+import { writeDocumentationPdf } from './site/documentation-pdf.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argOut = process.argv.indexOf('--out');
 const outDir = path.resolve(root, argOut > 0 ? process.argv[argOut + 1] : 'site/dist');
+const argPdf = process.argv.indexOf('--pdf');
+if (argPdf > 0 && (!process.argv[argPdf + 1] || process.argv[argPdf + 1].startsWith('--'))) {
+  throw new Error('--pdf requires an output file');
+}
+const pdfFile = argPdf > 0 ? path.resolve(root, process.argv[argPdf + 1]) : null;
+const releasedPdf = process.env.SITE_GUIDE_PDF;
+const PDF_ASSET = 'MonitoringTools-Guide.pdf';
 const srcDir = path.join(root, 'site', 'src');
 const docsDir = path.join(root, 'docs', 'features');
 const REPO = 'Ding-Ding-Projects/Monitoring-tools';
@@ -47,6 +56,7 @@ const CATEGORY_META = {
   tools: { label: 'Tools', blurb: 'Drawing, Base64 beside a file, external editor, progress recovery and publishing.', icon: 'M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5L15 12l-3-3z' },
 };
 const STATUS_SLUG = 'status';
+const WIKI = 'wiki';
 
 // Hand-written home-page tasks. Each points at an article; the card text is that article's own first paragraph.
 const TASKS = [
@@ -161,6 +171,35 @@ for (const slug of catDirs) {
   category.articles.push(doc);
   categories.push(category);
 }
+// These are the maintained wiki sources while the standalone wiki is awaiting initialization.
+// The web, offline companion and PDF include every one of them directly.
+{
+  const dir = 'docs/wiki/pending';
+  const entries = fs.readdirSync(path.join(root, dir), { withFileTypes: true });
+  if (entries.some((entry) => entry.isDirectory())) fail('the wiki source must use flat Markdown pages');
+  const names = entries.filter((entry) => entry.isFile() && entry.name.endsWith('.md')).map((entry) => entry.name).sort();
+  for (const required of ['Home.md', 'Quick-packing.md', 'Compose-operations.md']) {
+    if (!names.includes(required)) fail(`missing wiki page: ${required}`);
+  }
+  const wiki = {
+    slug: WIKI, label: 'Wiki', blurb: 'Follow the quick-packing and Docker Compose workflows in the project wiki.',
+    icon: CATEGORY_META.app.icon, articles: [], page: 'wiki/index.html', readme: null,
+  };
+  const wikiPages = new Set();
+  for (const name of names) {
+    const repo = `${dir}/${name}`;
+    const slug = slugify(name.slice(0, -3));
+    const isReadme = name === 'Home.md';
+    const page = isReadme ? wiki.page : `wiki/${slug}.html`;
+    if (!slug || wikiPages.has(page)) fail(`invalid or duplicate wiki route for ${name}`);
+    wikiPages.add(page);
+    const doc = { repo, category: wiki, slug, src: read(path.join(root, repo)), page, isReadme };
+    docs.set(repo, doc);
+    if (isReadme) wiki.readme = doc;
+    else wiki.articles.push(doc);
+  }
+  categories.push(wiki);
+}
 const byKey = new Map();
 for (const c of categories) for (const a of c.articles) byKey.set(`${c.slug}/${a.slug}`, a);
 for (const t of TASKS) if (!byKey.has(t.to)) fail(`home task points at a missing article: ${t.to}`);
@@ -169,10 +208,12 @@ for (const t of TASKS) if (!byKey.has(t.to)) fail(`home task points at a missing
 const brokenLinks = [];
 function makeCtx(doc) {
   const dirOfSrc = posix.dirname(doc.repo);
+  const screenshotSource = `https://raw.githubusercontent.com/${REPO}/main/docs/screenshots/`;
   return {
     resolveImage(url) {
-      if (/^https?:/.test(url)) return url;
-      const target = posix.normalize(posix.join(dirOfSrc, url));
+      const fromOwnScreenshot = url.startsWith(screenshotSource);
+      if (/^https?:/.test(url) && !fromOwnScreenshot) return url;
+      const target = fromOwnScreenshot ? `docs/screenshots/${url.slice(screenshotSource.length)}` : posix.normalize(posix.join(dirOfSrc, url));
       if (target.startsWith('docs/screenshots/')) {
         const f = posix.basename(target);
         if (!shotFiles.has(f)) brokenLinks.push(`${doc.repo}: missing screenshot ${f}`);
@@ -187,7 +228,8 @@ function makeCtx(doc) {
       if (url.startsWith('#')) return { href: url };
       const [p, hash] = url.split('#');
       const target = posix.normalize(posix.join(dirOfSrc, p));
-      if (docs.has(target)) return { href: relUrl(doc.page, docs.get(target).page) + (hash ? '#' + hash : '') };
+      const linked = docs.get(target) ?? (doc.category.slug === WIKI ? docs.get(`${target}.md`) : undefined);
+      if (linked) return { href: relUrl(doc.page, linked.page) + (hash ? '#' + hash : '') };
       if (target.startsWith('docs/screenshots/')) return { href: relUrl(doc.page, 'screenshots/' + posix.basename(target)) };
       if (target.endsWith('.md') && target.startsWith('docs/')) { brokenLinks.push(`${doc.repo}: link to unknown article ${url}`); return { href: '#' }; }
       const kind = p.endsWith('/') || !posix.extname(target) ? 'tree' : 'blob';
@@ -364,6 +406,8 @@ function footer(page) {
     <p class="boundary-line" data-feature="boundary"><strong data-t="boundary">This site documents Monitoring Tools. It is not the app.</strong> <span data-t="boundary.more">Nothing here runs the installed program; every demonstration is labelled as one. The documentation describes the latest released version, and anything the articles list as not done is not shipped.</span></p>
     <ul class="footer-links">
       <li><a href="${r}docs/index.html" data-t="nav.docs">Docs</a></li>
+      <li><a href="${r}wiki/index.html" data-t="nav.wiki">Wiki</a></li>
+      ${releasedPdf ? `<li><a href="${r}${PDF_ASSET}" download data-t="nav.guide">Download the PDF guide</a></li>` : ''}
       <li><a href="${r}docs/${STATUS_SLUG}/required-features.html" data-t="nav.status">Status</a></li>
       <li><a href="${r}screenshots/index.html" data-t="nav.shots">Gallery</a></li>
       <li><a href="${r}settings/index.html" data-t="nav.settings">Settings</a></li>
@@ -664,6 +708,7 @@ function buildDocsHome() {
   ${crumbs(page, [['Home', 'index.html'], ['Documentation', page]])}
   <h1>Documentation</h1>
   <p class="lead">Every feature has an article: what it does, how to set it up, how it fails, and how to check it worked. Start from a task, or browse a category.</p>
+  ${releasedPdf ? `<p><a class="chip link" href="${relUrl(page, PDF_ASSET)}" download data-t="nav.guide">Download the PDF guide</a></p>` : ''}
   <h2>Start from a task</h2>
   <ul class="card-grid">${TASKS.map((t) => { const a = byKey.get(t.to); return `<li><a class="card task-card" href="${relUrl(page, a.page)}"><span class="eyebrow">${esc(a.category.label)}</span><h3>${esc(t.title)}</h3><p>${esc(a.excerpt)}</p></a></li>`; }).join('')}</ul>
   <h2>Browse by category</h2>
@@ -675,7 +720,9 @@ function buildDocsHome() {
 function buildCategory(c) {
   const page = c.page;
   let intro = '';
-  if (c.readme.repo) {
+  if (c.slug === WIKI) {
+    intro = c.readme.html;
+  } else if (c.readme.repo) {
     const d = docs.get(c.readme.repo);
     // the README holds an article table; the cards below replace it, so keep only the prose before the table
     const prose = c.readme.src.split('\n').filter((l, i) => !(/^\s*\|/.test(l)) && !/^Not applicable:/.test(l)).join('\n');
@@ -861,6 +908,11 @@ fs.mkdirSync(outDir, { recursive: true });
 copyDir(path.join(srcDir, 'fonts'), path.join(outDir, 'fonts'));
 for (const f of ['style.css', 'app.js', 'favicon.svg', 'social-preview.png']) fs.copyFileSync(path.join(srcDir, f), path.join(outDir, f));
 writeOut('tokens.css', tokensCss());
+if (releasedPdf) {
+  const data = fs.readFileSync(releasedPdf);
+  if (data.length < 1024 || data.toString('ascii', 0, 5) !== '%PDF-') fail('the released documentation guide is not a PDF');
+  writeOut(PDF_ASSET, data);
+}
 fs.mkdirSync(path.join(outDir, 'screenshots'), { recursive: true });
 for (const f of [...shotFiles].sort()) fs.copyFileSync(shotSource.get(f), path.join(outDir, 'screenshots', f));
 fs.writeFileSync(path.join(outDir, 'screenshots', 'index.json'), JSON.stringify(shotIndex, null, 2) + '\n');
@@ -911,4 +963,10 @@ const nIndex = buildSearchIndex();
   const list = pages.map((p) => path.relative(outDir, p).replace(/\\/g, '/')).sort();
   writeOut('pages.txt', list.join('\n') + '\n');
   console.log(`[site] built ${list.length} pages, ${nIndex} search entries, ${shots.length} screenshots into ${path.relative(root, outDir)}`);
+}
+if (pdfFile) {
+  await writeDocumentationPdf({
+    file: pdfFile, siteDir: outDir, siteBase: BASE, categories, docs: [...docs.values()],
+    title: SITE_NAME, version: process.env.SITE_RELEASE_VERSION,
+  });
 }

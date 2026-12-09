@@ -354,9 +354,11 @@ namespace MonitoringTools.UI.TestMachines
             _busyName = m.Name; Render();
             try
             {
-                var r = await TestMachineTool.RunAsync(_tool, new[] { "shot", m.Name, file }, onLine: l => Dispatcher.Invoke(() => Log(l)));
-                var saved = TestMachineTool.Text(r, "huishot");
-                _shotFile = File.Exists(saved) ? saved : file;
+                await TestMachineTool.RunAsync(_tool, new[] { "shot", m.Name, file }, onLine: l => Dispatcher.Invoke(() => Log(l)));
+                var screenshot = new FileInfo(file);
+                if (!screenshot.Exists || screenshot.Length == 0)
+                    throw new TestMachineException(L.T("The screenshot tool did not write a file at the requested path."));
+                _shotFile = screenshot.FullName;
                 Log(L.T("Screenshot saved: ") + _shotFile);
             }
             finally { _busyName = null; }

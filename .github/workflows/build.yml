@@ -442,6 +442,8 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
           # The companion carries this run's fresh screenshots, so new articles can show windows rendered in this run.
           SITE_SCREENSHOTS: ${{ github.workspace }}/screenshots
+          SITE_PDF_OUTPUT: ${{ github.workspace }}/dist/MonitoringTools-Guide.pdf
+          SITE_RELEASE_VERSION: ${{ steps.ver.outputs.version }}
         run: |
           foreach ($app in 'build-tool', 'site-companion') {
             Push-Location apps/$app
@@ -460,6 +462,12 @@ jobs:
             dist/MonitoringTools-BuildTool.exe
             dist/MonitoringTools-Site.exe
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: documentation-guide
+          path: dist/MonitoringTools-Guide.pdf
+          if-no-files-found: error
+
       - name: Publish release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         shell: pwsh
@@ -467,10 +475,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $tag = "v${{ steps.ver.outputs.version }}"
-          $assets = @('dist/MonitoringTools-Setup.exe', 'dist/MonitoringTools-win-x64.zip', 'out/MonitoringTools.exe', 'dist/MonitoringTools-BuildTool.exe', 'dist/MonitoringTools-Site.exe')
+          $assets = @('dist/MonitoringTools-Setup.exe', 'dist/MonitoringTools-win-x64.zip', 'out/MonitoringTools.exe', 'dist/MonitoringTools-BuildTool.exe', 'dist/MonitoringTools-Site.exe', 'dist/MonitoringTools-Guide.pdf')
           if (Test-Path dist/MonitoringTools-screenshots.zip) { $assets += 'dist/MonitoringTools-screenshots.zip' }
           $size = "{0:N0} MB" -f ((Get-Item dist/MonitoringTools-Setup.exe).Length / 1MB)
-          $notes = "Setup and portable exe are $size each: FFmpeg, FFprobe and portable Git are bundled inside, so conversion and pushing work offline with nothing else to install. MonitoringTools-BuildTool.exe is a portable desktop front end for build.bat and build-installer.bat; MonitoringTools-Site.exe is the project site and documentation as a portable offline app."
+          $notes = "Setup and portable exe are $size each: FFmpeg, FFprobe and portable Git are bundled inside, so conversion and pushing work offline with nothing else to install. MonitoringTools-BuildTool.exe is a portable desktop front end for build.bat and build-installer.bat; MonitoringTools-Site.exe is the portable offline documentation app. MonitoringTools-Guide.pdf includes the docs and wiki in a phone-sized edition with a linked table of contents."
 
           # ---- notes inputs: changes since the previous release, line counts, timing ----
           $prev = git tag --list 'v*' --sort=-v:refname | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' -and $_ -ne $tag } | Select-Object -First 1
@@ -598,6 +606,11 @@ jobs:
           name: quicktype-studio
           path: site-quicktype
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: documentation-guide
+          path: site-guide
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -611,6 +624,7 @@ jobs:
         env:
           SITE_SCREENSHOTS: ${{ github.workspace }}/site-screenshots
           SITE_QUICKTYPE: ${{ github.workspace }}/site-quicktype
+          SITE_GUIDE_PDF: ${{ github.workspace }}/site-guide/MonitoringTools-Guide.pdf
 
       - uses: actions/configure-pages@v5
 

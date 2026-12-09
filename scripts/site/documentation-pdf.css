@@ -1,0 +1,37 @@
+@page {
+  size: 108mm 192mm;
+  margin: 10mm 8mm 12mm;
+
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    color: #46524c;
+    font: 9pt Roboto, sans-serif;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; color: #0e1612; font: 11pt/1.42 Roboto, "Microsoft JhengHei", sans-serif; overflow-wrap: anywhere; }
+a { color: #00513a; text-decoration-thickness: 1px; }
+img { display: block; max-width: 100%; max-height: 136mm; object-fit: contain; margin: .65em 0; break-inside: avoid; }
+h1, h2, h3, h4 { line-height: 1.15; margin: .8em 0 .3em; break-after: avoid; }
+p { margin: 0 0 .7em; orphans: 2; widows: 2; }
+code, pre { font-family: "Roboto Mono", monospace; font-size: .91em; }
+pre { padding: .65em; border-inline-start: 2px solid #006c4f; white-space: pre-wrap; }
+blockquote { margin-inline: 0; padding-inline-start: .75em; border-inline-start: 2px solid #c3d2ca; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-block: .5em 1em; }
+th, td { padding: .38em .45em; border: 1px solid #c3d2ca; text-align: left; vertical-align: top; }
+th { color: #00513a; }
+ul, ol { padding-inline-start: 1.3em; }
+li + li { margin-block-start: .25em; }
+.cover { border-top: 3pt solid #006c4f; padding-top: .75em; margin-bottom: 1.4em; }
+.cover h1 { font-size: 28pt; margin-block: 0 .2em; }
+.cover p { font-size: 14pt; }
+.cover .version { color: #46524c; font-size: 10pt; }
+.toc-group h2 { font-size: 13pt; }
+.toc-group a { display: inline-block; padding-block: .13em; }
+.chapter { break-before: page; }
+.chapter header p { color: #00513a; font-weight: bold; margin-bottom: .25em; }
+.chapter header h2 { font-size: 21pt; margin: 0 0 .65em; }
+.chapter h2 { font-size: 15pt; }
+.chapter h3 { font-size: 13pt; }
+.return { font-size: 10pt; margin-top: 1.3em; }

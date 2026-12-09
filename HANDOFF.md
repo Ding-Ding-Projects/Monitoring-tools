@@ -5,6 +5,18 @@ checked; anything unchecked is labelled.
 
 ## Current state
 
+### Documentation and wiki delivery (2026-12-09)
+
+- The site build renders the three maintained wiki pages, indexes them for search, and resolves their local images
+  and links. The same build feeds the portable documentation app. The standalone wiki remote still returned
+  `Repository not found`; the prepared pages remain the wiki source until it is initialized.
+- The release path prints `MonitoringTools-Guide.pdf` from the same rendered documentation and wiki, and supplies
+  that exact file to the site deployment. A local build produced 147 pages and 137 PDF article destinations.
+  The PDF has uniform 306 × 544.08 pt pages, a linked contents page and no local-file links. Release and
+  deployed-site verification remain pending.
+- The test machine screenshot action checks that its requested output file exists and is nonempty before reporting
+  success. It uses the selected output path directly. A real hypervisor screenshot remains to be verified.
+
 ### Sweep fixes, web studio, page template and profile folders (2026-12-08)
 
 - **Sweep fixes (`698d18a`, `faa5ce7`).** The every-surface sweep had failed with 10 cut-off texts since the redesign

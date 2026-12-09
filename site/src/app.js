@@ -66,7 +66,7 @@
 
   /* ---------- language modes and the two humour sliders ---------- */
   var T = {
-    'skip': '跳去內容', 'nav.home': '主頁', 'nav.docs': '說明', 'nav.diagram': '點樣運作', 'nav.shots': '相簿', 'nav.status': '進度', 'nav.settings': '設定',
+    'skip': '跳去內容', 'nav.home': '主頁', 'nav.docs': '說明', 'nav.wiki': '維基', 'nav.guide': '下載 PDF 指南', 'nav.diagram': '點樣運作', 'nav.shots': '相簿', 'nav.status': '進度', 'nav.settings': '設定',
     'lang.both': '雙語', 'search.label': '搜尋網站', 'search.builder': '正則', 'hero.live': 'Windows 10 同 11 用', 'hero.a': '部電腦，', 'hero.b': '靜靜雞睇實。',
     'hero.lead': '一個托盤小程式：話你知啱啱複製咗乜、點解斷咗網，仲可以將複製嘅路徑加個 :mp4 變成轉好嘅檔案。', 'hero.download': '下載安裝程式', 'hero.docs': '睇說明',
     'hero.boundary': '呢個網站只係介紹同下載個程式，佢唔係個程式本身，亦唔會喺你部電腦度行任何嘢。', 'stats.areas': '範疇', 'stats.articles': '篇文章', 'stats.net': '要唔要上網', 'stats.never': '唔使',
