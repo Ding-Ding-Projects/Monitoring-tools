@@ -6,9 +6,15 @@ releases published after that feature was added.
 
 ## Unreleased
 
-Commits after v1.0.81, up to `5edfa0e`.
+Commits after v1.0.82, up to `3abe027`.
 
+- Record v1.0.81 figures and changelog ([`3abe027`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/3abe0276ba0cec8783d9b3e2f1b34f3167b1684a))
 - Keep the design board generators and the browser studio checks in the repository [skip ci] ([`5edfa0e`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/5edfa0ebb38587e2fd576f87928ea6d7aeecfdde))
+
+## 1.0.82 (2026-12-08)
+
+[Release page](https://github.com/Ding-Ding-Projects/Monitoring-tools/releases/tag/v1.0.82)
+
 - Keep the web studio's second wave of elements as a draft, and list what remains ([`c2ce819`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/c2ce8198c56c1f93c10e67745bcc01f38d30f31c))
 - Design the guided tour and the web studio's bigger library [skip ci] ([`e38d639`](https://github.com/Ding-Ding-Projects/Monitoring-tools/commit/e38d639c362325e7fee5821ebb2790d052005dd2))
 
