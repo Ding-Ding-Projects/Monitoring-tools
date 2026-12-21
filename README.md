@@ -328,3 +328,9 @@ FFmpeg (GPL build from BtbN/FFmpeg-Builds, includes libx264) and Git for Windows
 </details>
 
 The design for every surface lives in the project's design canvas; the app implements the same "Graphite Signal" look.
+
+## Dim Sum condition
+
+The dim sum code (the dim sum surprise, its switch and the dim sum release code
+names) can never be turned off and may not be modified, removed or bypassed
+without written permission. See `LICENSE`.
